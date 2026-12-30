@@ -1,17 +1,17 @@
-"""Project Prehistoric and first Neolithic definitions into browser data after P6 validation."""
+"""Project Prehistoric and Neolithic definitions into browser data after P6 validation."""
 from pathlib import Path
 import json
 out=Path('.generated')
 p=json.loads((out/'New_Game_Compiled_Content.json').read_text())
 items=json.loads((out/'slice.json').read_text())['items']
 survival=p['overlays']['survival']
-entry={'N-A1','N-M1','N-M2','N-M4'}
+slots={'primitive_hoe':'main_hand','polished_hoe':'main_hand','polished_pick':'main_hand','polished_axe':'main_hand','woven_clothing':'torso','woven_legwear':'legs','leather_footwear':'feet','fiber_headwrap':'head','carrying_bag':'accessory'}
 def early(k):
- return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or (d['age']=='Neolithic' and (d['id'] in entry or d.get('unlock') in entry or d['id'] in {'soil_excavation','clay_deposit','soil','clay','animal_fiber','grain'}))]
+ return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age']=='Neolithic']
 for r in early('items'):
  d=r['definition']
  if d['age']=='Neolithic':
-  items[d['id']]=dict(name=d['name'],grams=d['unit_mass_g'],ml=d['bulk_ml_per_unit_proposed'],stack=d['stack_limit'],slot='main_hand' if d['id']=='primitive_hoe' else None)
+  items[d['id']]=dict(name=d['name'],grams=d['unit_mass_g'],ml=d['bulk_ml_per_unit_proposed'],stack=d['stack_limit'],slot=slots.get(d['id']))
  items[d['id']].update(life=round((d['shelf_life_game_days'] or 0)*1440),wear=0,food=0)
 for r in survival['food_records']:
  if r['id'] in items and r['access']=='direct_game_food':items[r['id']]['food']=r['reference_milli_game_credits_per_unit']
@@ -30,5 +30,5 @@ assert len({(j['id'],j['option']) for j in jobs})==len(jobs)
 assert all(isinstance(j['minutes'],int) for j in jobs)
 for j in jobs:
  assert set([*j['cost'],*j['output'],*j['tools']])<=items.keys(),j
-stores={r['definition']['id']:r['definition']['stock_capacity'] for r in early('facilities') if r['definition']['id'] in ('covered_stockpile','communal_ration_point')}
-(out/'survival.json').write_text(json.dumps(dict(items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:4]},jobs=jobs,gate=p['gates'][0],crop=survival['crop_profiles'][0])))
+stores={r['definition']['id']:r['definition']['stock_capacity'] for r in early('facilities') if r['definition']['stock_capacity']}
+(out/'survival.json').write_text(json.dumps(dict(items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:6]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],crop=survival['crop_profiles'][0])))

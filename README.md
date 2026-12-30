@@ -2,6 +2,23 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A5 · Neolithic expansion
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
+
+Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 2 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
+
+- **Study** now includes 40 Neolithic studies after Neolithic entry. The two eras together have 143 items, 121 recipes, 56 facilities, 28 operations and 80 studies.
+- **Build** a craft bench, pottery kiln and woodworking area. Find clay at the river with an equipped digging stick. Craft boards, joints and roof sections for permanent houses. Each house provides four places. Sleep nearby to demonstrate occupancy.
+- **Village** shows operations within three tiles. Plant seeds, grain or nursery stock, tend each growing day and harvest after three days. Nursery seedlings supply transplanting. A nearby field channel halves manual tending time. Rain replaces irrigation water. Polished tools can replace the basic axe, hoe and digging stick.
+- **Livestock** requires N-A2, a working pen and local game. Stand near a tree and pen with animal feed and water. Capture draws from the same finite stock as hunting. Feed the herd daily. Pasture adds room for births. Fiber accrues on cared days. Meat harvest consumes a mature animal and protects four mature breeders.
+- **Stores** accepts physical lots at granaries, food and seed stores, communal stores and route stops. **Village** offers well water, net fishing and barter at the appropriate facilities. Trade requires N-V2, a barter record, dried food and a woven sack. The sack and food are spent. Each import has a provisional world supply of 12 orders.
+- **Age** lists the remaining requirements for Bronze. Study the 31 prerequisites, including N-V1 with two dried foods and two counting tokens, then demonstrate any three of the five milestones. A finished field harvest, a used permanent home and completed workshop production suffice without trade. Other options are a productive well and a protected surplus worth two days per resident or four seeds per person. Keep qualifying facilities in working condition.
+
+These are initial balance settings. The grazer model uses 40 days to maturity, 20 cared days of pregnancy, a daily fiber buffer and manual herd feeding. A pen has four founding places plus one birth place per attached pasture. Imports are finite lots until the A6 merchant economy. Bronze entry records the age. Bronze production belongs to A6.
+
+Run `node tools/bronze.mjs` after the build to check a prepared Neolithic village, production, manual advancement and reload. The simulation tests check every Neolithic project option with supplied inputs and separately check dependency reachability.
+
 ## A4 · First playable candidate
 
 Choose **Guided start** for a new Alder bend world with Rowan, seed 21. Open **Camp → Guide** to follow the 146 steps, including ordinary work, movement, survival, research and manual advancement. Each button submits one normal command to the simulation. Doing other work or moving independently switches that world to free play. **New world** starts in free play with custom settings.
@@ -30,7 +47,7 @@ Open **New world → Camp → People** to see what the first visitor needs.
 2. Within three tiles of storage, open **Stores** and deposit supplies. For the first two people keep at least four water and four fresh wild food in connected stores. Replace expiring food. Meet the checks at two consecutive midnights.
 3. Use **People** to welcome or decline Mira. Allow time for her walk. Later offers include an adult and child who need space together. Each ration point can support four people.
 4. Set gathering targets in **Stores**. Assign an adult a trip in **People**. Workers gather, haul from a covered stockpile to a ration point, or tend and harvest planted plots. Stock becomes available on delivery. Work runs from 07–12 and 13–18. Visit residents to build trust. An idle, willing adult nearby can succeed the founder. Recover a deceased founder’s estate at the site.
-5. Open **Age** after finishing the fourteen required studies and meeting three of the five milestones. Confirm entry manually to unlock Field Farming, Pottery, Weaving and Timber Joinery at the craft bench. The wider Neolithic expansion is planned for A5.
+5. Open **Age** after finishing the fourteen required studies and meeting three of the five milestones. Confirm entry manually to unlock Field Farming, Pottery, Weaving and Timber Joinery at the craft bench.
 
 These initial rules use 120-day years, one assignment per worker and a daily resident supply check. Gathering targets limit new orders. They do not start automatic shifts.
 
