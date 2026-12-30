@@ -28,6 +28,7 @@ jobs:
           PRIVATE_PROBE: CW_SECRET_PROBE_657191
       - run: node tools/browser.mjs
       - run: node tools/valley.mjs
+      - run: node tools/release.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -38,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pages: write
+      contents: read
       id-token: write
     environment:
       name: github-pages
@@ -47,3 +49,15 @@ jobs:
       - name: Publish site
         id: publish
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify published game in Chromium
+        run: node tools/live.mjs "$PAGES_URL"
+        env:
+          PAGES_URL: ${{ steps.publish.outputs.page_url }}

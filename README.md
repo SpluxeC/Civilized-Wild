@@ -2,6 +2,26 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A4 · First playable candidate
+
+Choose **Guided start** for a new Alder bend world with Rowan, seed 21. Open **Camp → Guide** to follow the 146 steps, including ordinary work, movement, survival, research and manual advancement. Each button submits one normal command to the simulation. Doing other work or moving independently switches that world to free play. **New world** starts in free play with custom settings.
+
+Use **C** for Camp, **I** for Pack, Tab and Enter for journal actions and Escape to close. The Guide and Save tabs also work on a portrait touchscreen. The Light preset reduces resolution, decoration density and contact shadows without changing simulation rules.
+
+### Keeping your worlds
+
+- **Camp → Save** writes a checkpoint or exports a portable JSON copy. **Save & exit** waits for pending work and storage. The separate sample workbench still has its own checkpoint.
+- **Saved worlds** lists local worlds by last save time. Importing a valid export creates a separate world. To play on a different browser or device, export first and import there.
+- IndexedDB keeps the latest and previous verified generations. Automatic writes run on a 60-second timer while visible with changes, on visibility loss, day changes, construction, settlement changes, succession and advancement. Resume restores the founder, pack, tasks, fog, stocks, residents and guide position without offline progress.
+- Loading tries the older generation if verification fails. The transaction checks the slot sequence to prevent a stale tab from overwriting newer work. If storage is full or another tab saved, export before leaving. The last interval can be lost if the browser is forcibly closed.
+- Saves belong to the browser profile and site origin. Clearing data or leaving private browsing can erase them. The format checks a SHA-256 digest, schema, content tag and version, and limits files to 8 MiB. A checksum detects damage and does not authenticate the author.
+
+### Release verification
+
+Run `npm test`, `npm run build`, then `node tools/browser.mjs`, `node tools/valley.mjs` and `node tools/release.mjs`. The last test uses Chromium with touch emulation, two tabs, injected storage faults and a real export and import. Run `node tools/live.mjs https://spluxec.github.io/Civilized-Wild/` against the published build. The workflow runs this after Pages deployment.
+
+For device testing, close the journal, play at default zoom, then open **Camp → Save** to read the most recent one-second rendering sample. Compare the same world after movement and in a populated settlement. Mobile targets are 30 FPS, 300,000 visible triangles and 180 draws. Desktop targets are 60 FPS, 1 million triangles and 350 draws. Headless measurements are diagnostic. A4.3 requires physical desktop and phone measurements plus confirmation that the live build passes.
+
 ## A3 · Start a settlement
 
 Open **New world → Camp → People** to see what the first visitor needs.
@@ -12,7 +32,7 @@ Open **New world → Camp → People** to see what the first visitor needs.
 4. Set gathering targets in **Stores**. Assign an adult a trip in **People**. Workers gather, haul from a covered stockpile to a ration point, or tend and harvest planted plots. Stock becomes available on delivery. Work runs from 07–12 and 13–18. Visit residents to build trust. An idle, willing adult nearby can succeed the founder. Recover a deceased founder’s estate at the site.
 5. Open **Age** after finishing the fourteen required studies and meeting three of the five milestones. Confirm entry manually to unlock Field Farming, Pottery, Weaving and Timber Joinery at the craft bench. The wider Neolithic expansion is planned for A5.
 
-These initial rules use 120-day years, one assignment per worker and a daily resident supply check. Gathering targets limit new orders. They do not start automatic shifts. New worlds still reset on exit until A4.
+These initial rules use 120-day years, one assignment per worker and a daily resident supply check. Gathering targets limit new orders. They do not start automatic shifts.
 
 ## A2 · Survive the first day
 
@@ -25,7 +45,7 @@ Select **New world**, then **Camp**. The founder starts empty. The separate samp
 5. Monitor food, water, energy, health and weather. Sleep eight hours from Gather. Travel, work and rest advance the clock. Leaving the browser idle does not. Tend experimental gardens on both growing days and harvest once. Rain supplies irrigation. Neglected crops eventually expire.
 6. Check Age. All 14 projects in the prerequisite closure and three actual milestones are necessary. Advancement requires manual approval. A3 implements Neolithic entry and residents.
 
-**Exit discards the current world.** The separate A0 sample checkpoint does not save the valley. Full world persistence is planned for A4.
+The separate A0 sample checkpoint does not save the valley. Use Camp → Save for your world.
 
 ### A2 rules and testing
 
@@ -50,7 +70,7 @@ Select **New world**, enter an integer seed from 1 through 4294967295, and choos
 | Restore follow camera | R or Center | Center |
 | Check a site | Shelter preview, select a tile, Rotate | Same controls |
 
-A shelter footprint checks all four tiles, slope, visibility and occupancy. It spends nothing. Gather from nearby resources in the field journal. Exit discards this exploration session. Only the separate workbench has checkpoint storage.
+A shelter footprint checks all four tiles, slope, visibility and occupancy. It spends nothing. Gather from nearby resources in the field journal. Use Save & exit to return to the title screen.
 
 ### Validation and scope
 

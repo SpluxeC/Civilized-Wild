@@ -42,7 +42,15 @@ for (const [width, height] of [
   await p.selectOption("#detail", { index: width === 390 ? 1 : 0 });
   await p.click("#play");
   await p.locator("#world:visible").waitFor();
-  await p.waitForTimeout(1600);
+  await p.waitForFunction(
+    () => document.querySelector("#world").dataset.profile,
+  );
+  await p.waitForTimeout(3200);
+  console.log(
+    "Render sample",
+    width,
+    await p.getAttribute("#world", "data-profile"),
+  );
   const at = () => p.getAttribute("#world", "data-at");
   const origin = await at();
   console.log("loaded", width, origin);
@@ -57,6 +65,9 @@ for (const [width, height] of [
     .waitFor({ state: "hidden" });
   await press("Pack");
   await p.getByText(/× 2/).first().waitFor();
+  await press("Guide");
+  if (process.env.CAPTURE)
+    await p.screenshot({ path: "/tmp/guide" + width + ".png" });
   await press("People");
   await p.getByText("Next visitors").waitFor();
   if (process.env.CAPTURE)
@@ -68,7 +79,7 @@ for (const [width, height] of [
   await press("Work 15 min");
   await p.getByText(/15 min left/).waitFor();
   if (process.env.CAPTURE)
-    await p.screenshot({ path: "/tmp/A3-" + width + ".png" });
+    await p.screenshot({ path: "/tmp/study-" + width + ".png" });
   await press("Finish");
   await p
     .locator("#camp")

@@ -186,12 +186,20 @@ export function generate(seed: number) {
   }
   return { cells, origins };
 }
-export function explore(seed: number, start: number) {
+export function explore(
+  seed: number,
+  start: number,
+  restore?: { at: number; seen: number[] },
+) {
   const world = generate(seed);
-  let at = world.origins[start]!,
+  let at = restore?.at ?? world.origins[start]!,
     revision = 0;
   if (!Number.isInteger(at)) throw Error("Invalid start");
   const seen = new Map<number, Cell>();
+  if (restore) {
+    if (blocked(world.cells.get(at)!)) throw Error("Invalid location");
+    for (const i of restore.seen) seen.set(i, world.cells.get(i)!);
+  }
   function frame(): Frame {
     for (const [i, c] of seen)
       if (c.visible)

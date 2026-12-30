@@ -1,10 +1,14 @@
 import { explore, type Frame } from "./world.ts";
 import { empty, act, mass, time, type Action } from "./survival.ts";
-export function session(seed: number, start: number) {
-  const world = explore(seed, start);
-  let s = empty(seed),
+export function session(
+  seed: number,
+  start: number,
+  restore?: import("./checkpoint.ts").Checkpoint,
+) {
+  const world = explore(seed, start, restore);
+  let s = restore?.camp ?? empty(seed),
     frame = world.frame(),
-    revision = 0;
+    revision = restore?.revision ?? 0;
   function snapshot(error = "") {
     const packet: Frame = {
       ...frame,

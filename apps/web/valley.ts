@@ -1,3 +1,6 @@
+import { fork, persist, download, type Load } from "./vault.ts";
+import type { Checkpoint } from "../../packages/simulation/checkpoint.ts";
+import { lessons } from "../../packages/simulation/guide.ts";
 import { controls, type Live } from "./camp.ts";
 import {
   definition,
@@ -49,7 +52,7 @@ const center = (c: Cell) =>
     (c.heights[1]! + c.heights[2]!) / 200,
     z(c.i) * 3 + 1.5,
   );
-export async function launch() {
+export async function launch(save?: Load, guided = false) {
   const canvas = document.querySelector<HTMLCanvasElement>("#land")!,
     map = document.querySelector<HTMLCanvasElement>("#map")!.getContext("2d")!;
   const touch =
@@ -83,7 +86,8 @@ export async function launch() {
       scene,
     );
     cam.mode = Camera.ORTHOGRAPHIC_CAMERA;
-    engine.setHardwareScalingLevel(detail === 2 ? 1.45 : 1);
+    engine.setHardwareScalingLevel(detail === 2 ? 1.55 : 1);
+    scene.skipPointerMovePicking = true;
     const sun = new HemisphericLight(
       "morning",
       new Vector3(0.5, 1, -0.45),
@@ -222,9 +226,71 @@ export async function launch() {
       ? "Move with the stick • Tap to inspect"
       : "WASD or click to move • Right-click to inspect • Q/E turn";
     let design = "lean_to";
+    const planSteps = lessons(tile(61, 22));
+    let cursor = save?.data.guide ?? (guided ? 0 : -1),
+      inLesson = false,
+      closing = false;
+    const checkpoint = (): Checkpoint => ({
+      version: 1,
+      content: "valley-a4",
+      saved: Date.now(),
+      camp: state.camp,
+      at: state.at,
+      revision: state.revision,
+      seen: state.cells.map((c) => c.i),
+      start,
+      founder: el("founder").value,
+      detail: detail - 1,
+      dye: option("dye"),
+      build: option("build"),
+      guide: cursor,
+    });
+    let status = save?.recovered
+      ? "Recovered the previous checkpoint."
+      : save?.sequence
+        ? "Loaded checkpoint."
+        : "No checkpoint yet.";
+    let queue = Promise.resolve(true),
+      last = save?.sequence ? save.data.revision : -1;
+    let noticeTimer = 0;
+    function report(text: string) {
+      if (signal.aborted) return;
+      status = text;
+      const notice = el("saveNotice");
+      notice.textContent = text;
+      notice.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = window.setTimeout(() => (notice.hidden = true), 4500);
+      journal.refresh();
+    }
+    function write(manual = false) {
+      const data = checkpoint();
+      queue = queue.then(async () => {
+        if (last === data.revision && !save?.recovered && !manual) return true;
+        try {
+          save ??= fork(data);
+          await persist(save, data);
+          last = data.revision;
+          status = "Saved · " + new Date(data.saved).toLocaleTimeString();
+          if (manual) report(status);
+          return true;
+        } catch (e) {
+          report(
+            e instanceof Error && e.message.startsWith("Another tab")
+              ? "Another tab saved this world. Export a copy before leaving."
+              : e instanceof DOMException && e.name === "QuotaExceededError"
+                ? "Storage full. Export a copy before leaving."
+                : "Save failed. Check storage and export a copy.",
+          );
+          return false;
+        }
+      });
+      return queue;
+    }
+    let stats = "Close the journal to measure rendering.";
     const journal = controls(
       (a) => {
-        if (!busy) {
+        if (!busy && !closing) {
           busy = true;
           worker.postMessage({ ...a, revision: state.revision });
         }
@@ -240,6 +306,50 @@ export async function launch() {
         el("plan").click();
       },
       signal,
+      {
+        progress: () => {
+          const step = planSteps[cursor];
+          return step
+            ? {
+                step: cursor + 1,
+                total: planSteps.length,
+                label: step.label,
+                why: step.why,
+              }
+            : undefined;
+        },
+        next: () => {
+          if (busy || closing || !planSteps[cursor]) return;
+          busy = inLesson = true;
+          worker.postMessage({
+            ...planSteps[cursor]!.action,
+            revision: state.revision,
+          });
+        },
+        leave: () => {
+          if (
+            !busy &&
+            confirm(
+              "Continue without the walkthrough? Your world will be kept.",
+            )
+          ) {
+            cursor = -1;
+            journal.refresh();
+            void write(true);
+          }
+        },
+        save: () => {
+          if (!busy) void write(true);
+        },
+        exportCopy: () => {
+          if (!busy)
+            void download(checkpoint())
+              .then(() => report("Export prepared."))
+              .catch(() => report("Export failed."));
+        },
+        status: () => status,
+        stats: () => stats,
+      },
     );
     const deer = new Map<number, TransformNode>();
     function wildlife() {
@@ -330,6 +440,7 @@ export async function launch() {
             : "#445042";
         map.fillRect(a, 127 - b, 1, 1);
         if (c.occupied || !c.feature || objects.has(c.i)) continue;
+        if (detail === 2 && c.feature === "grass" && c.i % 2) continue;
         const m = templates.get(c.feature)!.clone("prop", null)!;
         m.setEnabled(true);
         m.position.copyFrom(center(c));
@@ -343,7 +454,10 @@ export async function launch() {
               : 1;
         m.scaling.scaleInPlace(scale);
         m.rotate(Vector3.Up(), c.i * 1.83);
-        if (tree || c.feature === "stone" || c.feature === "food") {
+        if (
+          detail === 1 &&
+          (tree || c.feature === "stone" || c.feature === "food")
+        ) {
           const shadow = disk.clone("shadow");
           shadow.setEnabled(true);
           shadow.position.copyFrom(m.position);
@@ -352,12 +466,12 @@ export async function launch() {
           shadow.setParent(m);
         }
         if (c.feature === "spring") {
-          for (let j = 0; j < 14; j++) {
+          for (let j = 0; j < (detail === 2 ? 7 : 14); j++) {
             const rock = templates.get("stone")!.clone("rim", m)!;
             rock.position.set(
-              1.09 * Math.sin(j * 0.449),
+              1.09 * Math.sin(j * (detail === 2 ? 0.898 : 0.449)),
               0.04,
-              1.09 * Math.cos(j * 0.449),
+              1.09 * Math.cos(j * (detail === 2 ? 0.898 : 0.449)),
             );
             rock.scaling.scaleInPlace(1.4 + 0.42 * Math.sin(j * 12));
             rock.setEnabled(true);
@@ -522,6 +636,23 @@ export async function launch() {
       const moving = state && state.at !== f.at;
       const prior = state;
       state = f;
+      if (prior && f.revision !== prior.revision) {
+        if (inLesson) cursor++;
+        else if (cursor >= 0) {
+          cursor = -1;
+          report("Free play started. Use Camp → Age to track your progress.");
+        }
+        if (
+          prior.camp.approved !== f.camp.approved ||
+          prior.camp.town.people.length !== f.camp.town.people.length ||
+          prior.camp.sites.length !== f.camp.sites.length ||
+          prior.camp.town.archives.length !== f.camp.town.archives.length ||
+          Math.floor(prior.camp.minute / 1440) !==
+            Math.floor(f.camp.minute / 1440)
+        )
+          void write();
+      }
+      inLesson = false;
       journal.update(f, selected, vertical);
       sun.intensity = weather(f.camp) === "Rain" ? 1.15 : 1.7;
       cells = new Map(f.cells.map((c) => [c.i, c]));
@@ -562,14 +693,32 @@ export async function launch() {
     const first = await new Promise<Live>((resolve, reject) => {
       worker.onerror = reject;
       worker.onmessage = (e) => resolve(e.data);
-      worker.postMessage({ type: "new", seed, start });
+      worker.postMessage({ type: "new", seed, start, restore: save?.data });
     });
     apply(first);
     worker.onmessage = (e) => apply(e.data);
+    delete panel.dataset.profile;
     el("setup").hidden = true;
     panel.hidden = false;
 
     say(help);
+    el("saveNotice").hidden = true;
+    if (save?.recovered) report(status);
+    if (!save?.sequence) void write();
+    const timer = setInterval(() => {
+      if (!document.hidden && !closing) void write();
+    }, 60000);
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden && !closing) void write();
+      },
+      { signal },
+    );
+    signal.addEventListener("abort", () => {
+      clearInterval(timer);
+      clearTimeout(noticeTimer);
+    });
     const reset = () => {
       quarter = 0;
       zoom = targetZoom = 1;
@@ -610,7 +759,18 @@ export async function launch() {
       vertical = !vertical;
       inspect(selected);
     };
-    el("exit").onclick = () => {
+    el("exit").onclick = async () => {
+      if (closing) return;
+      closing = true;
+      stop();
+      while (busy) await new Promise((resolve) => setTimeout(resolve, 10));
+      if (
+        !(await write()) &&
+        !confirm(status + " Exit without saving changes?")
+      ) {
+        closing = false;
+        return;
+      }
       el("camp").hidden = true;
       dispose();
       panel.hidden = true;
@@ -670,7 +830,8 @@ export async function launch() {
     window.addEventListener(
       "keydown",
       (e) => {
-        if (e.repeat || journal.active()) return;
+        if (e.repeat || journal.active() || closing) return;
+        if (e.code.startsWith("Arrow")) e.preventDefault();
         if (e.code === "KeyR") reset();
         if (e.code === "KeyQ" || e.code === "KeyE")
           turn(e.code === "KeyQ" ? -1 : 1);
@@ -683,13 +844,19 @@ export async function launch() {
     engine.resize();
     const down = (k: string, d: string) =>
       Number(keys.has("Key" + k) || keys.has("Arrow" + d));
+    let frames = 0,
+      started = 0;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     engine.runRenderLoop(() => {
       if (
+        closing ||
         journal.active() ||
         document.hidden ||
         (touch && innerWidth > innerHeight)
-      )
+      ) {
+        started = frames = 0;
         return;
+      }
       const now = performance.now(),
         dt = Math.min(0.1, engine.getDeltaTime() / 1000);
       const angle = (quarter * Math.PI) / 2 - Math.PI / 4;
@@ -746,18 +913,43 @@ export async function launch() {
       ring.position.y += 0.08;
       foot.position.copyFrom(ring.position);
       if (!free)
-        Vector3.LerpToRef(focus, avatar.position, Math.min(1, dt * 10), focus);
+        Vector3.LerpToRef(
+          focus,
+          avatar.position,
+          reduce ? 1 : Math.min(1, dt * 10),
+          focus,
+        );
       cam.setTarget(focus.clone());
       cam.alpha = angle - Math.PI / 2;
       cam.beta = 0.88;
       cam.radius = 80;
-      zoom += (targetZoom - zoom) * Math.min(1, dt * 10);
+      zoom += (targetZoom - zoom) * (reduce ? 1 : Math.min(1, dt * 10));
       const h = zoom * (innerWidth < 720 ? 10 : 8.5);
       cam.orthoTop = h;
       cam.orthoBottom = -h;
       cam.orthoRight = h * engine.getAspectRatio(cam);
       cam.orthoLeft = -cam.orthoRight;
+      engine._drawCalls.fetchNewFrame();
       scene.render();
+      if (!started) started = now;
+      else frames++;
+      if (now - started >= 1000) {
+        const fps = Math.round((frames * 1000) / (now - started));
+        stats =
+          fps +
+          " FPS · " +
+          Math.round(scene.getActiveIndices() / 3) +
+          " active triangles · " +
+          engine._drawCalls.current +
+          " draw calls";
+        panel.dataset.profile = stats;
+        frames = 0;
+        started = now;
+      }
+      if (guided) {
+        guided = false;
+        journal.open();
+      }
     });
   } catch (e) {
     dispose();
