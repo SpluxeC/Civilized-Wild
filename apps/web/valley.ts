@@ -467,6 +467,56 @@ export async function launch() {
           z(i),
       );
     }
+    const residents = new Map<number, TransformNode>();
+    function showResidents(f: Live) {
+      const t = f.camp.town;
+      const group = t.people.map((p) => ({
+        id: p.id,
+        at: p.at,
+        young: Math.floor(f.camp.minute / 1440) - p.born < 2160,
+      }));
+      if (t.offer?.path) group.push({ id: -1, at: t.offer.at, young: false });
+      for (const [id, m] of residents)
+        if (
+          !group.some(
+            (p) =>
+              p.id === id &&
+              cells.get(p.at)?.visible &&
+              m.name === (p.young ? "child" : "adult"),
+          )
+        ) {
+          m.dispose();
+          residents.delete(id);
+        }
+      for (const p of group) {
+        const c = cells.get(p.at);
+        if (!c?.visible) continue;
+        let node = residents.get(p.id);
+        if (!node) {
+          const root = new TransformNode(p.young ? "child" : "adult", scene);
+          node = root;
+          residents.set(p.id, node);
+          void ImportMeshAsync(
+            p.young ? "./camp/child.glb" : "./world/founder2.glb",
+            scene,
+          )
+            .then((model) => {
+              if (root.isDisposed()) {
+                model.meshes[0]!.dispose();
+                return;
+              }
+              model.meshes[0]!.parent = root;
+              model.animationGroups[0]?.start(true);
+              for (const m of model.meshes) m.isPickable = false;
+            })
+            .catch(() => {
+              if (!signal.aborted) say("Resident model unavailable");
+            });
+        }
+        node.position.copyFrom(center(c));
+        node.position.x += p.id % 2 ? 0.7 : -0.7;
+      }
+    }
     function apply(f: Live) {
       busy = false;
       const moving = state && state.at !== f.at;
@@ -495,12 +545,19 @@ export async function launch() {
       )
         rebuild();
       wildlife();
+      showResidents(f);
       void structures();
       if (selected >= 0) inspect(selected);
       if (f.error && !journal.active()) say(f.error);
+      el("era").textContent =
+        (f.camp.approved ? "Neolithic" : "Prehistoric") + " · " + seed;
       panel.dataset.at = String(f.at);
       el("where").textContent =
-        el("founder").value + " · " + x(f.at) + ", " + z(f.at);
+        (f.camp.town.leader || el("founder").value) +
+        " · " +
+        x(f.at) +
+        ", " +
+        z(f.at);
     }
     const first = await new Promise<Live>((resolve, reject) => {
       worker.onerror = reject;
@@ -511,7 +568,7 @@ export async function launch() {
     worker.onmessage = (e) => apply(e.data);
     el("setup").hidden = true;
     panel.hidden = false;
-    el("era").textContent = starts[start] + " • " + seed;
+
     say(help);
     const reset = () => {
       quarter = 0;

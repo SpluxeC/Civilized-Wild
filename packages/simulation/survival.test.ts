@@ -140,8 +140,11 @@ test("garden cohorts debit inputs once and cannot be harvested twice", () => {
 test("40 projects, alternate material evidence, gates and manual approval", () => {
   let s = empty(21);
   assert.equal(
-    new Set(jobs.filter((j) => j.kind === "technologies").map((j) => j.id))
-      .size,
+    new Set(
+      jobs
+        .filter((j) => j.kind === "technologies" && j.era === "Prehistoric")
+        .map((j) => j.id),
+    ).size,
     40,
   );
   assert.throws(() => start(s, "P-K1"), /Observe/);
@@ -160,7 +163,9 @@ test("40 projects, alternate material evidence, gates and manual approval", () =
   assert.equal(required.length, 14);
   s.known = required;
   assert.throws(() => act(s, frame, { type: "advance" }));
-  s.evidence = ["sheltered", "route"];
+  s.used[source("food") + ":forage"] = 1;
+  s.used[source("spring") + ":freshwater_access"] = 1;
+  s.evidence = ["sheltered", "route", "forage", "freshwater_access"];
   add(s, { water: 2, wild_food: 2 });
   s.sites = [
     {

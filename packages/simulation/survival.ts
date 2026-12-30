@@ -1,8 +1,10 @@
+import { founding, path, manage, tick, survey, type Town } from "./town.ts";
 import data from "../../.generated/survival.json" with { type: "json" };
 import { tile, x, z, type Cell, type Frame, blocked } from "./world.ts";
 type Counts = Record<string, number>;
 type Item = {
   name: string;
+  ml: number;
   grams: number;
   stack: number;
   life: number;
@@ -12,6 +14,7 @@ type Item = {
 };
 export const items = data.items as Record<string, Item>;
 export type Project = {
+  era: string;
   id: string;
   name: string;
   kind: string;
@@ -30,7 +33,7 @@ export const jobs = data.jobs as unknown as Project[],
   gate = data.gate;
 export const definition = (id: string, option = 1) =>
   jobs.find((j) => j.id === id && j.option === option)!;
-type Lot = {
+export type Lot = {
   id: string;
   n: number;
   until: number;
@@ -38,13 +41,14 @@ type Lot = {
   hp: number;
   uid: number;
 };
-type Building = {
+export type Building = {
   id: string;
   option: number;
   i: number;
   tiles: number[];
   turned: boolean;
   hp: number;
+  crop?: string;
   planted?: number;
   tended?: number;
 };
@@ -57,6 +61,7 @@ type Task = {
   turned: boolean;
 };
 export type Camp = {
+  town: Town;
   minute: number;
   seed: number;
   serial: number;
@@ -76,6 +81,7 @@ export type Camp = {
 };
 export function empty(seed: number): Camp {
   return {
+    town: founding(),
     minute: 0,
     seed,
     serial: 0,
@@ -105,7 +111,7 @@ export const count = (s: Camp, id: string) =>
 function check(ok: unknown, why: string): asserts ok {
   if (!ok) throw Error(why);
 }
-function clean(s: Camp) {
+export function clean(s: Camp) {
   s.bag = s.bag.filter((l) => l.n && l.until > s.minute);
   for (const [slot, id] of Object.entries(s.gear))
     if (!s.bag.some((l) => l.uid === id && l.hp > 0)) delete s.gear[slot];
@@ -149,7 +155,7 @@ export function add(
     "Pack full • 24 slots or 50 kg",
   );
 }
-function take(s: Camp, cost: Counts) {
+export function take(s: Camp, cost: Counts) {
   const held: Lot[] = [];
   for (const [id, n] of Object.entries(cost)) {
     check(count(s, id) >= n, "Need " + n + " " + items[id]!.name);
@@ -172,9 +178,13 @@ export function weather(s: Camp) {
     (Math.floor(s.minute / 360) + s.seed) % 6
   ]!;
 }
+function profile(id?: string) {
+  return data.profiles[(id ?? "trial_crop") as keyof typeof data.profiles];
+}
 export function time(s: Camp, minutes: number, sleep = false) {
   for (let m = 0; m < minutes; m++) {
     s.minute++;
+    tick(s);
     const w = weather(s);
     s.food = Math.max(0, s.food - 35);
     s.drink = Math.max(0, s.drink - (w === "Heat" ? 45 : 35));
@@ -210,7 +220,7 @@ export function time(s: Camp, minutes: number, sleep = false) {
     for (const b of s.sites)
       if (
         b.planted !== undefined &&
-        s.minute - b.planted > data.crop.maximum_nominal_days * 1440
+        s.minute - b.planted > profile(b.crop).maximum_nominal_days * 1440
       ) {
         delete b.planted;
         delete b.tended;
@@ -219,7 +229,7 @@ export function time(s: Camp, minutes: number, sleep = false) {
   clean(s);
 }
 export function sources(c: Cell) {
-  if (c.water) return ["catch_fish"];
+  if (c.water) return ["catch_fish", "clay_deposit"];
   switch (c.feature) {
     case "stone":
       return ["loose_stone"];
@@ -237,10 +247,12 @@ export function sources(c: Cell) {
     case "pine":
       return ["harvest_wood", "hunt_game"];
     default:
-      return ["surface_soil_sampling"];
+      return ["surface_soil_sampling", "soil_excavation"];
   }
 }
 const batches: Counts = {
+  clay_deposit: 12,
+  soil_excavation: 12,
   loose_stone: 6,
   loose_plant_wood: 5,
   local_fibers: 8,
@@ -274,6 +286,10 @@ export function suitable(
   for (const t of footprint(i, j, turned)) {
     const c = f.cells.find((c) => c.i === t && c.visible);
     if (
+      s.town.people.some(
+        (p) =>
+          p.at === t || p.order?.via.includes(t) || p.order?.back.includes(t),
+      ) ||
       !c ||
       blocked(c) ||
       (c.feature && c.feature !== "grass") ||
@@ -290,9 +306,22 @@ export function evidence(s: Camp) {
     built("lean_to") && s.evidence.includes("sheltered"),
     count(s, "water") >= 2 &&
       s.bag.reduce((n, l) => n + items[l.id]!.food * l.n, 0) >= 50000,
-    built("covered_stockpile"),
-    false,
-    s.evidence.includes("route"),
+    built("covered_stockpile") &&
+      s.sites.some(
+        (b) =>
+          b.id === "covered_stockpile" &&
+          b.hp > 4000 &&
+          s.town.stock[b.i]?.length,
+      ),
+    s.town.arrivals > 0,
+    s.evidence.includes("route") &&
+      Object.keys(s.town.resources).some(
+        (i) =>
+          s.used[i + ":forage"] &&
+          Object.keys(s.town.resources).some(
+            (j) => s.used[j + ":freshwater_access"] && path(s, +i, +j),
+          ),
+      ),
   ];
 }
 export function projects(s: Camp) {
@@ -314,6 +343,7 @@ function tool(s: Camp, id: string) {
   return l;
 }
 function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
+  check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
   check(!s.known.includes(j.id), "Already researched");
   for (const id of j.requires)
     check(s.known.includes(id), "Research " + id + " first");
@@ -344,7 +374,9 @@ function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
       check(b && b.planted === undefined, "Select a vacant working plot");
     } else
       check(
-        sources(c).includes(j.id) && left(s, i, j.id) > 0,
+        !s.town.people.some((p) => p.order?.source === i) &&
+          sources(c).includes(j.id) &&
+          left(s, i, j.id) > 0,
         "Source unavailable or depleted",
       );
   }
@@ -355,6 +387,8 @@ export type Action = {
   option?: number;
   i?: number;
   turned?: boolean;
+  role?: string;
+  person?: number;
   slot?: number;
 };
 export function act(previous: Camp, f: Frame, a: Action) {
@@ -365,6 +399,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
     i = a.i ?? f.at,
     id = a.id ?? "",
     turned = !!a.turned;
+  survey(s, f);
   const site = s.sites.find(
     (b) => b.tiles.includes(i) && distance(f.at, i) <= 3,
   );
@@ -438,8 +473,9 @@ export function act(previous: Camp, f: Frame, a: Action) {
         i,
         turned,
         held: take(s, j.cost),
-        remaining:
-          id === "trial_crop" ? data.crop.plant_active_minutes : j.minutes,
+        remaining: ["trial_crop", "field_harvest", "grain_harvest"].includes(id)
+          ? profile(id).plant_active_minutes
+          : j.minutes,
       };
       break;
     }
@@ -485,8 +521,11 @@ export function act(previous: Camp, f: Frame, a: Action) {
           tiles: footprint(w.i, j, w.turned),
           hp: 10000,
         });
-      else if (j.id === "trial_crop") {
+      else if (
+        ["trial_crop", "field_harvest", "grain_harvest"].includes(j.id)
+      ) {
         const b = s.sites.find((b) => b.i === w.i)!;
+        b.crop = j.id;
         b.planted = s.minute;
         b.tended = 0;
       } else {
@@ -518,6 +557,17 @@ export function act(previous: Camp, f: Frame, a: Action) {
         time(s, 30);
         site.hp = Math.min(10000, site.hp + 2500);
       } else {
+        check(
+          !s.town.stock[site.i]?.length &&
+            !s.town.people.some(
+              (p) =>
+                p.home === site.i ||
+                p.order?.source === site.i ||
+                p.order?.dest === site.i,
+            ) &&
+            s.town.offer?.home !== site.i,
+          "Occupied or reserved site",
+        );
         let budget = Math.floor((j.salvage * site.hp) / 10000);
         for (const [key, n] of Object.entries(j.cost)) {
           const recovered = Math.min(n, Math.floor(budget / items[key]!.grams));
@@ -537,21 +587,28 @@ export function act(previous: Camp, f: Frame, a: Action) {
         site && site.planted !== undefined && site.hp > 4000,
         "No active crop",
       );
+      check(
+        !s.town.people.some((p) => p.order?.source === site.i),
+        "Plot reserved by resident",
+      );
       if (a.type === "tend") {
         const day = Math.floor((s.minute - site.planted) / 1440);
-        check(site.tended === day && day < 2, "Tend once per growing day");
+        check(
+          site.tended === day && day < profile(site.crop).reference_days,
+          "Tend once per growing day",
+        );
         if (weather(s) !== "Rain") take(s, { water: 1 });
-        time(s, data.crop.tend_active_minutes_per_cohort_day);
+        time(s, profile(site.crop).tend_active_minutes_per_cohort_day);
         site.tended = day + 1;
       } else {
         check(
-          site.tended === 2 &&
-            s.minute - site.planted >= data.crop.reference_days * 1440,
-          "Needs two tended days",
+          site.tended === profile(site.crop).reference_days &&
+            s.minute - site.planted >= profile(site.crop).reference_days * 1440,
+          "Tend the crop each day until mature",
         );
-        tool(s, "digging_stick");
-        time(s, data.crop.harvest_active_minutes);
-        add(s, data.crop.outputs);
+        tool(s, site.crop === "trial_crop" ? "digging_stick" : "primitive_hoe");
+        time(s, profile(site.crop).harvest_active_minutes);
+        add(s, profile(site.crop).outputs);
         delete site.planted;
         delete site.tended;
       }
@@ -568,12 +625,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
       s.approved = true;
       break;
     default:
-      throw Error("Unknown command");
+      manage(s, f, a);
   }
-  if (
-    s.approved &&
-    evidence(s).filter(Boolean).length < gate.milestones_required
-  )
-    s.approved = false;
+
   return s;
 }
