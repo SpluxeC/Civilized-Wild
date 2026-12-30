@@ -1,0 +1,17 @@
+# River valley visual review
+
+The asset sources are the owner's Civilized Wild 10.12 prototype collection. Run `python3 tools/world_assets.py /path/to/extracted-release` from the repository root to regenerate the A1 files. The tool requires the original manifest hierarchy. It verifies the 222 priority records and their file references, exports only the scene dependencies and checks triangle ordering. The archive remains separate from the web payload.
+
+| Pack | A1 use | Origin and rights record |
+| --- | --- | --- |
+| 10.1 | Meadow soil, stone and fallen branch | Project-generated geometry and generated atlas |
+| 10.2 | Oak, pine, berry bush, fiber patch, fern and grass | Original procedural vegetation |
+| 10.3 | Clothed prehistoric adult | Project-generated assembly, no external character mesh |
+| 10.9 | Walk and idle | Project motion data rebound to the same 22-node hierarchy |
+| Runtime | Spring, water, terrain, marker, shadows and footprint | Procedural Babylon.js geometry |
+
+The source notes attribute project geometry and generation to OpenAI ChatGPT for the project owner. No new third-party model downloads or fonts are included. Treat this as a project prototype. The source notes reserve distribution clearance to the owner. No separate external asset license, legal clearance or final art approval is asserted.
+
+The world uses meter-scale Y-up assets and ground anchors. Standard uses source LOD 1 and Light uses LOD 2. Sapling-sized trees reduce occlusion. The enlarged rock and fern mark interaction points. The founder is approximately 1.805 m before horizontal build adjustments. The two motion channels retain the supplied skin, joint order and inverse binds. Asset tests verify file hashes, triangle order, dimensions and clip targets. The generated scene mesh inventory records both levels.
+
+The supplied settlement concept board informed the elevated framing, earthy palette, period clothing and vegetation. Prototype foliage, simplified water, lighting and the founder still need a fidelity pass against the detailed painting. A1 does not load the full appearance catalog or wildlife roster. Approval of the detailed finish and device performance remain open.

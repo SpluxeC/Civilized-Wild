@@ -1,0 +1,1590 @@
+{
+  "human.base.adult_a": {
+    "pack": "cast",
+    "files": [
+      "assets/human/base/human.base.adult_a.glb",
+      "assets/human/base/human.base.adult_a.lod1.glb",
+      "assets/human/base/human.base.adult_a.lod2.glb"
+    ],
+    "category": "base",
+    "representation": "skinned mesh"
+  },
+  "human.base.adult_b": {
+    "pack": "cast",
+    "files": [
+      "assets/human/base/human.base.adult_b.glb",
+      "assets/human/base/human.base.adult_b.lod1.glb",
+      "assets/human/base/human.base.adult_b.lod2.glb"
+    ],
+    "category": "base",
+    "representation": "skinned mesh"
+  },
+  "human.face_preset.01": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.02": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.03": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.04": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.05": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.06": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.07": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.08": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.09": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.10": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.11": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.12": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.13": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.14": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.15": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.16": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.17": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.18": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.19": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.20": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.21": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.22": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.23": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_preset.24": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_preset",
+    "representation": "parameter"
+  },
+  "human.face_morph.01": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.02": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.03": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.04": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.05": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.06": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.07": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.08": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.09": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.10": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.11": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.12": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.13": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.14": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.15": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.16": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.17": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.18": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.19": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.20": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.21": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.22": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.23": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.face_morph.24": {
+    "pack": "cast",
+    "files": [],
+    "category": "face_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.01": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.02": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.03": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.04": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.05": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.06": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.07": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.body_morph.08": {
+    "pack": "cast",
+    "files": [],
+    "category": "body_morph",
+    "representation": "parameter"
+  },
+  "human.skin_palette.01": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.02": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.03": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.04": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.05": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.06": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.07": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.08": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.09": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.10": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.11": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.12": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.13": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.14": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.15": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.16": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.17": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.18": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.19": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.20": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.21": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.22": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.23": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.skin_palette.24": {
+    "pack": "cast",
+    "files": [],
+    "category": "skin_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.01": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.02": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.03": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.04": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.05": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.06": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.07": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.08": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.09": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.10": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.11": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.eye_palette.12": {
+    "pack": "cast",
+    "files": [],
+    "category": "eye_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.01": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.02": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.03": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.04": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.05": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.06": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.07": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.08": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.09": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.10": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.11": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.12": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.13": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.14": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.15": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair_palette.16": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair_palette",
+    "representation": "parameter"
+  },
+  "human.hair.shaved": {
+    "pack": "cast",
+    "files": [],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.buzz": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.buzz.glb",
+      "assets/human/hair/human.hair.buzz.lod1.glb",
+      "assets/human/hair/human.hair.buzz.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.short_straight": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.short_straight.glb",
+      "assets/human/hair/human.hair.short_straight.lod1.glb",
+      "assets/human/hair/human.hair.short_straight.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.short_wavy": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.short_wavy.glb",
+      "assets/human/hair/human.hair.short_wavy.lod1.glb",
+      "assets/human/hair/human.hair.short_wavy.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.short_curly": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.short_curly.glb",
+      "assets/human/hair/human.hair.short_curly.lod1.glb",
+      "assets/human/hair/human.hair.short_curly.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.short_coily": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.short_coily.glb",
+      "assets/human/hair/human.hair.short_coily.lod1.glb",
+      "assets/human/hair/human.hair.short_coily.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.cropped": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.cropped.glb",
+      "assets/human/hair/human.hair.cropped.lod1.glb",
+      "assets/human/hair/human.hair.cropped.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.hair.side_part": {
+    "pack": "cast",
+    "files": [
+      "assets/human/hair/human.hair.side_part.glb",
+      "assets/human/hair/human.hair.side_part.lod1.glb",
+      "assets/human/hair/human.hair.side_part.lod2.glb"
+    ],
+    "category": "hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.facial_hair.clean": {
+    "pack": "cast",
+    "files": [],
+    "category": "facial_hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.facial_hair.stubble": {
+    "pack": "cast",
+    "files": [
+      "assets/human/facial_hair/human.facial_hair.stubble.glb",
+      "assets/human/facial_hair/human.facial_hair.stubble.lod1.glb",
+      "assets/human/facial_hair/human.facial_hair.stubble.lod2.glb"
+    ],
+    "category": "facial_hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.facial_hair.short_beard": {
+    "pack": "cast",
+    "files": [
+      "assets/human/facial_hair/human.facial_hair.short_beard.glb",
+      "assets/human/facial_hair/human.facial_hair.short_beard.lod1.glb",
+      "assets/human/facial_hair/human.facial_hair.short_beard.lod2.glb"
+    ],
+    "category": "facial_hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.facial_hair.full_beard": {
+    "pack": "cast",
+    "files": [
+      "assets/human/facial_hair/human.facial_hair.full_beard.glb",
+      "assets/human/facial_hair/human.facial_hair.full_beard.lod1.glb",
+      "assets/human/facial_hair/human.facial_hair.full_beard.lod2.glb"
+    ],
+    "category": "facial_hair",
+    "representation": "mesh or no mesh"
+  },
+  "human.clothing.prehistoric_hide_wrap": {
+    "pack": "cast",
+    "files": [
+      "assets/human/clothing/human.clothing.prehistoric_hide_wrap.glb",
+      "assets/human/clothing/human.clothing.prehistoric_hide_wrap.lod1.glb",
+      "assets/human/clothing/human.clothing.prehistoric_hide_wrap.lod2.glb"
+    ],
+    "category": "clothing",
+    "representation": "modular skinned mesh"
+  },
+  "human.clothing.prehistoric_fiber_wrap": {
+    "pack": "cast",
+    "files": [
+      "assets/human/clothing/human.clothing.prehistoric_fiber_wrap.glb",
+      "assets/human/clothing/human.clothing.prehistoric_fiber_wrap.lod1.glb",
+      "assets/human/clothing/human.clothing.prehistoric_fiber_wrap.lod2.glb"
+    ],
+    "category": "clothing",
+    "representation": "modular skinned mesh"
+  },
+  "human.clothing.prehistoric_hide_tunic": {
+    "pack": "cast",
+    "files": [
+      "assets/human/clothing/human.clothing.prehistoric_hide_tunic.glb",
+      "assets/human/clothing/human.clothing.prehistoric_hide_tunic.lod1.glb",
+      "assets/human/clothing/human.clothing.prehistoric_hide_tunic.lod2.glb"
+    ],
+    "category": "clothing",
+    "representation": "modular skinned mesh"
+  },
+  "human.clothing.prehistoric_fur_wrap": {
+    "pack": "cast",
+    "files": [
+      "assets/human/clothing/human.clothing.prehistoric_fur_wrap.glb",
+      "assets/human/clothing/human.clothing.prehistoric_fur_wrap.lod1.glb",
+      "assets/human/clothing/human.clothing.prehistoric_fur_wrap.lod2.glb"
+    ],
+    "category": "clothing",
+    "representation": "modular skinned mesh"
+  },
+  "human.clothing.prehistoric_rough_head_cover": {
+    "pack": "cast",
+    "files": [
+      "assets/human/clothing/human.clothing.prehistoric_rough_head_cover.glb",
+      "assets/human/clothing/human.clothing.prehistoric_rough_head_cover.lod1.glb",
+      "assets/human/clothing/human.clothing.prehistoric_rough_head_cover.lod2.glb"
+    ],
+    "category": "clothing",
+    "representation": "modular skinned mesh"
+  },
+  "human.clothing.prehistoric_fiber_sandals": {
+    "pack": "cast",
+    "files": [
+      "assets/human/clothing/human.clothing.prehistoric_fiber_sandals.glb",
+      "assets/human/clothing/human.clothing.prehistoric_fiber_sandals.lod1.glb",
+      "assets/human/clothing/human.clothing.prehistoric_fiber_sandals.lod2.glb"
+    ],
+    "category": "clothing",
+    "representation": "modular skinned mesh"
+  },
+  "human.accessory.forager_pouch": {
+    "pack": "cast",
+    "files": [
+      "assets/human/accessory/human.accessory.forager_pouch.glb",
+      "assets/human/accessory/human.accessory.forager_pouch.lod1.glb",
+      "assets/human/accessory/human.accessory.forager_pouch.lod2.glb"
+    ],
+    "category": "accessory",
+    "representation": "attachment mesh"
+  },
+  "human.accessory.carrying_pouch": {
+    "pack": "cast",
+    "files": [
+      "assets/human/accessory/human.accessory.carrying_pouch.glb",
+      "assets/human/accessory/human.accessory.carrying_pouch.lod1.glb",
+      "assets/human/accessory/human.accessory.carrying_pouch.lod2.glb"
+    ],
+    "category": "accessory",
+    "representation": "attachment mesh"
+  },
+  "human.accessory.back_basket": {
+    "pack": "cast",
+    "files": [
+      "assets/human/accessory/human.accessory.back_basket.glb",
+      "assets/human/accessory/human.accessory.back_basket.lod1.glb",
+      "assets/human/accessory/human.accessory.back_basket.lod2.glb"
+    ],
+    "category": "accessory",
+    "representation": "attachment mesh"
+  },
+  "human.work_profile.subsistence": {
+    "pack": "cast",
+    "files": [],
+    "category": "work_profile",
+    "representation": "outfit preference metadata"
+  },
+  "human.state.infant": {
+    "pack": "cast",
+    "files": [],
+    "category": "state",
+    "representation": "derived render state"
+  },
+  "human.state.child": {
+    "pack": "cast",
+    "files": [],
+    "category": "state",
+    "representation": "derived render state"
+  },
+  "human.state.youth": {
+    "pack": "cast",
+    "files": [],
+    "category": "state",
+    "representation": "derived render state"
+  },
+  "human.state.adult": {
+    "pack": "cast",
+    "files": [],
+    "category": "state",
+    "representation": "derived render state"
+  },
+  "human.rig.adult": {
+    "pack": "cast",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.herbivore.deer": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/herbivore/animal.herbivore.deer.glb",
+      "assets/animal/herbivore/animal.herbivore.deer.lod1.glb",
+      "assets/animal/herbivore/animal.herbivore.deer.lod2.glb"
+    ],
+    "category": "herbivore",
+    "representation": "candidate model family"
+  },
+  "animal.herbivore.rabbit": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/herbivore/animal.herbivore.rabbit.glb",
+      "assets/animal/herbivore/animal.herbivore.rabbit.lod1.glb",
+      "assets/animal/herbivore/animal.herbivore.rabbit.lod2.glb"
+    ],
+    "category": "herbivore",
+    "representation": "candidate model family"
+  },
+  "animal.predator_omnivore.wolf": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/predator_omnivore/animal.predator_omnivore.wolf.glb",
+      "assets/animal/predator_omnivore/animal.predator_omnivore.wolf.lod1.glb",
+      "assets/animal/predator_omnivore/animal.predator_omnivore.wolf.lod2.glb"
+    ],
+    "category": "predator_omnivore",
+    "representation": "candidate model family"
+  },
+  "animal.predator_omnivore.wild_boar": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/predator_omnivore/animal.predator_omnivore.wild_boar.glb",
+      "assets/animal/predator_omnivore/animal.predator_omnivore.wild_boar.lod1.glb",
+      "assets/animal/predator_omnivore/animal.predator_omnivore.wild_boar.lod2.glb"
+    ],
+    "category": "predator_omnivore",
+    "representation": "candidate model family"
+  },
+  "animal.bird.duck": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/bird/animal.bird.duck.glb",
+      "assets/animal/bird/animal.bird.duck.lod1.glb",
+      "assets/animal/bird/animal.bird.duck.lod2.glb"
+    ],
+    "category": "bird",
+    "representation": "candidate model family"
+  },
+  "animal.aquatic.trout": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/aquatic/animal.aquatic.trout.glb",
+      "assets/animal/aquatic/animal.aquatic.trout.lod1.glb",
+      "assets/animal/aquatic/animal.aquatic.trout.lod2.glb"
+    ],
+    "category": "aquatic",
+    "representation": "candidate model family"
+  },
+  "animal.small.bee": {
+    "pack": "fauna",
+    "files": [
+      "assets/animal/small/animal.small.bee.glb",
+      "assets/animal/small/animal.small.bee.lod1.glb",
+      "assets/animal/small/animal.small.bee.lod2.glb"
+    ],
+    "category": "small",
+    "representation": "candidate model family"
+  },
+  "animal.state.newborn": {
+    "pack": "fauna",
+    "files": [],
+    "category": "state",
+    "representation": "visual state"
+  },
+  "animal.state.juvenile": {
+    "pack": "fauna",
+    "files": [],
+    "category": "state",
+    "representation": "visual state"
+  },
+  "animal.state.adult": {
+    "pack": "fauna",
+    "files": [],
+    "category": "state",
+    "representation": "visual state"
+  },
+  "animal.state.healthy": {
+    "pack": "fauna",
+    "files": [],
+    "category": "state",
+    "representation": "visual state"
+  },
+  "animal.state.carcass": {
+    "pack": "fauna",
+    "files": [],
+    "category": "state",
+    "representation": "visual state"
+  },
+  "animal.rig.cervid": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.rig.suid": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.rig.canine": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.rig.small_mammal": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.rig.bird": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.rig.fish": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "animal.rig.arthropod": {
+    "pack": "fauna",
+    "files": [],
+    "category": "rig",
+    "representation": "rig family"
+  },
+  "veg.tree.oak": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/tree/veg.tree.oak.glb",
+      "assets/veg/tree/veg.tree.oak.lod1.glb",
+      "assets/veg/tree/veg.tree.oak.lod2.glb"
+    ],
+    "category": "tree",
+    "representation": "instanced mesh family"
+  },
+  "veg.tree.birch": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/tree/veg.tree.birch.glb",
+      "assets/veg/tree/veg.tree.birch.lod1.glb",
+      "assets/veg/tree/veg.tree.birch.lod2.glb"
+    ],
+    "category": "tree",
+    "representation": "instanced mesh family"
+  },
+  "veg.tree.pine": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/tree/veg.tree.pine.glb",
+      "assets/veg/tree/veg.tree.pine.lod1.glb",
+      "assets/veg/tree/veg.tree.pine.lod2.glb"
+    ],
+    "category": "tree",
+    "representation": "instanced mesh family"
+  },
+  "veg.shrub.berry_bush": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/shrub/veg.shrub.berry_bush.glb",
+      "assets/veg/shrub/veg.shrub.berry_bush.lod1.glb",
+      "assets/veg/shrub/veg.shrub.berry_bush.lod2.glb"
+    ],
+    "category": "shrub",
+    "representation": "instanced mesh family"
+  },
+  "veg.groundcover.short_grass": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/groundcover/veg.groundcover.short_grass.glb",
+      "assets/veg/groundcover/veg.groundcover.short_grass.lod1.glb",
+      "assets/veg/groundcover/veg.groundcover.short_grass.lod2.glb"
+    ],
+    "category": "groundcover",
+    "representation": "instanced mesh family"
+  },
+  "veg.groundcover.tall_grass": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/groundcover/veg.groundcover.tall_grass.glb",
+      "assets/veg/groundcover/veg.groundcover.tall_grass.lod1.glb",
+      "assets/veg/groundcover/veg.groundcover.tall_grass.lod2.glb"
+    ],
+    "category": "groundcover",
+    "representation": "instanced mesh family"
+  },
+  "veg.groundcover.fern": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/groundcover/veg.groundcover.fern.glb",
+      "assets/veg/groundcover/veg.groundcover.fern.lod1.glb",
+      "assets/veg/groundcover/veg.groundcover.fern.lod2.glb"
+    ],
+    "category": "groundcover",
+    "representation": "instanced mesh family"
+  },
+  "veg.groundcover.moss": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/groundcover/veg.groundcover.moss.glb",
+      "assets/veg/groundcover/veg.groundcover.moss.lod1.glb",
+      "assets/veg/groundcover/veg.groundcover.moss.lod2.glb"
+    ],
+    "category": "groundcover",
+    "representation": "instanced mesh family"
+  },
+  "veg.forage.wild_berries": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/forage/veg.forage.wild_berries.glb",
+      "assets/veg/forage/veg.forage.wild_berries.lod1.glb",
+      "assets/veg/forage/veg.forage.wild_berries.lod2.glb"
+    ],
+    "category": "forage",
+    "representation": "instanced mesh family"
+  },
+  "veg.forage.edible_roots": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/forage/veg.forage.edible_roots.glb",
+      "assets/veg/forage/veg.forage.edible_roots.lod1.glb",
+      "assets/veg/forage/veg.forage.edible_roots.lod2.glb"
+    ],
+    "category": "forage",
+    "representation": "instanced mesh family"
+  },
+  "veg.forage.wild_grain": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/forage/veg.forage.wild_grain.glb",
+      "assets/veg/forage/veg.forage.wild_grain.lod1.glb",
+      "assets/veg/forage/veg.forage.wild_grain.lod2.glb"
+    ],
+    "category": "forage",
+    "representation": "instanced mesh family"
+  },
+  "veg.forage.fiber_patch": {
+    "pack": "flora",
+    "files": [
+      "assets/veg/forage/veg.forage.fiber_patch.glb",
+      "assets/veg/forage/veg.forage.fiber_patch.lod1.glb",
+      "assets/veg/forage/veg.forage.fiber_patch.lod2.glb"
+    ],
+    "category": "forage",
+    "representation": "instanced mesh family"
+  },
+  "veg.state.seedling": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.sapling": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.young": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.mature": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.stump": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.harvested": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.stressed": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "veg.state.dead": {
+    "pack": "flora",
+    "files": [],
+    "category": "state",
+    "representation": "shared state parameter"
+  },
+  "motion.locomotion.idle": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.locomotion.walk": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.locomotion.run": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.locomotion.turn": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.locomotion.start": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.locomotion.stop": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.locomotion.slope_walk": {
+    "pack": "motion",
+    "files": [],
+    "category": "locomotion",
+    "representation": "runtime"
+  },
+  "motion.life_stage.infant_idle": {
+    "pack": "motion",
+    "files": [],
+    "category": "life_stage",
+    "representation": "runtime"
+  },
+  "motion.weather_fx.wind_foliage": {
+    "pack": "motion",
+    "files": [],
+    "category": "weather_fx",
+    "representation": "runtime"
+  },
+  "motion.water_fx.stream_flow": {
+    "pack": "motion",
+    "files": [],
+    "category": "water_fx",
+    "representation": "runtime"
+  },
+  "motion.water_fx.ripples": {
+    "pack": "motion",
+    "files": [],
+    "category": "water_fx",
+    "representation": "runtime"
+  },
+  "motion.interface_fx.selection_outline": {
+    "pack": "motion",
+    "files": [],
+    "category": "interface_fx",
+    "representation": "runtime"
+  },
+  "motion.interface_fx.placement_preview": {
+    "pack": "motion",
+    "files": [],
+    "category": "interface_fx",
+    "representation": "runtime"
+  },
+  "motion.interface_fx.invalid_placement": {
+    "pack": "motion",
+    "files": [],
+    "category": "interface_fx",
+    "representation": "runtime"
+  },
+  "motion.interface_fx.interaction_marker": {
+    "pack": "motion",
+    "files": [],
+    "category": "interface_fx",
+    "representation": "runtime"
+  },
+  "env.terrain_material.grass": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.grass.base.png",
+      "assets/env/terrain_material/env.terrain_material.grass.normal.png",
+      "assets/env/terrain_material/env.terrain_material.grass.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.forest_floor": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.forest_floor.base.png",
+      "assets/env/terrain_material/env.terrain_material.forest_floor.normal.png",
+      "assets/env/terrain_material/env.terrain_material.forest_floor.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.loam": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.loam.base.png",
+      "assets/env/terrain_material/env.terrain_material.loam.normal.png",
+      "assets/env/terrain_material/env.terrain_material.loam.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.clay": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.clay.base.png",
+      "assets/env/terrain_material/env.terrain_material.clay.normal.png",
+      "assets/env/terrain_material/env.terrain_material.clay.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.sand": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.sand.base.png",
+      "assets/env/terrain_material/env.terrain_material.sand.normal.png",
+      "assets/env/terrain_material/env.terrain_material.sand.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.gravel": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.gravel.base.png",
+      "assets/env/terrain_material/env.terrain_material.gravel.normal.png",
+      "assets/env/terrain_material/env.terrain_material.gravel.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.exposed_rock": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.exposed_rock.base.png",
+      "assets/env/terrain_material/env.terrain_material.exposed_rock.normal.png",
+      "assets/env/terrain_material/env.terrain_material.exposed_rock.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.terrain_material.mud": {
+    "pack": "pack",
+    "files": [
+      "assets/env/terrain_material/env.terrain_material.mud.base.png",
+      "assets/env/terrain_material/env.terrain_material.mud.normal.png",
+      "assets/env/terrain_material/env.terrain_material.mud.orm.png"
+    ],
+    "category": "terrain_material",
+    "representation": "shared PBR material"
+  },
+  "env.rock_mesh.pebble": {
+    "pack": "pack",
+    "files": [
+      "assets/env/rock_mesh/env.rock_mesh.pebble.glb",
+      "assets/env/rock_mesh/env.rock_mesh.pebble.lod1.glb",
+      "assets/env/rock_mesh/env.rock_mesh.pebble.lod2.glb"
+    ],
+    "category": "rock_mesh",
+    "representation": "instanced mesh"
+  },
+  "env.rock_mesh.small_rock": {
+    "pack": "pack",
+    "files": [
+      "assets/env/rock_mesh/env.rock_mesh.small_rock.glb",
+      "assets/env/rock_mesh/env.rock_mesh.small_rock.lod1.glb",
+      "assets/env/rock_mesh/env.rock_mesh.small_rock.lod2.glb"
+    ],
+    "category": "rock_mesh",
+    "representation": "instanced mesh"
+  },
+  "env.rock_mesh.rounded_boulder": {
+    "pack": "pack",
+    "files": [
+      "assets/env/rock_mesh/env.rock_mesh.rounded_boulder.glb",
+      "assets/env/rock_mesh/env.rock_mesh.rounded_boulder.lod1.glb",
+      "assets/env/rock_mesh/env.rock_mesh.rounded_boulder.lod2.glb"
+    ],
+    "category": "rock_mesh",
+    "representation": "instanced mesh"
+  },
+  "env.deposit_visual.loose_stone": {
+    "pack": "pack",
+    "files": [
+      "assets/env/deposit_visual/env.deposit_visual.loose_stone.glb",
+      "assets/env/deposit_visual/env.deposit_visual.loose_stone.lod1.glb",
+      "assets/env/deposit_visual/env.deposit_visual.loose_stone.lod2.glb"
+    ],
+    "category": "deposit_visual",
+    "representation": "shared mesh plus material and state"
+  },
+  "env.deposit_visual.clay": {
+    "pack": "pack",
+    "files": [
+      "assets/env/deposit_visual/env.deposit_visual.clay.glb",
+      "assets/env/deposit_visual/env.deposit_visual.clay.lod1.glb",
+      "assets/env/deposit_visual/env.deposit_visual.clay.lod2.glb"
+    ],
+    "category": "deposit_visual",
+    "representation": "shared mesh plus material and state"
+  },
+  "env.deposit_visual.sand": {
+    "pack": "pack",
+    "files": [
+      "assets/env/deposit_visual/env.deposit_visual.sand.glb",
+      "assets/env/deposit_visual/env.deposit_visual.sand.lod1.glb",
+      "assets/env/deposit_visual/env.deposit_visual.sand.lod2.glb"
+    ],
+    "category": "deposit_visual",
+    "representation": "shared mesh plus material and state"
+  },
+  "env.deposit_visual.gravel": {
+    "pack": "pack",
+    "files": [
+      "assets/env/deposit_visual/env.deposit_visual.gravel.glb",
+      "assets/env/deposit_visual/env.deposit_visual.gravel.lod1.glb",
+      "assets/env/deposit_visual/env.deposit_visual.gravel.lod2.glb"
+    ],
+    "category": "deposit_visual",
+    "representation": "shared mesh plus material and state"
+  },
+  "env.water_surface.spring": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "water_surface",
+    "representation": "procedural surface plus shared shader"
+  },
+  "env.water_surface.stream": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "water_surface",
+    "representation": "procedural surface plus shared shader"
+  },
+  "env.water_surface.pond": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "water_surface",
+    "representation": "procedural surface plus shared shader"
+  },
+  "env.terrain_geometry.chunk": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "terrain_geometry",
+    "representation": "procedural chunk geometry"
+  },
+  "env.terrain_geometry.slope": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "terrain_geometry",
+    "representation": "procedural chunk geometry"
+  },
+  "env.terrain_geometry.bank": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "terrain_geometry",
+    "representation": "procedural chunk geometry"
+  },
+  "env.terrain_geometry.shoreline": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "terrain_geometry",
+    "representation": "procedural chunk geometry"
+  },
+  "env.terrain_geometry.riverbed": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "terrain_geometry",
+    "representation": "procedural chunk geometry"
+  },
+  "env.terrain_geometry.excavation": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "terrain_geometry",
+    "representation": "procedural chunk geometry"
+  },
+  "env.surface_overlay.wetness": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "surface_overlay",
+    "representation": "shader or decal"
+  },
+  "env.surface_overlay.construction_grid": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "surface_overlay",
+    "representation": "shader or decal"
+  },
+  "env.surface_overlay.fog_unexplored": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "surface_overlay",
+    "representation": "shader or decal"
+  },
+  "env.surface_overlay.fog_memory": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "surface_overlay",
+    "representation": "shader or decal"
+  },
+  "env.surface_overlay.selection": {
+    "pack": "pack",
+    "files": [
+      "runtime/environment.mjs"
+    ],
+    "category": "surface_overlay",
+    "representation": "shader or decal"
+  },
+  "env.natural_debris.fallen_branch": {
+    "pack": "pack",
+    "files": [
+      "assets/env/natural_debris/env.natural_debris.fallen_branch.glb",
+      "assets/env/natural_debris/env.natural_debris.fallen_branch.lod1.glb",
+      "assets/env/natural_debris/env.natural_debris.fallen_branch.lod2.glb"
+    ],
+    "category": "natural_debris",
+    "representation": "instanced mesh"
+  },
+  "env.natural_debris.leaf_litter": {
+    "pack": "pack",
+    "files": [
+      "assets/env/natural_debris/env.natural_debris.leaf_litter.glb",
+      "assets/env/natural_debris/env.natural_debris.leaf_litter.lod1.glb",
+      "assets/env/natural_debris/env.natural_debris.leaf_litter.lod2.glb"
+    ],
+    "category": "natural_debris",
+    "representation": "instanced mesh"
+  }
+}

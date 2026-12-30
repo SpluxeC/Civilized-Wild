@@ -1,0 +1,552 @@
+{
+  "priority": {
+    "env.terrain_material.grass": "pack",
+    "env.terrain_material.forest_floor": "pack",
+    "env.terrain_material.loam": "pack",
+    "env.terrain_material.clay": "pack",
+    "env.terrain_material.sand": "pack",
+    "env.terrain_material.gravel": "pack",
+    "env.terrain_material.exposed_rock": "pack",
+    "env.terrain_material.mud": "pack",
+    "env.rock_mesh.pebble": "pack",
+    "env.rock_mesh.small_rock": "pack",
+    "env.rock_mesh.rounded_boulder": "pack",
+    "env.deposit_visual.loose_stone": "pack",
+    "env.deposit_visual.clay": "pack",
+    "env.deposit_visual.sand": "pack",
+    "env.deposit_visual.gravel": "pack",
+    "env.water_surface.spring": "pack",
+    "env.water_surface.stream": "pack",
+    "env.water_surface.pond": "pack",
+    "env.terrain_geometry.chunk": "pack",
+    "env.terrain_geometry.slope": "pack",
+    "env.terrain_geometry.bank": "pack",
+    "env.terrain_geometry.shoreline": "pack",
+    "env.terrain_geometry.riverbed": "pack",
+    "env.terrain_geometry.excavation": "pack",
+    "env.surface_overlay.wetness": "pack",
+    "env.surface_overlay.construction_grid": "pack",
+    "env.surface_overlay.fog_unexplored": "pack",
+    "env.surface_overlay.fog_memory": "pack",
+    "env.surface_overlay.selection": "pack",
+    "env.natural_debris.fallen_branch": "pack",
+    "env.natural_debris.leaf_litter": "pack",
+    "veg.tree.oak": "flora",
+    "veg.tree.birch": "flora",
+    "veg.tree.pine": "flora",
+    "veg.shrub.berry_bush": "flora",
+    "veg.groundcover.short_grass": "flora",
+    "veg.groundcover.tall_grass": "flora",
+    "veg.groundcover.fern": "flora",
+    "veg.groundcover.moss": "flora",
+    "veg.forage.wild_berries": "flora",
+    "veg.forage.edible_roots": "flora",
+    "veg.forage.wild_grain": "flora",
+    "veg.forage.fiber_patch": "flora",
+    "veg.state.seedling": "flora",
+    "veg.state.sapling": "flora",
+    "veg.state.young": "flora",
+    "veg.state.mature": "flora",
+    "veg.state.stump": "flora",
+    "veg.state.harvested": "flora",
+    "veg.state.stressed": "flora",
+    "veg.state.dead": "flora",
+    "animal.herbivore.deer": "fauna",
+    "animal.herbivore.rabbit": "fauna",
+    "animal.predator_omnivore.wolf": "fauna",
+    "animal.predator_omnivore.wild_boar": "fauna",
+    "animal.bird.duck": "fauna",
+    "animal.aquatic.trout": "fauna",
+    "animal.small.bee": "fauna",
+    "animal.state.newborn": "fauna",
+    "animal.state.juvenile": "fauna",
+    "animal.state.adult": "fauna",
+    "animal.state.healthy": "fauna",
+    "animal.state.carcass": "fauna",
+    "animal.rig.cervid": "fauna",
+    "animal.rig.suid": "fauna",
+    "animal.rig.canine": "fauna",
+    "animal.rig.small_mammal": "fauna",
+    "animal.rig.bird": "fauna",
+    "animal.rig.fish": "fauna",
+    "animal.rig.arthropod": "fauna",
+    "human.base.adult_a": "cast",
+    "human.base.adult_b": "cast",
+    "human.face_preset.01": "cast",
+    "human.face_preset.02": "cast",
+    "human.face_preset.03": "cast",
+    "human.face_preset.04": "cast",
+    "human.face_preset.05": "cast",
+    "human.face_preset.06": "cast",
+    "human.face_preset.07": "cast",
+    "human.face_preset.08": "cast",
+    "human.face_preset.09": "cast",
+    "human.face_preset.10": "cast",
+    "human.face_preset.11": "cast",
+    "human.face_preset.12": "cast",
+    "human.face_preset.13": "cast",
+    "human.face_preset.14": "cast",
+    "human.face_preset.15": "cast",
+    "human.face_preset.16": "cast",
+    "human.face_preset.17": "cast",
+    "human.face_preset.18": "cast",
+    "human.face_preset.19": "cast",
+    "human.face_preset.20": "cast",
+    "human.face_preset.21": "cast",
+    "human.face_preset.22": "cast",
+    "human.face_preset.23": "cast",
+    "human.face_preset.24": "cast",
+    "human.face_morph.01": "cast",
+    "human.face_morph.02": "cast",
+    "human.face_morph.03": "cast",
+    "human.face_morph.04": "cast",
+    "human.face_morph.05": "cast",
+    "human.face_morph.06": "cast",
+    "human.face_morph.07": "cast",
+    "human.face_morph.08": "cast",
+    "human.face_morph.09": "cast",
+    "human.face_morph.10": "cast",
+    "human.face_morph.11": "cast",
+    "human.face_morph.12": "cast",
+    "human.face_morph.13": "cast",
+    "human.face_morph.14": "cast",
+    "human.face_morph.15": "cast",
+    "human.face_morph.16": "cast",
+    "human.face_morph.17": "cast",
+    "human.face_morph.18": "cast",
+    "human.face_morph.19": "cast",
+    "human.face_morph.20": "cast",
+    "human.face_morph.21": "cast",
+    "human.face_morph.22": "cast",
+    "human.face_morph.23": "cast",
+    "human.face_morph.24": "cast",
+    "human.body_morph.01": "cast",
+    "human.body_morph.02": "cast",
+    "human.body_morph.03": "cast",
+    "human.body_morph.04": "cast",
+    "human.body_morph.05": "cast",
+    "human.body_morph.06": "cast",
+    "human.body_morph.07": "cast",
+    "human.body_morph.08": "cast",
+    "human.skin_palette.01": "cast",
+    "human.skin_palette.02": "cast",
+    "human.skin_palette.03": "cast",
+    "human.skin_palette.04": "cast",
+    "human.skin_palette.05": "cast",
+    "human.skin_palette.06": "cast",
+    "human.skin_palette.07": "cast",
+    "human.skin_palette.08": "cast",
+    "human.skin_palette.09": "cast",
+    "human.skin_palette.10": "cast",
+    "human.skin_palette.11": "cast",
+    "human.skin_palette.12": "cast",
+    "human.skin_palette.13": "cast",
+    "human.skin_palette.14": "cast",
+    "human.skin_palette.15": "cast",
+    "human.skin_palette.16": "cast",
+    "human.skin_palette.17": "cast",
+    "human.skin_palette.18": "cast",
+    "human.skin_palette.19": "cast",
+    "human.skin_palette.20": "cast",
+    "human.skin_palette.21": "cast",
+    "human.skin_palette.22": "cast",
+    "human.skin_palette.23": "cast",
+    "human.skin_palette.24": "cast",
+    "human.eye_palette.01": "cast",
+    "human.eye_palette.02": "cast",
+    "human.eye_palette.03": "cast",
+    "human.eye_palette.04": "cast",
+    "human.eye_palette.05": "cast",
+    "human.eye_palette.06": "cast",
+    "human.eye_palette.07": "cast",
+    "human.eye_palette.08": "cast",
+    "human.eye_palette.09": "cast",
+    "human.eye_palette.10": "cast",
+    "human.eye_palette.11": "cast",
+    "human.eye_palette.12": "cast",
+    "human.hair_palette.01": "cast",
+    "human.hair_palette.02": "cast",
+    "human.hair_palette.03": "cast",
+    "human.hair_palette.04": "cast",
+    "human.hair_palette.05": "cast",
+    "human.hair_palette.06": "cast",
+    "human.hair_palette.07": "cast",
+    "human.hair_palette.08": "cast",
+    "human.hair_palette.09": "cast",
+    "human.hair_palette.10": "cast",
+    "human.hair_palette.11": "cast",
+    "human.hair_palette.12": "cast",
+    "human.hair_palette.13": "cast",
+    "human.hair_palette.14": "cast",
+    "human.hair_palette.15": "cast",
+    "human.hair_palette.16": "cast",
+    "human.hair.shaved": "cast",
+    "human.hair.buzz": "cast",
+    "human.hair.short_straight": "cast",
+    "human.hair.short_wavy": "cast",
+    "human.hair.short_curly": "cast",
+    "human.hair.short_coily": "cast",
+    "human.hair.cropped": "cast",
+    "human.hair.side_part": "cast",
+    "human.facial_hair.clean": "cast",
+    "human.facial_hair.stubble": "cast",
+    "human.facial_hair.short_beard": "cast",
+    "human.facial_hair.full_beard": "cast",
+    "human.clothing.prehistoric_hide_wrap": "cast",
+    "human.clothing.prehistoric_fiber_wrap": "cast",
+    "human.clothing.prehistoric_hide_tunic": "cast",
+    "human.clothing.prehistoric_fur_wrap": "cast",
+    "human.clothing.prehistoric_rough_head_cover": "cast",
+    "human.clothing.prehistoric_fiber_sandals": "cast",
+    "human.accessory.forager_pouch": "cast",
+    "human.accessory.carrying_pouch": "cast",
+    "human.accessory.back_basket": "cast",
+    "human.work_profile.subsistence": "cast",
+    "human.state.infant": "cast",
+    "human.state.child": "cast",
+    "human.state.youth": "cast",
+    "human.state.adult": "cast",
+    "human.rig.adult": "cast",
+    "motion.locomotion.idle": "motion",
+    "motion.locomotion.walk": "motion",
+    "motion.locomotion.run": "motion",
+    "motion.locomotion.turn": "motion",
+    "motion.locomotion.start": "motion",
+    "motion.locomotion.stop": "motion",
+    "motion.locomotion.slope_walk": "motion",
+    "motion.life_stage.infant_idle": "motion",
+    "motion.weather_fx.wind_foliage": "motion",
+    "motion.water_fx.stream_flow": "motion",
+    "motion.water_fx.ripples": "motion",
+    "motion.interface_fx.selection_outline": "motion",
+    "motion.interface_fx.placement_preview": "motion",
+    "motion.interface_fx.invalid_placement": "motion",
+    "motion.interface_fx.interaction_marker": "motion"
+  },
+  "models": {
+    "founder": [
+      {
+        "source": "cast/examples/look.prehistoric.lod1.glb",
+        "sha256": "ddc2e624cd82d59fe2dced7a64a195dc837af765822c5279c3b27d6ac9caf853",
+        "triangles": 3986,
+        "meters": [
+          [
+            -0.3720000088214874,
+            0.0,
+            -0.19750000536441803
+          ],
+          [
+            0.3720000088214874,
+            1.8046966791152954,
+            0.20000000298023224
+          ]
+        ]
+      },
+      {
+        "source": "cast/examples/look.prehistoric.lod2.glb",
+        "sha256": "fbf74a201a2b17646c1e5b18ab9e6f6db4623edcb8973f04e5713c7a03ebd0e7",
+        "triangles": 2150,
+        "meters": [
+          [
+            -0.368429034948349,
+            0.0,
+            -0.19750000536441803
+          ],
+          [
+            0.368429034948349,
+            1.8046966791152954,
+            0.20000000298023224
+          ]
+        ]
+      }
+    ],
+    "oak": [
+      {
+        "source": "flora/assets/veg/tree/veg.tree.oak.lod1.glb",
+        "sha256": "4aa4922e54d8db00903e0dcbec9bf1cf6eab46c124e4a082272301406a0130af",
+        "triangles": 3488,
+        "meters": [
+          [
+            -4.963296890258789,
+            -0.07757164537906647,
+            -5.0694990158081055
+          ],
+          [
+            5.858129024505615,
+            10.6256685256958,
+            5.153833866119385
+          ]
+        ]
+      },
+      {
+        "source": "flora/assets/veg/tree/veg.tree.oak.lod2.glb",
+        "sha256": "81b23b22236363098b0e9be1820af3db21da4547a55ea4e8bd85821cf58f96ce",
+        "triangles": 1018,
+        "meters": [
+          [
+            -4.785853862762451,
+            -0.07186812907457352,
+            -4.959181785583496
+          ],
+          [
+            5.858129024505615,
+            10.55360221862793,
+            4.73391580581665
+          ]
+        ]
+      }
+    ],
+    "pine": [
+      {
+        "source": "flora/assets/veg/tree/veg.tree.pine.lod1.glb",
+        "sha256": "660558b73b9f9dccb9406c4c4e4350d9e67d8bb30a208d384d391a53607080b0",
+        "triangles": 2784,
+        "meters": [
+          [
+            -3.195659875869751,
+            -0.06037051975727081,
+            -3.123196601867676
+          ],
+          [
+            2.898493528366089,
+            14.002220153808594,
+            2.9369914531707764
+          ]
+        ]
+      },
+      {
+        "source": "flora/assets/veg/tree/veg.tree.pine.lod2.glb",
+        "sha256": "a70a10d2a22c102bd7ef1c4b49401e24b0f39aae0d380785e78724d2fe74893e",
+        "triangles": 864,
+        "meters": [
+          [
+            -3.195659875869751,
+            -0.05697151646018028,
+            -3.123196601867676
+          ],
+          [
+            2.8954334259033203,
+            14.002376556396484,
+            2.9307847023010254
+          ]
+        ]
+      }
+    ],
+    "food": [
+      {
+        "source": "flora/assets/veg/shrub/veg.shrub.berry_bush.lod1.glb",
+        "sha256": "34ed1bc7d3965feb7e391a787b3f15fc1078e14fd70a18ee058c101aa0c3a1dc",
+        "triangles": 2236,
+        "meters": [
+          [
+            -0.7791306376457214,
+            -0.012293820269405842,
+            -0.6520528197288513
+          ],
+          [
+            0.8633512854576111,
+            1.2057805061340332,
+            0.7748222351074219
+          ]
+        ]
+      },
+      {
+        "source": "flora/assets/veg/shrub/veg.shrub.berry_bush.lod2.glb",
+        "sha256": "c3600520c603dc2c81444ba87314f945b50e9bfed02fb7e8f0cac2edec19bf32",
+        "triangles": 570,
+        "meters": [
+          [
+            -0.7658497095108032,
+            -0.0106467604637146,
+            -0.5950430631637573
+          ],
+          [
+            0.8633512854576111,
+            1.177044153213501,
+            0.7737359404563904
+          ]
+        ]
+      }
+    ],
+    "fiber": [
+      {
+        "source": "flora/assets/veg/forage/veg.forage.fiber_patch.lod1.glb",
+        "sha256": "6f135c4d60175643424c12b72ef87845be438cabbf842ef74c8d593447830824",
+        "triangles": 666,
+        "meters": [
+          [
+            -0.906880795955658,
+            -0.0004347816575318575,
+            -0.9837825894355774
+          ],
+          [
+            0.6867849230766296,
+            1.432327389717102,
+            0.9276962280273438
+          ]
+        ]
+      },
+      {
+        "source": "flora/assets/veg/forage/veg.forage.fiber_patch.lod2.glb",
+        "sha256": "e1f3ba72857ef76e6cd56648fed25df2aff96da36b319597c0d9fc7aa3d258ac",
+        "triangles": 304,
+        "meters": [
+          [
+            -0.906880795955658,
+            -0.0004347816575318575,
+            -0.9837825894355774
+          ],
+          [
+            0.6265360116958618,
+            1.3858102560043335,
+            0.9276962280273438
+          ]
+        ]
+      }
+    ],
+    "wood": [
+      {
+        "source": "pack/assets/env/natural_debris/env.natural_debris.fallen_branch.lod1.glb",
+        "sha256": "3e2199e4cefc5c162d3a09e15c88ca9e8f15b3b590210389c5905ab3b42e8df0",
+        "triangles": 416,
+        "meters": [
+          [
+            -1.0015993118286133,
+            -0.02126454934477806,
+            -0.4206048250198364
+          ],
+          [
+            0.9905950427055359,
+            0.3379606008529663,
+            0.5218645930290222
+          ]
+        ]
+      },
+      {
+        "source": "pack/assets/env/natural_debris/env.natural_debris.fallen_branch.lod2.glb",
+        "sha256": "c0c8883d00c7c6e53f6ec7a1ada244cda4570c468777977d14faa35f144610f6",
+        "triangles": 166,
+        "meters": [
+          [
+            -1.0015993118286133,
+            -0.01880713924765587,
+            -0.41482868790626526
+          ],
+          [
+            0.9905719757080078,
+            0.33264678716659546,
+            0.5171523690223694
+          ]
+        ]
+      }
+    ],
+    "stone": [
+      {
+        "source": "pack/assets/env/rock_mesh/env.rock_mesh.small_rock.lod1.glb",
+        "sha256": "8939a9fb2b89b33ce7f2c39fe747317687da2d752d5d3fdc9c00ec701c1cd06c",
+        "triangles": 160,
+        "meters": [
+          [
+            -0.2367025911808014,
+            -0.027542006224393845,
+            -0.17046718299388885
+          ],
+          [
+            0.23538237810134888,
+            0.23249857127666473,
+            0.15609200298786163
+          ]
+        ]
+      },
+      {
+        "source": "pack/assets/env/rock_mesh/env.rock_mesh.small_rock.lod2.glb",
+        "sha256": "4e03d6054796941d7586b7ec749f8c950cdf920d8629a1246bb05e690fe4225c",
+        "triangles": 64,
+        "meters": [
+          [
+            -0.23497983813285828,
+            -0.02821999229490757,
+            -0.1663941890001297
+          ],
+          [
+            0.23637565970420837,
+            0.23314334452152252,
+            0.16046586632728577
+          ]
+        ]
+      }
+    ],
+    "cover": [
+      {
+        "source": "flora/assets/veg/groundcover/veg.groundcover.fern.lod1.glb",
+        "sha256": "da476f25bf90de4efd690da53a5944811857dab53602f426f3953d08255e5ccc",
+        "triangles": 1096,
+        "meters": [
+          [
+            -0.5951924324035645,
+            -0.23166096210479736,
+            -0.472441166639328
+          ],
+          [
+            0.6004002690315247,
+            0.1614188402891159,
+            0.600088894367218
+          ]
+        ]
+      },
+      {
+        "source": "flora/assets/veg/groundcover/veg.groundcover.fern.lod2.glb",
+        "sha256": "7f3f18cfc35276244b467516c6357af02b67bcda66306a84fb618e2eb72d1b08",
+        "triangles": 556,
+        "meters": [
+          [
+            -0.5587465763092041,
+            -0.23166096210479736,
+            -0.472441166639328
+          ],
+          [
+            0.5685437321662903,
+            0.14690163731575012,
+            0.600088894367218
+          ]
+        ]
+      }
+    ],
+    "grass": [
+      {
+        "source": "flora/assets/veg/groundcover/veg.groundcover.short_grass.lod1.glb",
+        "sha256": "e803b4cc7269525d6dd01965d1f2027a08054c6a5775b92b4ad32dc5647547fc",
+        "triangles": 280,
+        "meters": [
+          [
+            -0.4627854824066162,
+            0.0,
+            -0.4610157907009125
+          ],
+          [
+            0.4993326961994171,
+            0.26379501819610596,
+            0.46984872221946716
+          ]
+        ]
+      },
+      {
+        "source": "flora/assets/veg/groundcover/veg.groundcover.short_grass.lod2.glb",
+        "sha256": "f2d5dcc336a0041856a686265175f609a9fd340de4d2d4586e5e7f9a278e8bb6",
+        "triangles": 56,
+        "meters": [
+          [
+            -0.34806784987449646,
+            0.0,
+            -0.3428035378456116
+          ],
+          [
+            0.41450226306915283,
+            0.26379501819610596,
+            0.34776607155799866
+          ]
+        ]
+      }
+    ]
+  }
+}

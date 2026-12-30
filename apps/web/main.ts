@@ -79,7 +79,7 @@ ui("enter").onclick = async () => {
     try {
       await (
         await import("./model.ts")
-      ).view(document.querySelector("canvas")!);
+      ).view(document.querySelector<HTMLCanvasElement>("#viewer canvas")!);
       ui("hint").textContent = "Drag to rotate";
     } catch {
       ui("hint").textContent = "3D preview unavailable";
@@ -117,3 +117,32 @@ ui("load").onclick = () => {
   }
 };
 ui("reset").onclick = () => worker.postMessage({ type: "reset" });
+import markup from "./world.html?raw";
+document.querySelector("main")!.insertAdjacentHTML("beforeend", markup);
+ui("setup").hidden = true;
+ui("new").onclick = () => {
+  ui("title").hidden = true;
+  ui("setup").hidden = false;
+};
+ui("return").onclick = () => {
+  ui("title").hidden = false;
+  ui("setup").hidden = true;
+};
+ui("create").onsubmit = async (e) => {
+  e.preventDefault();
+  ui("play").disabled = ui("return").disabled = true;
+  ui("message").textContent = "Preparing terrain and founder…";
+  try {
+    const { launch } = await import("./valley.ts");
+    await launch();
+    ui("message").textContent = "";
+  } catch (error) {
+    console.error(error);
+    ui("message").textContent =
+      "World unavailable. Check WebGL and reload to try again.";
+    ui("world").hidden = true;
+    ui("setup").hidden = false;
+  } finally {
+    ui("play").disabled = ui("return").disabled = false;
+  }
+};

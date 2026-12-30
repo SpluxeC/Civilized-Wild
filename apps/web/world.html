@@ -1,0 +1,71 @@
+<section id="setup">
+  <small>New world &nbsp; / &nbsp; Prehistoric</small>
+  <h1>Choose your beginning</h1>
+  <form id="create">
+    <label
+      >Founder name<input id="founder" required maxlength="20" value="Rowan"
+    /></label>
+    <label
+      >World seed<input
+        id="seed"
+        type="number"
+        min="1"
+        max="4294967295"
+        required
+        value="21"
+    /></label>
+    <label
+      >Starting place<select id="origin">
+        <option>Alder bend</option>
+        <option>Willow ford</option>
+        <option>Pine reach</option>
+      </select></label
+    >
+    <label
+      >Build<select id="build">
+        <option>Balanced</option>
+        <option>Broad</option>
+        <option>Lean</option>
+      </select></label
+    >
+    <label
+      >Clothing dye<select id="dye">
+        <option>Ochre</option>
+        <option>Indigo</option>
+        <option>Moss</option>
+      </select></label
+    >
+    <label
+      >Model detail<select id="detail">
+        <option>Standard</option>
+        <option>Light</option>
+      </select></label
+    >
+    <button type="button" id="return">Back</button
+    ><button id="play">Explore valley →</button>
+  </form>
+  <p id="message" role="status"></p>
+</section>
+<section id="world" hidden>
+  <canvas id="land" aria-label="River valley"></canvas>
+  <div id="bio"><small id="era"></small><strong id="where"></strong></div>
+  <canvas
+    id="map"
+    width="128"
+    height="128"
+    aria-label="Explored terrain"
+  ></canvas>
+  <div id="tools">
+    <button id="exit">Exit</button><button id="mode">Follow</button
+    ><button id="resetView">Center</button><button id="turn">↻ 90°</button
+    ><button id="plus" aria-label="Zoom in">+</button
+    ><button id="minus" aria-label="Zoom out">−</button>
+  </div>
+  <div id="readout" role="status"></div>
+  <div id="stick" aria-label="Movement stick"><i></i></div>
+  <div id="preview">
+    <button id="rotate" hidden>Rotate</button
+    ><button id="plan">Shelter preview</button>
+  </div>
+</section>
+<div id="portrait">Rotate to portrait to explore the valley.</div>

@@ -27,6 +27,7 @@ jobs:
         env:
           PRIVATE_PROBE: CW_SECRET_PROBE_657191
       - run: node tools/browser.mjs
+      - run: node tools/valley.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

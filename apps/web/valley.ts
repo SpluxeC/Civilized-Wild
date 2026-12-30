@@ -1,0 +1,582 @@
+import { Engine } from "@babylonjs/core/Engines/engine";
+import { Scene } from "@babylonjs/core/scene";
+import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
+import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Color4 } from "@babylonjs/core/Maths/math.color";
+import { ImportMeshAsync } from "@babylonjs/core/Loading/sceneLoader";
+import "@babylonjs/loaders/glTF/2.0";
+import "@babylonjs/loaders/glTF/glTFFileLoader";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
+import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import { Camera } from "@babylonjs/core/Cameras/camera";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import "@babylonjs/core/Culling/ray";
+import "@babylonjs/core/Animations/animatable";
+import {
+  type Cell,
+  type Frame,
+  tile,
+  x,
+  z,
+  route,
+  placement,
+  blocked,
+  supply,
+  starts,
+  chunk,
+} from "../../packages/simulation/world.ts";
+const el = (id: string) => document.getElementById(id) as HTMLButtonElement;
+const option = (id: string) =>
+  (document.getElementById(id) as HTMLSelectElement).selectedIndex;
+const center = (c: Cell) =>
+  new Vector3(
+    x(c.i) * 3 + 1.5,
+    (c.heights[1]! + c.heights[2]!) / 200,
+    z(c.i) * 3 + 1.5,
+  );
+export async function launch() {
+  const canvas = document.querySelector<HTMLCanvasElement>("#land")!,
+    map = document.querySelector<HTMLCanvasElement>("#map")!.getContext("2d")!;
+  const touch =
+    navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
+  const panel = el("world");
+  panel.classList.toggle("touch", touch);
+  const start = option("origin"),
+    seed = Number(el("seed").value),
+    detail = option("detail") + 1;
+  const engine = new Engine(canvas, false),
+    scene = new Scene(engine);
+  const worker = new Worker(
+    new URL("../../packages/simulation/explore.worker.ts", import.meta.url),
+    { type: "module" },
+  );
+  const abort = new AbortController(),
+    signal = abort.signal;
+  const dispose = () => {
+    abort.abort();
+    worker.terminate();
+    engine.dispose();
+  };
+  try {
+    scene.clearColor = new Color4(0.044, 0.092, 0.09, 1);
+    const cam = new ArcRotateCamera(
+      "valley",
+      0,
+      0.72,
+      80,
+      Vector3.Zero(),
+      scene,
+    );
+    cam.mode = Camera.ORTHOGRAPHIC_CAMERA;
+    engine.setHardwareScalingLevel(detail === 2 ? 1.45 : 1);
+    const sun = new HemisphericLight(
+      "morning",
+      new Vector3(0.5, 1, -0.45),
+      scene,
+    );
+    sun.intensity = 1.7;
+    sun.groundColor = new Color3(0.32, 0.28, 0.21);
+    function material(name: string, color: string) {
+      const m = new StandardMaterial(name, scene);
+      m.diffuseColor = Color3.FromHexString(color);
+      m.specularColor = Color3.Black();
+      m.backFaceCulling = false;
+      return m;
+    }
+    const turf = material("meadow", "#ffffff");
+    turf.diffuseTexture = new Texture("./world/meadow.png", scene);
+    const water = material("river", "#297d86"),
+      gold = material("halo", "#ffcf70");
+    gold.emissiveColor = new Color3(0.8, 0.43, 0.1);
+    const ring = MeshBuilder.CreateTorus(
+      "here",
+      { diameter: 1.8, thickness: 0.07 },
+      scene,
+    );
+    ring.material = gold;
+    ring.isPickable = false;
+    const ghost = MeshBuilder.CreateBox("site", { size: 1 }, scene);
+    const tint = material("footprint", "#ffffff");
+    tint.alpha = 0.48;
+    ghost.material = tint;
+    ghost.isPickable = false;
+    ghost.setEnabled(false);
+    const avatar = new TransformNode("founder", scene);
+    const [founder, ...props] = await Promise.all(
+      [
+        "founder",
+        "oak",
+        "pine",
+        "wood",
+        "food",
+        "cover",
+        "grass",
+        "stone",
+        "fiber",
+      ].map(async (name) => {
+        const model = await ImportMeshAsync(
+          "./world/" + name + detail + ".glb",
+          scene,
+        );
+        for (const mesh of model.meshes) mesh.isPickable = false;
+        return { name, model };
+      }),
+    );
+    const body = founder!.model;
+    body.meshes[0]!.parent = avatar;
+    const width = [1, 1.15, 0.88][option("build")]!;
+    avatar.scaling.set(width, 1, width);
+    const colors = body.meshes[1]!.getVerticesData("color");
+    if (colors) {
+      const dye = [
+        [1, 1, 1],
+        [0.32, 0.65, 1.9],
+        [0.45, 1.1, 0.55],
+      ][option("dye")]!;
+      const pos = body.meshes[1]!.getVerticesData("position")!;
+      const stride = colors.length / (pos.length / 3);
+      const ranges =
+        detail === 1
+          ? [104, 635, 126, 306, 126, 309, 126, 24, 96, 24, 20, 24, 282]
+          : [56, 351, 70, 150, 70, 189, 72, 12, 56, 12, 12, 12, 182];
+      const cloth = ranges.flatMap((n, index) =>
+        Array(n).fill(index % 2 === 0),
+      );
+      for (let i = 0; i < pos.length / 3; i++)
+        if (cloth[i])
+          for (let k = 0; k < 3; k++)
+            colors[i * stride + k] = Math.min(
+              1,
+              colors[i * stride + k]! * dye[k]!,
+            );
+      body.meshes[1]!.setVerticesData("color", colors, false, stride);
+    }
+    const [idle, walk] = body.animationGroups;
+    walk?.stop();
+    idle?.start(true);
+    const templates = new Map(
+      props.map(({ name, model }) => {
+        model.meshes[0]!.setEnabled(false);
+        return [name, model.meshes[0]!] as const;
+      }),
+    );
+    const objects = new Map<number, ReturnType<typeof templates.get>>();
+    const spring = MeshBuilder.CreateCylinder(
+      "spring",
+      { diameter: 2.25, height: 0.15 },
+      scene,
+    );
+    spring.material = water;
+    spring.setEnabled(false);
+    spring.isPickable = false;
+    templates.set("spring", spring);
+    const terrain: Mesh[] = [];
+    const shade = material("shade", "#102018");
+    shade.alpha = 0.26;
+    const disk = MeshBuilder.CreateCylinder(
+      "shade",
+      { diameter: 1, height: 0.018 },
+      scene,
+    );
+    disk.material = shade;
+    disk.setEnabled(false);
+    disk.isPickable = false;
+    const foot = disk.clone("foot");
+    foot.setEnabled(true);
+    let cells = new Map<number, Cell>(),
+      state: Frame,
+      selected = -1,
+      plan = false,
+      vertical = false,
+      free = false,
+      quarter = 0,
+      zoom = 1,
+      targetZoom = 1;
+    let path: number[] = [],
+      busy = false,
+      nextTime = 0,
+      animateUntil = 0;
+    const focus = new Vector3(),
+      keys = new Set<string>();
+    let stick = [0, 0];
+    const say = (text: string) => (el("readout").textContent = text);
+    const help = touch
+      ? "Move with the stick • Tap to inspect"
+      : "WASD or click to move • Right-click to inspect • Q/E turn";
+    function rebuild() {
+      for (const mesh of terrain) mesh.dispose();
+      terrain.length = 0;
+      for (const [i, m] of objects)
+        if (!cells.get(i)?.visible) {
+          m?.dispose();
+          objects.delete(i);
+        }
+      const groups = new Map<string, Cell[]>();
+      map.fillStyle = "#0c1716";
+      map.fillRect(0, 0, 128, 128);
+      for (const c of cells.values()) {
+        const a = x(c.i),
+          b = z(c.i);
+        const key = [
+          Math.floor(a / chunk),
+          Math.floor(b / chunk),
+          c.water,
+        ].join(":");
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key)!.push(c);
+        map.fillStyle = c.visible
+          ? c.water
+            ? "#60bbcc"
+            : "#a1b079"
+          : c.water
+            ? "#234652"
+            : "#445042";
+        map.fillRect(a, 127 - b, 1, 1);
+        if (!c.feature || objects.has(c.i)) continue;
+        const m = templates.get(c.feature)!.clone("prop", null)!;
+        m.setEnabled(true);
+        m.position.copyFrom(center(c));
+        const tree = c.feature === "pine" || c.feature === "oak";
+        const scale = tree
+          ? 0.53 + (c.i % 4) * 0.035
+          : c.feature === "stone"
+            ? 3
+            : c.feature === "cover"
+              ? 1.8
+              : 1;
+        m.scaling.scaleInPlace(scale);
+        m.rotate(Vector3.Up(), c.i * 1.83);
+        if (tree || c.feature === "stone" || c.feature === "food") {
+          const shadow = disk.clone("shadow");
+          shadow.setEnabled(true);
+          shadow.position.copyFrom(m.position);
+          shadow.position.y += 0.06;
+          shadow.scaling.setAll(tree ? 3.4 : 1.5);
+          shadow.setParent(m);
+        }
+        if (c.feature === "spring") {
+          for (let j = 0; j < 14; j++) {
+            const rock = templates.get("stone")!.clone("rim", m)!;
+            rock.position.set(
+              1.09 * Math.sin(j * 0.449),
+              0.04,
+              1.09 * Math.cos(j * 0.449),
+            );
+            rock.scaling.scaleInPlace(1.4 + 0.42 * Math.sin(j * 12));
+            rock.setEnabled(true);
+          }
+        }
+        objects.set(c.i, m);
+      }
+      map.fillStyle = "#ffd374";
+      map.beginPath();
+      map.arc(x(state.at), 127 - z(state.at), 2.4, 0, 7);
+      map.fill();
+      for (const [key, list] of groups) {
+        const mesh = new Mesh(key, scene),
+          v = new VertexData();
+        const positions: number[] = [],
+          indices: number[] = [],
+          uvs: number[] = [],
+          colors: number[] = [];
+        for (const c of list) {
+          const base = positions.length / 3;
+          for (let k = 0; k < 4; k++) {
+            const a = x(c.i) + (k % 2),
+              b = z(c.i) + (k >> 1),
+              h = c.heights[k]! / 100;
+            positions.push(a * 3, h, b * 3);
+            uvs.push(a * 0.74, b * 0.74);
+            const l =
+              (c.visible ? 1 : 0.22) *
+              (0.94 + 0.13 * Math.sin(a * 1.1 + b * 2.1));
+            colors.push(
+              l * (c.water ? 0.7 + h * 0.28 : 0.82),
+              l * (c.water ? 0.88 + h * 0.24 : 1.04),
+              l * (c.water ? 1 : 0.69),
+              1,
+            );
+          }
+          indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        }
+        const normals: number[] = [];
+        VertexData.ComputeNormals(positions, indices, normals);
+        v.positions = positions;
+        v.indices = indices;
+        v.normals = normals;
+        v.uvs = uvs;
+        v.colors = colors;
+        v.applyToMesh(mesh);
+        mesh.material = list[0]!.water ? water : turf;
+        terrain.push(mesh);
+      }
+    }
+    function inspect(i: number) {
+      const c = cells.get(i);
+      selected = i;
+      ghost.setEnabled(false);
+      if (!c?.visible) {
+        say("Outside current sight");
+        return;
+      }
+      const point = center(c);
+      const result = placement(cells, i, vertical);
+      ghost.scaling.set(
+        plan ? (vertical ? 2.9 : 5.9) : 2.94,
+        0.16,
+        plan ? (vertical ? 5.9 : 2.9) : 2.94,
+      );
+      ghost.position.copyFrom(point);
+      ghost.position.y += 0.1;
+      if (plan) ghost.position[vertical ? "z" : "x"] += 1.5;
+      tint.diffuseColor = Color3.FromHexString(
+        !plan
+          ? "#ffd573"
+          : result === "Suitable ground"
+            ? "#75f7ac"
+            : "#ed5b44",
+      );
+      ghost.setEnabled(true);
+      const name = c.water
+        ? "River"
+        : c.feature === "spring"
+          ? "Fresh spring • 42 L"
+          : c.feature && supply[c.feature]
+            ? c.feature + " × " + supply[c.feature]
+            : (c.feature ?? "Meadow");
+      say(
+        (plan
+          ? "2 × 1 shelter • " + result
+          : name + " • " + point.y.toFixed(1) + " m") +
+          "  ·  " +
+          x(i) +
+          ", " +
+          z(i),
+      );
+    }
+    function apply(f: Frame) {
+      busy = false;
+      const moving = state && state.at !== f.at;
+      state = f;
+      cells = new Map(f.cells.map((c) => [c.i, c]));
+      const p = center(cells.get(f.at)!);
+      if (!moving) {
+        avatar.position.copyFrom(p);
+        if (!free) focus.copyFrom(p);
+      } else {
+        const d = p.subtract(avatar.position);
+        avatar.rotation.y = Math.atan2(d.x, d.z);
+        animateUntil = performance.now() + 280;
+        if (!walk?.isPlaying) {
+          idle?.stop();
+          walk?.start(true);
+        }
+      }
+      rebuild();
+      if (selected >= 0) inspect(selected);
+      panel.dataset.at = String(f.at);
+      el("where").textContent =
+        el("founder").value + " · " + x(f.at) + ", " + z(f.at);
+    }
+    const first = await new Promise<Frame>((resolve, reject) => {
+      worker.onerror = reject;
+      worker.onmessage = (e) => resolve(e.data);
+      worker.postMessage({ type: "new", seed, start });
+    });
+    apply(first);
+    worker.onmessage = (e) => apply(e.data);
+    el("setup").hidden = true;
+    panel.hidden = false;
+    el("era").textContent = starts[start] + " • " + seed;
+    say(help);
+    const reset = () => {
+      quarter = 0;
+      zoom = targetZoom = 1;
+      free = false;
+      focus.copyFrom(center(cells.get(state.at)!));
+      el("mode").textContent = "Follow";
+    };
+    const turn = (q: number) => {
+      quarter = (quarter + q + 4) % 4;
+    };
+    const adjust = (by: number) =>
+      (targetZoom = Math.min(2.4, Math.max(0.55, targetZoom + by)));
+    el("turn").onclick = () => turn(1);
+    el("resetView").onclick = reset;
+    el("plus").onclick = () => adjust(-0.2);
+    el("minus").onclick = () => adjust(0.2);
+    el("mode").onclick = () => {
+      free = !free;
+      path = [];
+      el("mode").textContent = free ? "Free" : "Follow";
+      say(free ? "Pan with movement controls" : "Following founder");
+    };
+    el("plan").onclick = () => {
+      plan = !plan;
+      path = [];
+      el("rotate").hidden = !plan;
+      el("plan").setAttribute("aria-pressed", String(plan));
+      if (plan) inspect(selected < 0 ? state.at + 1 : selected);
+      else {
+        ghost.setEnabled(false);
+        selected = -1;
+        say(help);
+      }
+    };
+    el("rotate").onclick = () => {
+      vertical = !vertical;
+      inspect(selected);
+    };
+    el("exit").onclick = () => {
+      dispose();
+      panel.hidden = true;
+      el("title").hidden = false;
+      el("rotate").hidden = true;
+      el("plan").setAttribute("aria-pressed", "false");
+      el("mode").textContent = "Follow";
+    };
+    canvas.oncontextmenu = (e) => e.preventDefault();
+    canvas.onwheel = (e) => {
+      e.preventDefault();
+      adjust(Math.sign(e.deltaY) * 0.15);
+    };
+    canvas.onpointerdown = (e) => {
+      const p = scene.pick(
+        e.clientX,
+        e.clientY,
+        (m) => m instanceof Mesh && terrain.includes(m),
+      )?.pickedPoint;
+      if (!p) return;
+      const i = tile(Math.floor(p.x / 3), Math.floor(p.z / 3));
+      inspect(i);
+      if (!touch && e.button === 0 && !plan && !free)
+        path = route(cells, state.at, i);
+    };
+    const pad = el("stick");
+    pad.onpointerdown = (e) => {
+      if (!touch) return;
+      pad.setPointerCapture(e.pointerId);
+      moveStick(e);
+    };
+    function moveStick(e: PointerEvent) {
+      if (!pad.hasPointerCapture(e.pointerId)) return;
+      const r = pad.getBoundingClientRect(),
+        a = e.clientX - r.left - r.width / 2,
+        b = e.clientY - r.top - r.height / 2;
+      const length = Math.max(38, Math.hypot(a, b));
+      stick = [a / length, -b / length];
+      pad.firstElementChild!.setAttribute(
+        "style",
+        "transform:translate(" +
+          38 * stick[0]! +
+          "px," +
+          -38 * stick[1]! +
+          "px)",
+      );
+    }
+    pad.onpointermove = moveStick;
+    const stop = () => {
+      keys.clear();
+      stick = [0, 0];
+      pad.firstElementChild!.removeAttribute("style");
+      path = [];
+    };
+    pad.onlostpointercapture = stop;
+    window.addEventListener("blur", stop, { signal });
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.repeat) return;
+        if (e.code === "KeyR") reset();
+        if (e.code === "KeyQ" || e.code === "KeyE")
+          turn(e.code === "KeyQ" ? -1 : 1);
+        if (!touch) keys.add(e.code);
+      },
+      { signal },
+    );
+    window.addEventListener("keyup", (e) => keys.delete(e.code), { signal });
+    window.addEventListener("resize", () => engine.resize(), { signal });
+    engine.resize();
+    const down = (k: string, d: string) =>
+      Number(keys.has("Key" + k) || keys.has("Arrow" + d));
+    engine.runRenderLoop(() => {
+      if (document.hidden || (touch && innerWidth > innerHeight)) return;
+      const now = performance.now(),
+        dt = Math.min(0.1, engine.getDeltaTime() / 1000);
+      const angle = (quarter * Math.PI) / 2 - Math.PI / 4;
+      const right = stick[0]! + down("D", "Right") - down("A", "Left"),
+        up = stick[1]! + down("W", "Up") - down("S", "Down");
+      const a = Math.cos(angle) * right - Math.sin(angle) * up,
+        b = Math.sin(angle) * right + Math.cos(angle) * up;
+      const moving = Math.hypot(a, b) > 0.25;
+      if (moving) path = [];
+      if (free) {
+        focus.x = Math.max(0, Math.min(384, focus.x + a * dt * 20));
+        focus.z = Math.max(0, Math.min(384, focus.z + b * dt * 20));
+      } else if (!busy && now > nextTime && (moving || path.length)) {
+        let next = path.shift();
+        if (moving) {
+          const dx = Math.sign(a),
+            dz = Math.sign(b);
+          const preferX =
+            Math.abs(a) - Math.abs(b) > 0.01 ||
+            (Math.abs(Math.abs(a) - Math.abs(b)) < 0.01 &&
+              state.revision % 2 === 0);
+          const steps = [
+            tile(x(state.at) + dx, z(state.at)),
+            tile(x(state.at), z(state.at) + dz),
+          ];
+          if (!preferX) steps.reverse();
+          next = steps
+            .filter(
+              (i) =>
+                i === steps[0] || Math.min(Math.abs(a), Math.abs(b)) > 0.18,
+            )
+            .find(
+              (i) => i !== state.at && cells.has(i) && !blocked(cells.get(i)!),
+            );
+        }
+        if (next !== undefined) {
+          busy = true;
+          worker.postMessage({ type: "step", revision: state.revision, next });
+        }
+        nextTime = now + 260;
+      }
+      if (now > animateUntil && walk?.isPlaying) {
+        walk.stop();
+        idle?.start(true);
+      }
+      const goal = center(cells.get(state.at)!);
+      Vector3.LerpToRef(
+        avatar.position,
+        goal,
+        Math.min(1, dt * 14),
+        avatar.position,
+      );
+      ring.position.copyFrom(avatar.position);
+      ring.position.y += 0.08;
+      foot.position.copyFrom(ring.position);
+      if (!free)
+        Vector3.LerpToRef(focus, avatar.position, Math.min(1, dt * 10), focus);
+      cam.setTarget(focus.clone());
+      cam.alpha = angle - Math.PI / 2;
+      cam.beta = 0.88;
+      cam.radius = 80;
+      zoom += (targetZoom - zoom) * Math.min(1, dt * 10);
+      const h = zoom * (innerWidth < 720 ? 10 : 8.5);
+      cam.orthoTop = h;
+      cam.orthoBottom = -h;
+      cam.orthoRight = h * engine.getAspectRatio(cam);
+      cam.orthoLeft = -cam.orthoRight;
+      scene.render();
+    });
+  } catch (e) {
+    dispose();
+    throw e;
+  }
+}
