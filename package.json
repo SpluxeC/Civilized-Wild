@@ -1,0 +1,29 @@
+{
+  "name": "civilized-wild",
+  "version": "1.0.0",
+  "scripts": {
+    "content": "python3 tools/prepare.py && node packages/content/compile.ts",
+    "dev": "npm run content && vite apps/web",
+    "test": "npm run content && node --test packages/*/*.test.ts",
+    "build": "npm run content && tsc --noEmit && vite build apps/web --base=./ && node tools/check.mjs"
+  },
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "@types/node": "^24.19.5",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^8.56.2",
+    "@babylonjs/loaders": "^8.56.2",
+    "zod": "^4.6.7"
+  },
+  "private": true
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Civilized Wild • Camp workbench</title>
+    <link rel="icon" href="./flame.svg" />
+  </head>
+  <body>
+    <main>
+      <section id="title">
+        <img src="./stacked-gold.svg" alt="Civilized Wild" />
+        <p>From wilderness to civilization</p>
+        <button id="enter">Open camp workbench <span>→</span></button
+        ><small>Foundation preview • A0</small>
+      </section>
+      <section id="bench" hidden>
+        <header>
+          <button id="back" aria-label="Back to title">←</button
+          ><img alt="Civilized Wild" src="./wide-gold.svg" /><small
+            id="time"
+          ></small>
+        </header>
+        <div class="grid">
+          <div id="viewer">
+            <canvas aria-label="Forager pouch model"></canvas
+            ><small id="hint">Loading model…</small>
+          </div>
+          <div class="craft">
+            <small>Prehistoric &nbsp; / &nbsp; Hand crafting</small>
+            <h1>Forager pouch</h1>
+            <p>
+              Weave three bundles of plant fiber and one piece of shelter
+              material into a pouch.
+            </p>
+            <div id="stock"></div>
+            <progress
+              max="30"
+              value="0"
+              aria-label="Crafting progress"
+            ></progress>
+            <div id="actions">
+              <button id="action">Reserve materials</button
+              ><button id="cancel" hidden>Cancel</button>
+            </div>
+            <p role="status" id="notice">
+              Sample supplies • Time advances only when you choose.
+            </p>
+          </div>
+        </div>
+        <footer>
+          <button id="reset">Reset sample</button
+          ><button id="save">Save checkpoint</button
+          ><button id="load">Restore checkpoint</button>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

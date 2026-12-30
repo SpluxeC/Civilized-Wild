@@ -1,0 +1,223 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font: 16px/1.5 system-ui;
+  color: #fcf4e1;
+  background: #12221f;
+  --gold: #f6c882;
+}
+body {
+  margin: 0;
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #081a19ed, #0c201e9c 35%, transparent 74%),
+    url("/valley.webp") center/cover;
+  z-index: -1;
+}
+main {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: 4vw 8vw;
+}
+#title {
+  width: min(430px, 100%);
+  text-align: center;
+  padding: 25px 0;
+}
+#title img {
+  width: 100%;
+  filter: drop-shadow(0 3px 7px #0007);
+}
+#title p {
+  font: italic clamp(19px, 2vw, 23px) Georgia;
+  margin: 14px 0 44px;
+  color: #fff0ce;
+}
+button {
+  border: 1px solid #e9bc7766;
+  color: inherit;
+  background: #132622;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 5px;
+  font: 600 15px system-ui;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+#enter,
+#action {
+  background: linear-gradient(#f8d59a, #eab365);
+  color: #182420;
+  border-color: #fbdaa0;
+}
+button:hover:enabled {
+  filter: brightness(1.14);
+}
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+#enter {
+  width: 85%;
+  min-height: 56px;
+  font-size: 17px;
+}
+#enter span {
+  float: right;
+}
+small {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font: bold 11px/1.5 system-ui;
+}
+#title small {
+  display: block;
+  margin-top: 24px;
+  color: #fff1cf;
+  text-shadow: 0 1px 4px black;
+}
+#bench {
+  background: #132420fa;
+  border: 1px solid #cda86b77;
+  border-radius: 12px;
+  max-width: 920px;
+  width: 100%;
+  margin: auto;
+  box-shadow: 0 16px 60px #0006;
+  overflow: hidden;
+}
+header,
+footer,
+#actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+footer {
+  padding: 16px 24px;
+  border-bottom: 1px solid #ffffff20;
+}
+header img {
+  width: 155px;
+}
+#time {
+  margin-left: auto;
+}
+footer {
+  justify-content: flex-end;
+  border-top: 1px solid #ffffff20;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 44% 56%;
+}
+.craft {
+  padding: 36px;
+}
+h1 {
+  font: 40px Georgia;
+  margin: 10px 0;
+}
+p {
+  color: #d2d7c9;
+}
+#stock div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff10;
+}
+#viewer {
+  background: radial-gradient(#576054, #20302b 75%);
+  position: relative;
+}
+canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#hint {
+  position: absolute;
+  bottom: 12px;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+progress {
+  width: 100%;
+  accent-color: var(--gold);
+  height: 10px;
+  margin: 20px 0;
+}
+#action {
+  flex: 1;
+}
+#notice {
+  font-size: 14px;
+  min-height: 42px;
+  margin-bottom: 0;
+}
+@media (max-width: 750px) {
+  main {
+    padding: 12px;
+  }
+  #title {
+    margin: auto;
+  }
+  body:before {
+    background:
+      linear-gradient(#09201c33, #091915cf 57%, #08191494),
+      url("/valley.webp") 55% center/cover;
+  }
+  .grid {
+    display: block;
+  }
+  #viewer {
+    height: 23svh;
+  }
+  .craft {
+    padding: 16px;
+  }
+  header,
+  footer {
+    padding: 10px;
+    gap: 6px;
+  }
+  button {
+    font-size: 14px;
+    padding: 9px;
+  }
+  header img {
+    width: 110px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  footer button {
+    flex: 1;
+  }
+  small {
+    letter-spacing: 1px;
+  }
+}
+footer button:first-child {
+  margin-right: auto;
+}
+@media (max-width: 450px) {
+  footer button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}
