@@ -2,7 +2,31 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
-**A0 · Foundation preview** opens a sample camp workbench. Reserve supplies, start a forager pouch, work for 15 minutes, save, cancel and restore. Another 15 minutes finishes one pouch. Drag the model to rotate it. Reset sample refills the demonstration bench. It keeps your saved checkpoint. The playable landscape and founder controls begin in A1.
+**A0 · Foundation preview** opens a sample camp workbench. Reserve supplies, start a forager pouch, work for 15 minutes, save, cancel and restore. Another 15 minutes finishes one pouch. Drag the model to rotate it. Reset sample refills the demonstration bench. It keeps your saved checkpoint. 
+
+## A1 · Explore the valley
+
+Select **New world**, enter an integer seed from 1 through 4294967295, and choose a starting bank. Customize the adult founder's name, build and clothing dye. Standard and Light use different model detail levels. The worker receives only the seed and starting index.
+
+| Action | Desktop | Portrait touch |
+| --- | --- | --- |
+| Walk | WASD, arrows or click a visible destination | Drag the movement stick |
+| Inspect | Right-click | Tap |
+| Pan without walking | Switch Follow to Free, then use movement keys | Free, then use the stick |
+| Rotate and zoom | Q/E and wheel | 90° and +/− |
+| Restore follow camera | R or Center | Center |
+| Check a site | Shelter preview, select a tile, Rotate | Same controls |
+
+A shelter footprint checks both tiles, slope, visibility and occupancy. It spends nothing. The spring and plants show starting supplies for inspection. Gathering begins in A2. Exit discards this exploration session. Only the separate workbench has checkpoint storage.
+
+### Validation and scope
+
+- **A1.1** — a deterministic 128 × 128 river valley in sixteen 32 × 32 chunks. Each tile spans three meters. Tests traverse borders and verify dry spawn points with reachable food, fresh water, wood, stone, cover and fiber across seeds 1–30. These are placement and access guarantees. Multi-day survival depends on A2.
+- **A1.2** — the worker validates neighboring steps and revisions. Desktop paths use visible walkable tiles. The joystick drives touch movement. The view interpolates between simulation positions. Camera rotation uses quarter turns.
+- **A1.3** — undiscovered cells never leave the exploration worker. Terrain memory omits resource data. The north-up minimap marks the founder. Preview and inspection run on disclosed cells only.
+- **A1.4** — content/a1-inventory.json traces all 222 priorities to pack records. It includes runtime settings, effects and animal references. The valley loads just its required subset. See WORLD_ASSETS.md for provenance and outstanding art review.
+
+After building, run `node tools/valley.mjs` for the Linux Chromium world smoke test. The browser tests use simulated desktop and portrait viewports. Use the project root for every command.
 
 ## Run locally
 
