@@ -1,10 +1,6 @@
-import { explore } from "./world.ts";
-let session: ReturnType<typeof explore> | undefined;
+import { session } from "./session.ts";
+let dispatch: ReturnType<typeof session>;
 self.onmessage = ({ data }) => {
-  if (data.type === "new") {
-    session = explore(data.seed, data.start);
-    self.postMessage(session.frame());
-  }
-  if (data.type === "step" && session)
-    self.postMessage(session.step(data.next, data.revision));
+  if (data.type === "new") dispatch = session(data.seed, data.start);
+  self.postMessage(dispatch(data));
 };

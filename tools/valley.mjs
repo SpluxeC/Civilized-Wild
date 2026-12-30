@@ -46,10 +46,42 @@ for (const [width, height] of [
   const at = () => p.getAttribute("#world", "data-at");
   const origin = await at();
   console.log("loaded", width, origin);
+  await p.click("#campOpen");
+  const press = async (name) =>
+    p.locator("#camp").getByRole("button", { name, exact: true }).click();
+  await press("Begin Forage");
+  await press("Finish");
+  await p
+    .locator("#camp")
+    .getByText("Finish", { exact: true })
+    .waitFor({ state: "hidden" });
+  await press("Pack");
+  await p.getByText(/× 2/).first().waitFor();
+  await press("Study");
+  await press("Begin Wild Food Knowledge");
+  await press("Work 15 min");
+  await p.getByText(/15 min left/).waitFor();
+  if (process.env.CAPTURE)
+    await p.screenshot({ path: "/tmp/A2-" + width + ".png" });
+  await press("Finish");
+  await p
+    .locator("#camp")
+    .getByText("Finish", { exact: true })
+    .waitFor({ state: "hidden" });
+  await p.getByText(/1 \/ 40 studied/).waitFor();
+  await press("Build");
+  await press("Begin Camp work area");
+  await press("Finish");
+  await p
+    .locator("#camp")
+    .getByText("Finish", { exact: true })
+    .waitFor({ state: "hidden" });
+  await p.getByText(/100% •/).waitFor();
+  await p.click("#closeCamp");
   if (process.env.CAPTURE)
     await p.screenshot({ path: "/tmp/world" + width + ".png" });
   await p.click("#plan");
-  assert.match(await p.innerText("#readout"), /2 × 1 shelter/);
+  assert.match(await p.innerText("#readout"), /2 × 2 shelter/);
   await p.click("#rotate");
   await p.click("#plan");
   await p.click("#turn");

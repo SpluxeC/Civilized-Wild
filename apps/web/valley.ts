@@ -1,3 +1,13 @@
+import { controls, type Live } from "./camp.ts";
+import {
+  definition,
+  footprint,
+  suitable,
+  left,
+  sources,
+  mass,
+  weather,
+} from "../../packages/simulation/survival.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
@@ -110,6 +120,7 @@ export async function launch() {
     const [founder, ...props] = await Promise.all(
       [
         "founder",
+        "deer",
         "oak",
         "pine",
         "wood",
@@ -120,7 +131,9 @@ export async function launch() {
         "fiber",
       ].map(async (name) => {
         const model = await ImportMeshAsync(
-          "./world/" + name + detail + ".glb",
+          name === "deer"
+            ? "./camp/deer.glb"
+            : "./world/" + name + detail + ".glb",
           scene,
         );
         for (const mesh of model.meshes) mesh.isPickable = false;
@@ -189,7 +202,7 @@ export async function launch() {
     const foot = disk.clone("foot");
     foot.setEnabled(true);
     let cells = new Map<number, Cell>(),
-      state: Frame,
+      state: Live,
       selected = -1,
       plan = false,
       vertical = false,
@@ -208,11 +221,90 @@ export async function launch() {
     const help = touch
       ? "Move with the stick • Tap to inspect"
       : "WASD or click to move • Right-click to inspect • Q/E turn";
+    let design = "lean_to";
+    const journal = controls(
+      (a) => {
+        if (!busy) {
+          busy = true;
+          worker.postMessage({ ...a, revision: state.revision });
+        }
+      },
+      () => {
+        keys.clear();
+        path = [];
+        stick = [0, 0];
+      },
+      (id) => {
+        design = id;
+        plan = false;
+        el("plan").click();
+      },
+      signal,
+    );
+    const deer = new Map<number, TransformNode>();
+    function wildlife() {
+      for (const [i, m] of deer)
+        if (!cells.get(i)?.visible || !left(state.camp, i, "hunt_game")) {
+          m.dispose();
+          deer.delete(i);
+        }
+      for (const c of cells.values()) {
+        if (
+          !c.visible ||
+          !["oak", "pine"].includes(c.feature ?? "") ||
+          deer.has(c.i) ||
+          !left(state.camp, c.i, "hunt_game")
+        )
+          continue;
+        const animal = templates.get("deer")!.clone("deer", null)!;
+        animal.position.copyFrom(center(c));
+        animal.position.x += 1.2;
+        animal.position.z -= 1.1;
+        animal.rotate(Vector3.Up(), c.i);
+        animal.setEnabled(true);
+        deer.set(c.i, animal);
+      }
+    }
+    const buildings = new Map<number, TransformNode>();
+    async function structures() {
+      for (const [i, m] of buildings)
+        if (!state.camp.sites.some((b) => b.i === i)) {
+          m.dispose();
+          buildings.delete(i);
+        }
+      for (const b of state.camp.sites) {
+        if (buildings.has(b.i)) continue;
+        const root = new TransformNode(b.id, scene);
+        buildings.set(b.i, root);
+        const points = b.tiles.map((k) => center(cells.get(k)!));
+        root.position.copyFrom(
+          points.reduce((a, b) => a.add(b)).scale(1 / points.length),
+        );
+        root.rotation.y = b.turned ? Math.PI / 2 : 0;
+        const folder = ["rest_mat", "sleeping_mat"].includes(b.id)
+          ? "interior"
+          : "arch";
+        try {
+          const model = await ImportMeshAsync(
+            "./camp/" + folder + "/" + b.id + ".glb",
+            scene,
+          );
+          if (root.isDisposed()) {
+            model.meshes[0]!.dispose();
+            continue;
+          }
+          model.meshes[0]!.parent = root;
+          for (const mesh of model.meshes) mesh.isPickable = false;
+        } catch {
+          if (!signal.aborted) say("Model unavailable: " + b.id);
+        }
+      }
+    }
     function rebuild() {
       for (const mesh of terrain) mesh.dispose();
       terrain.length = 0;
       for (const [i, m] of objects)
-        if (!cells.get(i)?.visible) {
+        if (!cells.get(i)?.visible || cells.get(i)?.occupied) {
           m?.dispose();
           objects.delete(i);
         }
@@ -237,7 +329,7 @@ export async function launch() {
             ? "#234652"
             : "#445042";
         map.fillRect(a, 127 - b, 1, 1);
-        if (!c.feature || objects.has(c.i)) continue;
+        if (c.occupied || !c.feature || objects.has(c.i)) continue;
         const m = templates.get(c.feature)!.clone("prop", null)!;
         m.setEnabled(true);
         m.position.copyFrom(center(c));
@@ -319,21 +411,31 @@ export async function launch() {
     function inspect(i: number) {
       const c = cells.get(i);
       selected = i;
+      journal.update(state, i, vertical);
       ghost.setEnabled(false);
       if (!c?.visible) {
         say("Outside current sight");
         return;
       }
       const point = center(c);
-      const result = placement(cells, i, vertical);
+      const j = definition(design);
+      const result = suitable(state.camp, state, i, j, vertical)
+        ? "Suitable ground"
+        : "Occupied or uneven";
+      const tiles = footprint(i, j, vertical);
+      const w = j.size[vertical ? 1 : 0]!,
+        h = j.size[vertical ? 0 : 1]!;
       ghost.scaling.set(
-        plan ? (vertical ? 2.9 : 5.9) : 2.94,
+        plan ? w * 3 - 0.1 : 2.94,
         0.16,
-        plan ? (vertical ? 5.9 : 2.9) : 2.94,
+        plan ? h * 3 - 0.1 : 2.94,
       );
       ghost.position.copyFrom(point);
       ghost.position.y += 0.1;
-      if (plan) ghost.position[vertical ? "z" : "x"] += 1.5;
+      if (plan) {
+        ghost.position.x += (w - 1) * 1.5;
+        ghost.position.z += (h - 1) * 1.5;
+      }
       tint.diffuseColor = Color3.FromHexString(
         !plan
           ? "#ffd573"
@@ -342,16 +444,22 @@ export async function launch() {
             : "#ed5b44",
       );
       ghost.setEnabled(true);
-      const name = c.water
-        ? "River"
-        : c.feature === "spring"
-          ? "Fresh spring • 42 L"
-          : c.feature && supply[c.feature]
-            ? c.feature + " × " + supply[c.feature]
-            : (c.feature ?? "Meadow");
+      const source = sources(c)[0]!;
+      const name =
+        state.camp.sites.find((b) => b.tiles.includes(i))?.id ??
+        (c.water ? "River" : (c.feature ?? "Meadow")) +
+          " • " +
+          left(state.camp, i, source) +
+          " batches";
       say(
         (plan
-          ? "2 × 1 shelter • " + result
+          ? w +
+            " × " +
+            h +
+            " " +
+            (design === "lean_to" ? "shelter" : j.name) +
+            " • " +
+            result
           : name + " • " + point.y.toFixed(1) + " m") +
           "  ·  " +
           x(i) +
@@ -359,10 +467,13 @@ export async function launch() {
           z(i),
       );
     }
-    function apply(f: Frame) {
+    function apply(f: Live) {
       busy = false;
       const moving = state && state.at !== f.at;
+      const prior = state;
       state = f;
+      journal.update(f, selected, vertical);
+      sun.intensity = weather(f.camp) === "Rain" ? 1.15 : 1.7;
       cells = new Map(f.cells.map((c) => [c.i, c]));
       const p = center(cells.get(f.at)!);
       if (!moving) {
@@ -377,13 +488,21 @@ export async function launch() {
           walk?.start(true);
         }
       }
-      rebuild();
+      if (
+        !prior ||
+        moving ||
+        prior.camp.sites.length !== state.camp.sites.length
+      )
+        rebuild();
+      wildlife();
+      void structures();
       if (selected >= 0) inspect(selected);
+      if (f.error && !journal.active()) say(f.error);
       panel.dataset.at = String(f.at);
       el("where").textContent =
         el("founder").value + " · " + x(f.at) + ", " + z(f.at);
     }
-    const first = await new Promise<Frame>((resolve, reject) => {
+    const first = await new Promise<Live>((resolve, reject) => {
       worker.onerror = reject;
       worker.onmessage = (e) => resolve(e.data);
       worker.postMessage({ type: "new", seed, start });
@@ -425,6 +544,8 @@ export async function launch() {
       else {
         ghost.setEnabled(false);
         selected = -1;
+        design = "lean_to";
+        journal.update(state, -1, vertical);
         say(help);
       }
     };
@@ -433,6 +554,7 @@ export async function launch() {
       inspect(selected);
     };
     el("exit").onclick = () => {
+      el("camp").hidden = true;
       dispose();
       panel.hidden = true;
       el("title").hidden = false;
@@ -454,7 +576,7 @@ export async function launch() {
       if (!p) return;
       const i = tile(Math.floor(p.x / 3), Math.floor(p.z / 3));
       inspect(i);
-      if (!touch && e.button === 0 && !plan && !free)
+      if (!journal.active() && !touch && e.button === 0 && !plan && !free)
         path = route(cells, state.at, i);
     };
     const pad = el("stick");
@@ -491,7 +613,7 @@ export async function launch() {
     window.addEventListener(
       "keydown",
       (e) => {
-        if (e.repeat) return;
+        if (e.repeat || journal.active()) return;
         if (e.code === "KeyR") reset();
         if (e.code === "KeyQ" || e.code === "KeyE")
           turn(e.code === "KeyQ" ? -1 : 1);
@@ -505,7 +627,12 @@ export async function launch() {
     const down = (k: string, d: string) =>
       Number(keys.has("Key" + k) || keys.has("Arrow" + d));
     engine.runRenderLoop(() => {
-      if (document.hidden || (touch && innerWidth > innerHeight)) return;
+      if (
+        journal.active() ||
+        document.hidden ||
+        (touch && innerWidth > innerHeight)
+      )
+        return;
       const now = performance.now(),
         dt = Math.min(0.1, engine.getDeltaTime() / 1000);
       const angle = (quarter * Math.PI) / 2 - Math.PI / 4;
@@ -545,7 +672,7 @@ export async function launch() {
           busy = true;
           worker.postMessage({ type: "step", revision: state.revision, next });
         }
-        nextTime = now + 260;
+        nextTime = now + (mass(state.camp) > 30000 ? 480 : 260);
       }
       if (now > animateUntil && walk?.isPlaying) {
         walk.stop();
