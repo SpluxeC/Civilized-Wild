@@ -19,3 +19,7 @@ The supplied settlement concept board informed the elevated framing, earthy pale
 ## A2 camp
 
 The 25 building and furnishing files use the final detail path for each Prehistoric building from the 10.12 catalog. They retain the architecture and interior material atlases in separate directories. Shared geometry uses the construction definition to distinguish purpose. The deer uses the 10.4 herbivore mesh at LOD 2. These are original project prototypes subject to the same distribution review as the valley. The model is a marker of local wildlife activity. Herd counts and availability are controlled by the simulation.
+
+## A3 settlement
+
+The child and the farmland, pottery kiln, loom and woodworking area use project prototype meshes from the 10.12 catalog. Adult residents reuse the founder model. Characters reflect simulation positions when the worker publishes a new frame.

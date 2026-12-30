@@ -1,3 +1,4 @@
+import { age, day, reason, stores } from "../../packages/simulation/town.ts";
 import {
   type Camp,
   type Project,
@@ -99,7 +100,16 @@ export function controls(
       "</small><h2>Field journal</h2>" +
       hud.innerText.split("\n")[1] +
       "<nav>";
-    for (const tab of ["Gather", "Pack", "Craft", "Build", "Study", "Age"])
+    for (const tab of [
+      "Gather",
+      "Pack",
+      "Craft",
+      "Build",
+      "Study",
+      "People",
+      "Stores",
+      "Age",
+    ])
       html += btn(
         tab,
         () => {
@@ -185,6 +195,7 @@ export function controls(
               ? action("Track wildlife", { type: "observe", i: c.i })
               : "";
           const job = definition(id);
+          if (job.era === "Neolithic" && !s.approved) continue;
           html +=
             project(
               job,
@@ -266,6 +277,188 @@ export function controls(
             action("Drop one", { type: "drop", id }),
         );
       }
+    } else if (page === "People" || page === "Stores") {
+      const t = s.town,
+        o = t.offer,
+        depots = stores(s);
+      const coords = (v: number) => x(v) + ", " + z(v);
+      const summary = (lots: typeof s.bag) =>
+        lots.map((l) => items[l.id]!.name + " × " + l.n).join(", ") || "Empty";
+      const tick =
+        action("Wait 1 h", { type: "wait" }) +
+        action("Sleep 8 h", { type: "sleep" });
+      if (page === "People") {
+        const why = reason(s, o?.names.length ?? (t.arrivals ? 2 : 1));
+        html += row(
+          "Settlement · " + (t.people.length + 1),
+          "Leader age " +
+            Math.floor((day(s) - t.yearBorn) / 120) +
+            " · " +
+            t.people.length +
+            " other residents<br>" +
+            t.message,
+          tick,
+        );
+        if (o)
+          html += row(
+            o.names.join(" and "),
+            o.path
+              ? "On the trail · " + o.path.length + " steps left"
+              : (why || "Ready to admit. The household will travel together.") +
+                  " Offer closes on day " +
+                  (o.expires + 1),
+            o.path
+              ? ""
+              : action("Welcome", { type: "invite", person: o.id }, true) +
+                  action("Decline", { type: "decline", person: o.id }),
+          );
+        else
+          html += row(
+            "Next visitors",
+            why ||
+              "Qualified days " +
+                t.eligible +
+                " / 2 · New offers at least three days apart.",
+          );
+        html +=
+          "<p>Work hours 07–12 and 13–18. Reserve one job per adult. Use Stores to set targets. Meet nearby to build trust.</p>";
+        for (const p of t.people) {
+          const job = p.order,
+            years = age(s, p);
+          let actions = action("Visit", { type: "visit", person: p.id });
+          if (job)
+            actions +=
+              action(job.priority === 1 ? "Prioritize" : "Normal priority", {
+                type: "prioritize",
+                person: p.id,
+              }) + action("Release", { type: "release", person: p.id });
+          else if (years >= 18 && !p.retired) {
+            if (years < 65)
+              for (const b of depots) {
+                const assign = (label: string, id: string, role: string) =>
+                  action(label, {
+                    type: "assign",
+                    id,
+                    role,
+                    i: b.i,
+                    person: p.id,
+                  });
+                actions +=
+                  "<p>Deliver to " +
+                  title(b.id) +
+                  " · " +
+                  coords(b.i) +
+                  "</p>" +
+                  assign("Forage", "wild_food", "gather") +
+                  assign("Draw water", "water", "gather") +
+                  assign("Farm", "", "farm");
+                if (b.id === "communal_ration_point")
+                  actions +=
+                    assign("Haul water", "water", "haul") +
+                    assign("Haul food", "wild_food", "haul") +
+                    assign("Haul crops", "crop_food", "haul");
+              }
+            actions += btn(
+              s.health ? "Retire to " + p.name : "Continue as " + p.name,
+              () => {
+                if (
+                  confirm(
+                    "Pass leadership to " +
+                      p.name +
+                      "? Personal goods stay with their owner or estate.",
+                  )
+                )
+                  send({ type: "succession", person: p.id });
+              },
+            );
+          }
+          html += row(
+            p.name + " · " + years,
+            "Household " +
+              p.family +
+              " · Home " +
+              coords(p.home) +
+              " · At " +
+              coords(p.at) +
+              "<br>Trust " +
+              p.trust +
+              (p.hungry ? " • Needs food and water" : "") +
+              "<br>" +
+              (job
+                ? title(job.role) +
+                  " · Priority " +
+                  job.priority +
+                  " · " +
+                  job.via.length +
+                  " steps · Cargo " +
+                  summary(job.cargo)
+                : years < 18
+                  ? "Dependent"
+                  : p.retired || years >= 65
+                    ? "Retired"
+                    : "Available") +
+              "<br>" +
+              Object.entries(p.skills)
+                .map(([k, n]) => title(k) + " " + n)
+                .join(" · "),
+            actions,
+          );
+        }
+        if (!s.health)
+          html += action("Request a new settler", { type: "succession" });
+        t.archives.forEach((a, slot) => {
+          html += row(
+            a.dead ? "Estate at " + coords(a.at) : "Retained by retired leader",
+            summary(a.lots),
+            a.dead
+              ? a.lots
+                  .map((l) =>
+                    action("Recover " + items[l.id]!.name, {
+                      type: "claim",
+                      slot,
+                      id: l.id,
+                    }),
+                  )
+                  .join("")
+              : "",
+          );
+        });
+      } else {
+        html += row(
+          "Stock targets",
+          "Per store · each tap adds two, then wraps to zero. Ration deliveries today " +
+            t.served,
+          Object.entries(t.targets)
+            .map(([id, n]) =>
+              action(title(id) + " · " + n, { type: "target", id }),
+            )
+            .join(""),
+        );
+        if (!depots.length)
+          html +=
+            "<p>Research P-V1 and build a communal ration point, or study P-C3 for a covered stockpile. Transfer supplies within three tiles.</p>";
+        for (const b of depots) {
+          const stock = t.stock[b.i] ?? [];
+          const transfer = (lots: typeof stock, op: string) =>
+            Array.from(new Set(lots.map((l) => l.id)))
+              .filter((k) => !items[k]!.wear)
+              .map((id) =>
+                action(title(op) + " " + items[id]!.name, {
+                  type: op,
+                  id,
+                  i: b.i,
+                }),
+              )
+              .join("");
+          html += row(
+            title(b.id) + " · " + coords(b.i),
+            summary(stock) + "<br>Move up to five units per trip.",
+            distance(at, b.i) <= 3
+              ? transfer(stock, "withdraw") + transfer(s.bag, "deposit")
+              : "Walk closer to transfer supplies",
+          );
+        }
+      }
     } else if (page === "Age") {
       html += row(
         "Neolithic entry",
@@ -277,8 +470,8 @@ export function controls(
             .map((m, k) => (evidence(s)[k] ? "✓ " : "○ ") + m)
             .join("<br>"),
         s.approved
-          ? "Approved • Neolithic content begins in A3"
-          : action("Approve advancement", { type: "advance" }),
+          ? "Neolithic • New studies available at the craft bench"
+          : action("Enter the Neolithic", { type: "advance" }),
       );
     } else {
       const kind =
@@ -301,14 +494,18 @@ export function controls(
             action("Repair", { type: "repair", i: b.i }) +
               action("Salvage", { type: "salvage", i: b.i }),
           );
-          if (b.id === "experimental_garden")
+          if (b.id === "experimental_garden" || b.id === "farmland")
             html +=
               b.planted === undefined
-                ? project(definition("trial_crop"), b.i)
+                ? b.id === "farmland"
+                  ? project(definition("field_harvest"), b.i) +
+                    project(definition("grain_harvest"), b.i)
+                  : project(definition("trial_crop"), b.i)
                 : row(
-                    "Trial crop",
+                    title(b.crop ?? "trial_crop"),
                     (b.tended ?? 0) +
-                      " / 2 days tended. Tend daily with water or rain.",
+                      (b.id === "farmland" ? " / 3" : " / 2") +
+                      " days tended. Tend daily with water or rain.",
                     action("Tend", { type: "tend", i: b.i }) +
                       action("Harvest", { type: "harvest", i: b.i }),
                   );
@@ -320,13 +517,18 @@ export function controls(
         html +=
           "<p>" +
           s.known.length +
-          " / 40 studied · " +
+          (s.approved ? " / 44 studied · " : " / 40 studied · ") +
           s.known.join(", ") +
           "</p>";
       const available = (j: Project) =>
         Number(j.requires.every((t) => s.known.includes(t)));
       for (const j of jobs
-        .filter((j) => j.kind === kind && !s.known.includes(j.id))
+        .filter(
+          (j) =>
+            j.kind === kind &&
+            (j.era === "Prehistoric" || s.approved) &&
+            !s.known.includes(j.id),
+        )
         .sort((a, b) => available(b) - available(a)))
         html += project(
           j,

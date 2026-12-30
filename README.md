@@ -2,6 +2,18 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A3 · Start a settlement
+
+Open **New world → Camp → People** to see what the first visitor needs.
+
+1. Study Welcoming Settlers (P-V2). Build a lean-to with two nearby mats and a communal ration point. Survey reachable food and water. The founder uses the first sleeping place.
+2. Within three tiles of storage, open **Stores** and deposit supplies. For the first two people keep at least four water and four fresh wild food in connected stores. Replace expiring food. Meet the checks at two consecutive midnights.
+3. Use **People** to welcome or decline Mira. Allow time for her walk. Later offers include an adult and child who need space together. Each ration point can support four people.
+4. Set gathering targets in **Stores**. Assign an adult a trip in **People**. Workers gather, haul from a covered stockpile to a ration point, or tend and harvest planted plots. Stock becomes available on delivery. Work runs from 07–12 and 13–18. Visit residents to build trust. An idle, willing adult nearby can succeed the founder. Recover a deceased founder’s estate at the site.
+5. Open **Age** after finishing the fourteen required studies and meeting three of the five milestones. Confirm entry manually to unlock Field Farming, Pottery, Weaving and Timber Joinery at the craft bench. The wider Neolithic expansion is planned for A5.
+
+These initial rules use 120-day years, one assignment per worker and a daily resident supply check. Gathering targets limit new orders. They do not start automatic shifts. New worlds still reset on exit until A4.
+
 ## A2 · Survive the first day
 
 Select **New world**, then **Camp**. The founder starts empty. The separate sample workbench on the title screen is a legacy test scene.
@@ -19,7 +31,7 @@ Select **New world**, then **Camp**. The founder starts empty. The separate samp
 
 The P6 compiler supplies 73 items, 14 operations, 57 recipes, 25 facilities and 40 research projects. The build exports alternatives separately. The worker controls finite site debits, equipment, inventory, occupation, work progress, time and gate checks. It validates every command against a revision. Research consumes actual samples and checks retained tools. A canceled task cannot also deliver its output.
 
-The simulation currently uses provisional game balance for weather, basic herd recovery, quality, site interaction distance and repair. A weekly check replenishes a partially harvested wildlife site. Exhausted sites stay empty. Repairs cost one component and 30 minutes. Salvage is capped by the compiled material mass and remaining condition. A temporary route milestone records travel after gathering both water and forage. The reserve check uses two water units and 50,000 food credits. A3 expands these checks with settlement logistics. The current wildlife system is site based. There is no autonomous animal pathfinding or NPC settlement simulation yet.
+The simulation currently uses provisional game balance for weather, basic herd recovery, quality, site interaction distance and repair. A weekly check replenishes a partially harvested wildlife site. Exhausted sites stay empty. Repairs cost one component and 30 minutes. Salvage is capped by the compiled material mass and remaining condition. The route milestone checks travel and connectivity between used water and forage sites. The reserve check uses two water units and 50,000 food credits. The current wildlife system is site based. There is no autonomous animal pathfinding yet.
 
 The world tests exercise empty-stock survival, shortages, crop harvest, depletion, carry limits, interrupted work, repair, salvage and a zero-stock path through all fourteen required projects. Browser tests cover work, research, construction and exploration at desktop and touch viewport sizes.
 

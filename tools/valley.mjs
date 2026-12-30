@@ -57,12 +57,18 @@ for (const [width, height] of [
     .waitFor({ state: "hidden" });
   await press("Pack");
   await p.getByText(/× 2/).first().waitFor();
+  await press("People");
+  await p.getByText("Next visitors").waitFor();
+  if (process.env.CAPTURE)
+    await p.screenshot({ path: "/tmp/people" + width + ".png" });
+  await press("Stores");
+  await p.getByText("Stock targets").waitFor();
   await press("Study");
   await press("Begin Wild Food Knowledge");
   await press("Work 15 min");
   await p.getByText(/15 min left/).waitFor();
   if (process.env.CAPTURE)
-    await p.screenshot({ path: "/tmp/A2-" + width + ".png" });
+    await p.screenshot({ path: "/tmp/A3-" + width + ".png" });
   await press("Finish");
   await p
     .locator("#camp")
