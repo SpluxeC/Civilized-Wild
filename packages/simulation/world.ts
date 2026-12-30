@@ -29,6 +29,7 @@ export type Cell = {
   water: boolean;
   visible: boolean;
   feature?: Feature;
+  occupied?: boolean;
 };
 export type Frame = { at: number; revision: number; cells: Cell[] };
 export const x = (i: number) => i % size,
@@ -55,7 +56,9 @@ export function adjacent(i: number) {
 }
 export function blocked(c: Cell) {
   return (
-    c.water || ["oak", "pine", "stone", "spring"].includes(c.feature ?? "")
+    !!c.occupied ||
+    c.water ||
+    ["oak", "pine", "stone", "spring"].includes(c.feature ?? "")
   );
 }
 export function placement(

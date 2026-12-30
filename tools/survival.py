@@ -1,0 +1,27 @@
+"""Project only Prehistoric definitions into browser data after P6 validation."""
+from pathlib import Path
+import json
+out=Path('.generated')
+p=json.loads((out/'New_Game_Compiled_Content.json').read_text())
+items=json.loads((out/'slice.json').read_text())['items']
+survival=p['overlays']['survival']
+def early(k):return [r for r in p[k] if r['definition']['age']=='Prehistoric']
+for r in early('items'):
+ d=r['definition']
+ items[d['id']].update(life=round((d['shelf_life_game_days'] or 0)*1440),wear=0,food=0)
+for r in survival['food_records']:
+ if r['id'] in items and r['access']=='direct_game_food':items[r['id']]['food']=r['reference_milli_game_credits_per_unit']
+for r in p['overlays']['equipment_wear']:
+ if r['id'] in items:items[r['id']]['wear']=r['wear_bp_per_active_hour']
+jobs=[]
+for kind in ['operations','recipes','facilities','technologies']:
+ for row in early(kind):
+  d=row['definition'];work=row['production']
+  for opt in (row.get('materials',d).get('options') or d.get('cost_options') or [{}]):
+   costs=opt.get('balanced_consumed',opt.get('materials',opt.get('consumable_samples',d.get('balanced_consumed_inputs',{}))))
+   tools=set(d.get('required_items',[])+d.get('retained_inputs',[])+list(opt.get('retained_tools_and_reference_items',{})))-costs.keys()
+   assert not opt.get('virtual_references') and all(v==1 for v in opt.get('retained_tools_and_reference_items',{}).values())
+   jobs.append(dict(id=d['id'],name=d.get('name',d['id'].removeprefix('r_').replace('_',' ')),kind=kind,option=opt.get('option_index',1),cost=costs,tools=sorted(tools),station=work.get('station','hand'),buildings=d.get('required_buildings',[]),requires=d.get('prerequisites',[])+([d['unlock']] if d.get('unlock','BASE')!='BASE' else []),minutes=work.get('base_min',work.get('construction_work_min')),output=d.get('outputs',{}),size=d.get('footprint',[1,1]),salvage=opt.get('max_salvage_mass_g_at_full_condition',0)))
+assert len({(j['id'],j['option']) for j in jobs})==len(jobs)
+assert all(isinstance(j['minutes'],int) for j in jobs)
+(out/'survival.json').write_text(json.dumps(dict(items=items,jobs=jobs,gate=p['gates'][0],crop=survival['crop_profiles'][0])))

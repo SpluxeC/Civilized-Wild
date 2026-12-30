@@ -2,6 +2,27 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A2 · Survive the first day
+
+Select **New world**, then **Camp**. The founder starts empty. The separate sample workbench on the title screen is a legacy test scene.
+
+1. Open Gather. Begin Forage and select Finish. Collect fresh water the same way. The journal shows the selected source first, then other sources within three tiles.
+2. Use Pack or I to eat, drink, equip tools and pin actions to keys 1–6. Stock is divided into physical lots with quality, freshness and condition. A 24-slot pack slows travel above 30 kg and rejects loads above 50 kg.
+3. Gather loose stone, plant fiber and branches. Study Stone Selection and Wild Food Knowledge. Observe a resource for Practical Observation. Track a deer at a tree for hunting evidence.
+4. Choose Build and place a camp work area on clear ground. For larger structures use Place preview, select terrain, rotate if needed and reopen Camp. Begin reserves physical inputs. Work in 15-minute increments or finish. A different tab or a walk leaves the job paused. Return to the work site to resume. Cancellation returns unspoiled inputs.
+5. Monitor food, water, energy, health and weather. Sleep eight hours from Gather. Travel, work and rest advance the clock. Leaving the browser idle does not. Tend experimental gardens on both growing days and harvest once. Rain supplies irrigation. Neglected crops eventually expire.
+6. Check Age. All 14 projects in the prerequisite closure and three actual milestones are necessary. Advancement requires manual approval. A3 implements Neolithic entry and residents.
+
+**Exit discards the current world.** The separate A0 sample checkpoint does not save the valley. Full world persistence is planned for A4.
+
+### A2 rules and testing
+
+The P6 compiler supplies 73 items, 14 operations, 57 recipes, 25 facilities and 40 research projects. The build exports alternatives separately. The worker controls finite site debits, equipment, inventory, occupation, work progress, time and gate checks. It validates every command against a revision. Research consumes actual samples and checks retained tools. A canceled task cannot also deliver its output.
+
+The simulation currently uses provisional game balance for weather, basic herd recovery, quality, site interaction distance and repair. A weekly check replenishes a partially harvested wildlife site. Exhausted sites stay empty. Repairs cost one component and 30 minutes. Salvage is capped by the compiled material mass and remaining condition. A temporary route milestone records travel after gathering both water and forage. The reserve check uses two water units and 50,000 food credits. A3 expands these checks with settlement logistics. The current wildlife system is site based. There is no autonomous animal pathfinding or NPC settlement simulation yet.
+
+The world tests exercise empty-stock survival, shortages, crop harvest, depletion, carry limits, interrupted work, repair, salvage and a zero-stock path through all fourteen required projects. Browser tests cover work, research, construction and exploration at desktop and touch viewport sizes.
+
 **A0 · Foundation preview** opens a sample camp workbench. Reserve supplies, start a forager pouch, work for 15 minutes, save, cancel and restore. Another 15 minutes finishes one pouch. Drag the model to rotate it. Reset sample refills the demonstration bench. It keeps your saved checkpoint. 
 
 ## A1 · Explore the valley
@@ -17,11 +38,11 @@ Select **New world**, enter an integer seed from 1 through 4294967295, and choos
 | Restore follow camera | R or Center | Center |
 | Check a site | Shelter preview, select a tile, Rotate | Same controls |
 
-A shelter footprint checks both tiles, slope, visibility and occupancy. It spends nothing. The spring and plants show starting supplies for inspection. Gathering begins in A2. Exit discards this exploration session. Only the separate workbench has checkpoint storage.
+A shelter footprint checks all four tiles, slope, visibility and occupancy. It spends nothing. Gather from nearby resources in the field journal. Exit discards this exploration session. Only the separate workbench has checkpoint storage.
 
 ### Validation and scope
 
-- **A1.1** — a deterministic 128 × 128 river valley in sixteen 32 × 32 chunks. Each tile spans three meters. Tests traverse borders and verify dry spawn points with reachable food, fresh water, wood, stone, cover and fiber across seeds 1–30. These are placement and access guarantees. Multi-day survival depends on A2.
+- **A1.1** — a deterministic 128 × 128 river valley in sixteen 32 × 32 chunks. Each tile spans three meters. Tests traverse borders and verify dry spawn points with reachable food, fresh water, wood, stone, cover and fiber across seeds 1–30. These are placement and access guarantees. 
 - **A1.2** — the worker validates neighboring steps and revisions. Desktop paths use visible walkable tiles. The joystick drives touch movement. The view interpolates between simulation positions. Camera rotation uses quarter turns.
 - **A1.3** — undiscovered cells never leave the exploration worker. Terrain memory omits resource data. The north-up minimap marks the founder. Preview and inspection run on disclosed cells only.
 - **A1.4** — content/a1-inventory.json traces all 222 priorities to pack records. It includes runtime settings, effects and animal references. The valley loads just its required subset. See WORLD_ASSETS.md for provenance and outstanding art review.

@@ -1,0 +1,579 @@
+import data from "../../.generated/survival.json" with { type: "json" };
+import { tile, x, z, type Cell, type Frame, blocked } from "./world.ts";
+type Counts = Record<string, number>;
+type Item = {
+  name: string;
+  grams: number;
+  stack: number;
+  life: number;
+  wear: number;
+  food: number;
+  slot: string | null;
+};
+export const items = data.items as Record<string, Item>;
+export type Project = {
+  id: string;
+  name: string;
+  kind: string;
+  option: number;
+  cost: Counts;
+  tools: string[];
+  station: string;
+  buildings: string[];
+  requires: string[];
+  minutes: number;
+  output: Counts;
+  size: number[];
+  salvage: number;
+};
+export const jobs = data.jobs as unknown as Project[],
+  gate = data.gate;
+export const definition = (id: string, option = 1) =>
+  jobs.find((j) => j.id === id && j.option === option)!;
+type Lot = {
+  id: string;
+  n: number;
+  until: number;
+  q: number;
+  hp: number;
+  uid: number;
+};
+type Building = {
+  id: string;
+  option: number;
+  i: number;
+  tiles: number[];
+  turned: boolean;
+  hp: number;
+  planted?: number;
+  tended?: number;
+};
+type Task = {
+  id: string;
+  option: number;
+  i: number;
+  remaining: number;
+  held: Lot[];
+  turned: boolean;
+};
+export type Camp = {
+  minute: number;
+  seed: number;
+  serial: number;
+  bag: Lot[];
+  bar: string[];
+  gear: Counts;
+  sites: Building[];
+  used: Counts;
+  known: string[];
+  evidence: string[];
+  food: number;
+  drink: number;
+  energy: number;
+  health: number;
+  work?: Task;
+  approved: boolean;
+};
+export function empty(seed: number): Camp {
+  return {
+    minute: 0,
+    seed,
+    serial: 0,
+    bag: [],
+    bar: Array(6).fill(""),
+    gear: {},
+    sites: [],
+    used: {},
+    known: [],
+    evidence: [],
+    food: 50000,
+    drink: 50000,
+    energy: 48000,
+    health: 50000,
+    approved: false,
+  };
+}
+export const distance = (a: number, b: number) =>
+  Math.max(Math.abs(x(a) - x(b)), Math.abs(z(a) - z(b)));
+export const mass = (s: Camp) =>
+  [...s.bag, ...(s.work?.held ?? [])].reduce(
+    (g, l) => g + l.n * items[l.id]!.grams,
+    0,
+  );
+export const count = (s: Camp, id: string) =>
+  s.bag.reduce((n, l) => n + (l.id === id ? l.n : 0), 0);
+function check(ok: unknown, why: string): asserts ok {
+  if (!ok) throw Error(why);
+}
+function clean(s: Camp) {
+  s.bag = s.bag.filter((l) => l.n && l.until > s.minute);
+  for (const [slot, id] of Object.entries(s.gear))
+    if (!s.bag.some((l) => l.uid === id && l.hp > 0)) delete s.gear[slot];
+}
+export function add(
+  s: Camp,
+  output: Counts,
+  q = 3,
+  limit = Number.MAX_SAFE_INTEGER,
+) {
+  for (const [id, n] of Object.entries(output)) {
+    const item = items[id]!;
+    check(
+      item?.stack && n > 0 && Number.isSafeInteger(n),
+      "Invalid physical output",
+    );
+    const until = item.life
+      ? Math.min(limit, s.minute + item.life)
+      : Number.MAX_SAFE_INTEGER;
+    check(until > s.minute, "Ingredients spoiled. Cancel the job.");
+    for (let i = 0; i < n; i++) {
+      let l = s.bag.find(
+        (l) =>
+          l.id === id &&
+          l.q === q &&
+          l.hp === 10000 &&
+          l.until === until &&
+          l.n < item.stack,
+      );
+      if (!l) {
+        l = { id, n: 0, until, q, hp: 10000, uid: ++s.serial };
+        s.bag.push(l);
+      }
+      l.n++;
+    }
+    if (!s.bar.includes(id) && s.bar.includes(""))
+      s.bar[s.bar.indexOf("")] = id;
+  }
+  check(
+    s.bag.length <= 24 && mass(s) <= 50000,
+    "Pack full • 24 slots or 50 kg",
+  );
+}
+function take(s: Camp, cost: Counts) {
+  const held: Lot[] = [];
+  for (const [id, n] of Object.entries(cost)) {
+    check(count(s, id) >= n, "Need " + n + " " + items[id]!.name);
+    let need = n;
+    for (const l of s.bag
+      .filter((l) => l.id === id)
+      .sort((a, b) => a.until - b.until)) {
+      const moved = Math.min(l.n, need);
+      held.push({ ...l, n: moved });
+      l.n -= moved;
+      need -= moved;
+      if (!need) break;
+    }
+  }
+  clean(s);
+  return held;
+}
+export function weather(s: Camp) {
+  return ["Clear", "Rain", "Clear", "Heat", "Cloud", "Clear"][
+    (Math.floor(s.minute / 360) + s.seed) % 6
+  ]!;
+}
+export function time(s: Camp, minutes: number, sleep = false) {
+  for (let m = 0; m < minutes; m++) {
+    s.minute++;
+    const w = weather(s);
+    s.food = Math.max(0, s.food - 35);
+    s.drink = Math.max(0, s.drink - (w === "Heat" ? 45 : 35));
+    s.energy = Math.min(48000, Math.max(0, s.energy + (sleep ? 100 : -50)));
+    const exposed =
+      w === "Rain" &&
+      !s.gear.torso &&
+      !s.sites.some((b) => b.id === "lean_to" && b.hp > 4000);
+    s.health = Math.max(
+      0,
+      Math.min(
+        50000,
+        s.health +
+          (!s.food || !s.drink || !s.energy
+            ? -40
+            : exposed
+              ? -3
+              : sleep
+                ? 12
+                : 1),
+      ),
+    );
+    if (s.minute % 1440 === 0) {
+      for (const b of s.sites) b.hp = Math.max(0, b.hp - 100);
+      // A surviving breeding pair can replenish a hunting ground. Empty sites stay empty.
+      if (s.minute % 10080 === 0)
+        for (const key of Object.keys(s.used)) {
+          if (key.endsWith(":hunt_game") && s.used[key] === 1) s.used[key] = 0;
+          if (key.endsWith(":catch_fish") && s.used[key]! < 3)
+            s.used[key] = Math.max(0, s.used[key]! - 1);
+        }
+    }
+    for (const b of s.sites)
+      if (
+        b.planted !== undefined &&
+        s.minute - b.planted > data.crop.maximum_nominal_days * 1440
+      ) {
+        delete b.planted;
+        delete b.tended;
+      }
+  }
+  clean(s);
+}
+export function sources(c: Cell) {
+  if (c.water) return ["catch_fish"];
+  switch (c.feature) {
+    case "stone":
+      return ["loose_stone"];
+    case "wood":
+      return ["loose_plant_wood"];
+    case "fiber":
+      return ["local_fibers", "plant_observation"];
+    case "food":
+      return ["forage", "collect_seed", "plant_observation"];
+    case "spring":
+      return ["freshwater_access"];
+    case "cover":
+      return ["local_covering", "plant_observation"];
+    case "oak":
+    case "pine":
+      return ["harvest_wood", "hunt_game"];
+    default:
+      return ["surface_soil_sampling"];
+  }
+}
+const batches: Counts = {
+  loose_stone: 6,
+  loose_plant_wood: 5,
+  local_fibers: 8,
+  local_covering: 5,
+  forage: 21,
+  freshwater_access: 42,
+  plant_observation: 4,
+  collect_seed: 4,
+  harvest_wood: 1,
+  hunt_game: 2,
+  catch_fish: 3,
+  surface_soil_sampling: 1,
+};
+export function left(s: Camp, i: number, id: string) {
+  return (batches[id] ?? 0) - (s.used[i + ":" + id] ?? 0);
+}
+export function footprint(i: number, j: Project, turned: boolean) {
+  const [w, h] = turned ? [...j.size].reverse() : j.size;
+  return Array.from({ length: w! * h! }, (_, k) =>
+    tile(x(i) + (k % w!), z(i) + Math.floor(k / w!)),
+  );
+}
+export function suitable(
+  s: Camp,
+  f: Frame,
+  i: number,
+  j: Project,
+  turned: boolean,
+) {
+  const h: number[] = [];
+  for (const t of footprint(i, j, turned)) {
+    const c = f.cells.find((c) => c.i === t && c.visible);
+    if (
+      !c ||
+      blocked(c) ||
+      (c.feature && c.feature !== "grass") ||
+      s.sites.some((b) => b.tiles.includes(t))
+    )
+      return false;
+    h.push(...c.heights);
+  }
+  return Math.max(...h) - Math.min(...h) <= 50;
+}
+export function evidence(s: Camp) {
+  const built = (id: string) => s.sites.some((b) => b.id === id && b.hp > 4000);
+  return [
+    built("lean_to") && s.evidence.includes("sheltered"),
+    count(s, "water") >= 2 &&
+      s.bag.reduce((n, l) => n + items[l.id]!.food * l.n, 0) >= 50000,
+    built("covered_stockpile"),
+    false,
+    s.evidence.includes("route"),
+  ];
+}
+export function projects(s: Camp) {
+  const ids = new Set<string>();
+  function visit(id: string) {
+    if (ids.has(id)) return;
+    ids.add(id);
+    definition(id).requires.forEach(visit);
+  }
+  gate.direct_technology_ids.forEach(visit);
+  return [...ids].filter((id) => !s.known.includes(id));
+}
+function tool(s: Camp, id: string) {
+  const slot = items[id]!.slot;
+  const l = s.bag.find(
+    (l) => l.id === id && l.hp > 4000 && (!slot || s.gear[slot] === l.uid),
+  );
+  check(l, "Equip usable " + items[id]!.name);
+  return l;
+}
+function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
+  check(!s.known.includes(j.id), "Already researched");
+  for (const id of j.requires)
+    check(s.known.includes(id), "Research " + id + " first");
+  if (j.id === "P-K1")
+    check(s.evidence.includes("observed"), "Observe a nearby resource first");
+  if (j.id === "P-A3")
+    check(s.evidence.includes("tracks"), "Observe wildlife tracks at a tree");
+  for (const t of j.tools) tool(s, t);
+  for (const id of [j.station, ...j.buildings])
+    if (!["hand", "field_or_hand", "field_site"].includes(id))
+      check(
+        s.sites.some(
+          (b) => b.id === id && b.hp > 4000 && distance(b.i, f.at) <= 3,
+        ),
+        "Need nearby " + id,
+      );
+  if (j.kind === "operations" || j.kind === "facilities")
+    check(distance(f.at, i) <= 3, "Move within three tiles");
+  if (j.kind === "facilities")
+    check(suitable(s, f, i, j, turned), "Choose clear, level ground");
+  if (j.kind === "operations") {
+    const c = f.cells.find((c) => c.i === i && c.visible);
+    check(c, "Site outside sight");
+    if (j.buildings.length) {
+      const b = s.sites.find(
+        (b) => b.i === i && j.buildings.includes(b.id) && b.hp > 4000,
+      );
+      check(b && b.planted === undefined, "Select a vacant working plot");
+    } else
+      check(
+        sources(c).includes(j.id) && left(s, i, j.id) > 0,
+        "Source unavailable or depleted",
+      );
+  }
+}
+export type Action = {
+  type: string;
+  id?: string;
+  option?: number;
+  i?: number;
+  turned?: boolean;
+  slot?: number;
+};
+export function act(previous: Camp, f: Frame, a: Action) {
+  check(typeof a.id === "undefined" || typeof a.id === "string", "Invalid ID");
+  if (["drop", "use", "pin"].includes(a.type))
+    check(a.id && Object.hasOwn(items, a.id), "Unknown item");
+  const s = structuredClone(previous),
+    i = a.i ?? f.at,
+    id = a.id ?? "",
+    turned = !!a.turned;
+  const site = s.sites.find(
+    (b) => b.tiles.includes(i) && distance(f.at, i) <= 3,
+  );
+  function record(key: string) {
+    if (!s.evidence.includes(key)) s.evidence.push(key);
+  }
+  switch (a.type) {
+    case "observe": {
+      const c = f.cells.find((c) => c.i === i && c.visible);
+      check(c && distance(i, f.at) <= 3, "Move closer");
+      check(c.feature || c.water, "Select a resource to observe");
+      record("observed");
+      if (c.feature === "pine" || c.feature === "oak") record("tracks");
+      time(s, 5);
+      break;
+    }
+    case "sleep":
+      if (
+        s.sites.some(
+          (b) => b.id === "lean_to" && distance(f.at, b.i) <= 3 && b.hp > 4000,
+        )
+      )
+        record("sheltered");
+      time(s, 480, true);
+      break;
+    case "wait":
+      time(s, 60);
+      break;
+    case "use": {
+      const item = items[id];
+      check(item && count(s, id) > 0, "No stock");
+      if (id === "water" || item.food) {
+        take(s, { [id]: 1 });
+        if (id === "water") s.drink = Math.min(50000, s.drink + 25000);
+        else s.food = Math.min(50000, s.food + item.food);
+      } else {
+        const slot =
+          item.slot ??
+          (["forager_pouch", "carrying_pouch", "back_basket"].includes(id)
+            ? "accessory"
+            : "");
+        check(slot, "Crafting material");
+        const l = s.bag.find((l) => l.id === id && l.hp > 4000);
+        check(l, "No usable equipment");
+        if (s.gear[slot] === l.uid) delete s.gear[slot];
+        else s.gear[slot] = l.uid;
+      }
+      break;
+    }
+    case "pin":
+      check(
+        Number.isInteger(a.slot) &&
+          a.slot! >= 0 &&
+          a.slot! < 6 &&
+          count(s, id) > 0,
+        "Choose a slot",
+      );
+      s.bar[a.slot!] = id;
+      break;
+    case "drop":
+      take(s, { [id]: 1 });
+      break;
+    case "begin": {
+      check(!s.work, "Finish or cancel your current project");
+      const j = definition(id, a.option);
+      check(j, "Unknown project");
+      verify(s, f, j, i, turned);
+      s.work = {
+        id,
+        option: j.option,
+        i,
+        turned,
+        held: take(s, j.cost),
+        remaining:
+          id === "trial_crop" ? data.crop.plant_active_minutes : j.minutes,
+      };
+      break;
+    }
+    case "cancel": {
+      check(s.work, "No work");
+      const held = s.work.held;
+      delete s.work;
+      for (const l of held)
+        if (l.until > s.minute) {
+          const original = s.bag.find((o) => o.uid === l.uid);
+          if (original) original.n += l.n;
+          else s.bag.push(l);
+        }
+      check(s.bag.length <= 24, "Make room to return the reserved items");
+      break;
+    }
+    case "work":
+    case "finish": {
+      const w = s.work;
+      check(w, "No project");
+      const j = definition(w.id, w.option);
+      verify(s, f, j, w.i, w.turned);
+      const duration =
+        a.type === "work" ? Math.min(w.remaining, 15) : w.remaining;
+      check(s.energy > 0 && s.health > 0, "Eat, drink and rest first");
+      time(s, duration);
+      w.remaining -= duration;
+      if (w.remaining) break;
+      check(
+        w.held.every((l) => l.until > s.minute),
+        "Spoiled inputs • cancel project",
+      );
+      for (const t of j.tools)
+        tool(s, t).hp -= Math.ceil((items[t]!.wear * j.minutes) / 60);
+      delete s.work;
+      if (j.kind === "technologies") s.known.push(j.id);
+      else if (j.kind === "facilities")
+        s.sites.push({
+          id: j.id,
+          option: j.option,
+          i: w.i,
+          turned: w.turned,
+          tiles: footprint(w.i, j, w.turned),
+          hp: 10000,
+        });
+      else if (j.id === "trial_crop") {
+        const b = s.sites.find((b) => b.i === w.i)!;
+        b.planted = s.minute;
+        b.tended = 0;
+      } else {
+        if (j.kind === "operations" && !j.buildings.length) {
+          const key = w.i + ":" + j.id;
+          s.used[key] = (s.used[key] ?? 0) + 1;
+          if (j.id === "forage" || j.id === "freshwater_access") record(j.id);
+        }
+        const q = w.held.length
+          ? Math.min(...w.held.map((l) => l.q))
+          : 1 + ((w.i + s.seed) % 5);
+        add(
+          s,
+          j.output,
+          q,
+          Math.min(Number.MAX_SAFE_INTEGER, ...w.held.map((l) => l.until)),
+        );
+      }
+      break;
+    }
+    case "repair":
+    case "salvage": {
+      check(site && !s.work, "Select a nearby building while idle");
+      const j = definition(site.id, site.option);
+      if (a.type === "repair") {
+        check(site.hp < 10000, "Already sound");
+        const material = Object.keys(j.cost)[0] ?? "branch";
+        take(s, { [material]: 1 });
+        time(s, 30);
+        site.hp = Math.min(10000, site.hp + 2500);
+      } else {
+        let budget = Math.floor((j.salvage * site.hp) / 10000);
+        for (const [key, n] of Object.entries(j.cost)) {
+          const recovered = Math.min(n, Math.floor(budget / items[key]!.grams));
+          if (recovered) {
+            add(s, { [key]: recovered }, 1);
+            budget -= recovered * items[key]!.grams;
+          }
+        }
+        s.sites.splice(s.sites.indexOf(site), 1);
+        time(s, 15);
+      }
+      break;
+    }
+    case "tend":
+    case "harvest": {
+      check(
+        site && site.planted !== undefined && site.hp > 4000,
+        "No active crop",
+      );
+      if (a.type === "tend") {
+        const day = Math.floor((s.minute - site.planted) / 1440);
+        check(site.tended === day && day < 2, "Tend once per growing day");
+        if (weather(s) !== "Rain") take(s, { water: 1 });
+        time(s, data.crop.tend_active_minutes_per_cohort_day);
+        site.tended = day + 1;
+      } else {
+        check(
+          site.tended === 2 &&
+            s.minute - site.planted >= data.crop.reference_days * 1440,
+          "Needs two tended days",
+        );
+        tool(s, "digging_stick");
+        time(s, data.crop.harvest_active_minutes);
+        add(s, data.crop.outputs);
+        delete site.planted;
+        delete site.tended;
+      }
+      break;
+    }
+    case "advance":
+      check(
+        !s.approved &&
+          !s.work &&
+          !projects(s).length &&
+          evidence(s).filter(Boolean).length >= gate.milestones_required,
+        "Complete required projects and three milestones",
+      );
+      s.approved = true;
+      break;
+    default:
+      throw Error("Unknown command");
+  }
+  if (
+    s.approved &&
+    evidence(s).filter(Boolean).length < gate.milestones_required
+  )
+    s.approved = false;
+  return s;
+}

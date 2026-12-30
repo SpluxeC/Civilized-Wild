@@ -428,3 +428,103 @@ footer button:first-child {
 #world.touch #tools {
   top: calc(var(--edge) + 102px);
 }
+#world #campOpen,
+#world .primary {
+  background: #f6cb89;
+  color: #16261f;
+}
+#vitals {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: var(--edge);
+  font-size: 13px;
+  white-space: pre-line;
+}
+#camp {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  top: 10px;
+  bottom: 10px;
+  width: min(420px, calc(100% - 20px));
+  background: #10231ff7;
+  border: 1px solid #d5ae6877;
+  border-radius: 12px;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  font-size: 14px;
+}
+#camp nav {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#world #camp button {
+  font-size: 13px;
+  padding: 7px 9px;
+  margin: 1px;
+}
+#camp article {
+  border-top: 1px solid #ffffff20;
+  padding: 12px 0;
+}
+#camp b {
+  display: block;
+  font: 19px Georgia;
+  color: #ffdfa6;
+}
+#camp p {
+  margin: 5px 0 8px;
+}
+#camp #closeCamp {
+  float: right;
+}
+#camp .quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+#camp .quick button {
+  overflow-wrap: anywhere;
+}
+#feedback {
+  color: #ffc381;
+}
+#world #camp select {
+  background: #203931;
+  color: white;
+  padding: 9px;
+}
+#camp h2 {
+  font: 26px Georgia;
+  margin: 4px 0;
+}
+#world:has(#camp:not([hidden])) #preview {
+  visibility: hidden;
+}
+@media (max-width: 890px) {
+  #world #vitals {
+    left: 8px;
+    top: auto;
+    bottom: 202px;
+    transform: none;
+    font-size: 11px;
+    padding: 6px;
+  }
+  #world #readout {
+    bottom: 148px;
+    max-height: 54px;
+    overflow: auto;
+  }
+  #world #preview {
+    flex-direction: column;
+    bottom: 8px;
+    gap: 2px;
+  }
+  #world #preview button {
+    min-height: 40px;
+  }
+}

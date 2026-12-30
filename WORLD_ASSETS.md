@@ -15,3 +15,7 @@ The source notes attribute project geometry and generation to OpenAI ChatGPT for
 The world uses meter-scale Y-up assets and ground anchors. Standard uses source LOD 1 and Light uses LOD 2. Sapling-sized trees reduce occlusion. The enlarged rock and fern mark interaction points. The founder is approximately 1.805 m before horizontal build adjustments. The two motion channels retain the supplied skin, joint order and inverse binds. Asset tests verify file hashes, triangle order, dimensions and clip targets. The generated scene mesh inventory records both levels.
 
 The supplied settlement concept board informed the elevated framing, earthy palette, period clothing and vegetation. Prototype foliage, simplified water, lighting and the founder still need a fidelity pass against the detailed painting. A1 does not load the full appearance catalog or wildlife roster. Approval of the detailed finish and device performance remain open.
+
+## A2 camp
+
+The 25 building and furnishing files use the final detail path for each Prehistoric building from the 10.12 catalog. They retain the architecture and interior material atlases in separate directories. Shared geometry uses the construction definition to distinguish purpose. The deer uses the 10.4 herbivore mesh at LOD 2. These are original project prototypes subject to the same distribution review as the valley. The model is a marker of local wildlife activity. Herd counts and availability are controlled by the simulation.
