@@ -11,9 +11,22 @@
       <section id="title">
         <img src="./stacked-gold.svg" alt="Civilized Wild" />
         <p>From wilderness to civilization</p>
+        <button id="learn">Guided start →</button>
         <button id="new">New world →</button>
-        <button id="enter">Open camp workbench <span>→</span></button
-        ><small>Settlement • A3</small>
+        <button id="resume">Saved worlds</button>
+        <dialog id="library" aria-labelledby="savesHeading">
+          <h2 id="savesHeading">Saved worlds</h2>
+          <p>
+            Saves stay in this browser. Export a copy before clearing site data.
+          </p>
+          <div id="slots"></div>
+          <button id="import">Import copy</button>
+          <input type="file" accept=".json,application/json" hidden id="file" />
+          <button id="dismiss">Back</button>
+          <p role="status" id="saveError"></p>
+        </dialog>
+        <button id="enter">Sample workbench</button
+        ><small>First playable • A4</small>
       </section>
       <section id="bench" hidden>
         <header>

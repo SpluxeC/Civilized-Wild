@@ -56,13 +56,14 @@
     aria-label="Explored terrain"
   ></canvas>
   <div id="tools">
-    <button id="exit">Exit</button><button id="mode">Follow</button
+    <button id="exit">Save &amp; exit</button><button id="mode">Follow</button
     ><button id="resetView">Center</button><button id="turn">↻ 90°</button
     ><button id="plus" aria-label="Zoom in">+</button
     ><button id="minus" aria-label="Zoom out">−</button>
   </div>
   <button id="vitals"></button>
-  <aside hidden id="camp"></aside>
+  <aside hidden id="camp" aria-label="Field journal"></aside>
+  <div id="saveNotice" role="status" hidden></div>
   <div id="readout" role="status"></div>
   <div id="stick" aria-label="Movement stick"><i></i></div>
   <div id="preview">

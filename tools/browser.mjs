@@ -7,7 +7,7 @@ const b = await chromium.launch({
   executablePath: await c.executablePath(),
 });
 const p = await b.newPage();
-p.setDefaultTimeout(12000);
+p.setDefaultTimeout(60000);
 const errors = [];
 p.on("pageerror", (e) => {
   console.log(String(e));

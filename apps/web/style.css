@@ -528,3 +528,78 @@ footer button:first-child {
     min-height: 40px;
   }
 }
+#title button {
+  margin: 4px auto;
+  min-height: 46px;
+}
+#title > button {
+  width: 85%;
+}
+#title #learn {
+  background: #f6c882;
+  color: #12221f;
+  font-size: 17px;
+}
+#title #enter {
+  background: transparent;
+  color: #fcf4e1;
+  font-size: 14px;
+  border: 0;
+}
+#title p {
+  margin-bottom: 20px;
+}
+#library {
+  width: min(420px, 94vw);
+  background: #10231f;
+  color: #fff5db;
+  border: 1px solid #bf975f;
+  border-radius: 12px;
+}
+#library::backdrop {
+  background: #04100fcc;
+}
+#slots button {
+  display: block;
+  width: 100%;
+}
+#saveNotice {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #152924;
+  color: #fff2c5;
+  padding: 10px;
+  border: 1px solid #eab365;
+  z-index: 4;
+  max-width: 90vw;
+  pointer-events: none;
+}
+#camp {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#world #camp button {
+  font-size: 14px;
+  min-height: 44px;
+}
+#world:has(#camp:not([hidden])) #saveNotice {
+  display: none;
+}
+#tools {
+  max-height: calc(100svh - 180px);
+  overflow: auto;
+  touch-action: pan-y;
+}
+@media (max-width: 890px) {
+  #tools {
+    max-height: calc(100svh - 390px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

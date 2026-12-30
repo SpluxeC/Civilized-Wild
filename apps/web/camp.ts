@@ -30,18 +30,29 @@ export function controls(
   stop: () => void,
   preview: (id: string) => void,
   signal: AbortSignal,
+  book: {
+    progress: () =>
+      { step: number; total: number; label: string; why: string } | undefined;
+    next: () => void;
+    leave: () => void;
+    save: () => void;
+    exportCopy: () => void;
+    status: () => string;
+    stats: () => string;
+  },
 ) {
   const root = document.getElementById("camp")!,
     hud = document.getElementById("vitals")!;
   let frame: Live,
     target = -1,
     turned = false,
-    page = "Gather",
+    page = book.progress() ? "Guide" : "Gather",
     pin = 0;
   const open = () => {
     stop();
     root.hidden = false;
     render();
+    document.getElementById("closeCamp")?.focus();
   };
   root.hidden = true;
   document.getElementById("campOpen")!.onclick = hud.onclick = open;
@@ -109,6 +120,8 @@ export function controls(
       "People",
       "Stores",
       "Age",
+      "Guide",
+      "Save",
     ])
       html += btn(
         tab,
@@ -123,7 +136,7 @@ export function controls(
       '</nav><div id="feedback" role="status">' +
       (frame.error ? "Action blocked" : "") +
       "</div>";
-    if (s.work) {
+    if (s.work && page !== "Guide" && page !== "Save") {
       const w = s.work;
       html += row(
         title(definition(w.id, w.option).name),
@@ -169,7 +182,37 @@ export function controls(
         );
       return row(name, notes, buttons);
     };
-    if (page === "Gather") {
+    if (page === "Guide") {
+      const g = book.progress();
+      if (g)
+        html += row(
+          "Lesson " + g.step + " of " + g.total,
+          g.why + "<br><small>Other actions switch to free play</small>",
+          btn(g.label, book.next, true) + btn("Leave guide", book.leave),
+        );
+      else
+        html += row(
+          s.approved ? "Welcome to the Neolithic" : "Life in the valley",
+          s.approved
+            ? "Study farming, pottery, weaving and joinery at a craft bench. Open People to welcome your first neighbor."
+            : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
+        );
+      html += row(
+        "Controls",
+        "Move with the stick, arrow keys or WASD. Tap or right-click to inspect. Q and E turn the view. R centers it. C opens camp, I opens Pack and Escape closes the journal. Use Tab and Enter to choose an action.",
+      );
+    } else if (page === "Save") {
+      html += row(
+        "World checkpoint",
+        book.status(),
+        btn("Save now", book.save, true) + btn("Export copy", book.exportCopy),
+      );
+      html += row(
+        "Local storage",
+        "Autosaves every minute while playing and on major changes. Keep an exported backup. Import from Saved worlds to start a separate copy.",
+      );
+      html += row("Rendering", book.stats());
+    } else if (page === "Gather") {
       html +=
         action("Sleep 8 h", { type: "sleep" }) +
         action("Wait 1 h", { type: "wait" }) +
@@ -540,10 +583,20 @@ export function controls(
             : list(j.output),
         );
     }
+    const focused = root.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.c
+      : undefined;
     root.innerHTML = html;
+    if (focused !== undefined)
+      root
+        .querySelector<HTMLElement>('[data-c="' + focused + '"]')
+        ?.focus({ preventScroll: true });
     root.scrollTop = frame.error || s.work ? 0 : scroll;
     document.getElementById("feedback")!.textContent = frame.error;
-    document.getElementById("closeCamp")!.onclick = () => (root.hidden = true);
+    document.getElementById("closeCamp")!.onclick = () => {
+      root.hidden = true;
+      document.getElementById("campOpen")!.focus();
+    };
     const selector = document.querySelector<HTMLSelectElement>("#bind");
     if (selector)
       selector.onchange = () => {
@@ -558,10 +611,26 @@ export function controls(
     "keydown",
     (e) => {
       if (e.repeat || !frame) return;
+      if (e.key === "Tab" && !root.hidden) {
+        const focusable = root.querySelectorAll<HTMLElement>(
+          "button:enabled,select",
+        );
+        const first = focusable[0],
+          last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
       if (e.code === "Escape") {
         root.hidden = true;
+        document.getElementById("campOpen")!.focus();
         return;
       }
+      if (e.code === "KeyC") open();
       if (e.code === "KeyI") {
         page = "Pack";
         open();
@@ -573,5 +642,12 @@ export function controls(
     },
     { signal },
   );
-  return { update, active: () => !root.hidden };
+  return {
+    open,
+    refresh: () => {
+      if (!root.hidden) render();
+    },
+    update,
+    active: () => !root.hidden,
+  };
 }

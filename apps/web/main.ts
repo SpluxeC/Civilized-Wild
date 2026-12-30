@@ -128,13 +128,83 @@ ui("return").onclick = () => {
   ui("title").hidden = false;
   ui("setup").hidden = true;
 };
-ui("create").onsubmit = async (e) => {
+import { list, load, fork, type Load } from "./vault.ts";
+import { limit, decode } from "../../packages/simulation/checkpoint.ts";
+const dialog = document.querySelector<HTMLDialogElement>("#library")!,
+  file = document.querySelector<HTMLInputElement>("#file")!;
+ui("dismiss").onclick = () => dialog.close();
+ui("resume").onclick = async () => {
+  dialog.showModal();
+  ui("slots").replaceChildren();
+  ui("saveError").textContent = "Reading saves…";
+  try {
+    const rows = await list();
+    ui("saveError").textContent = rows.length ? "" : "No worlds saved yet.";
+    for (const row of rows) {
+      const b = document.createElement("button");
+      b.textContent = row.name + " · " + new Date(row.when).toLocaleString();
+      b.onclick = async () => {
+        try {
+          await begin(await load(row.key));
+        } catch {
+          ui("saveError").textContent =
+            "No valid generation. Import an exported copy.";
+        }
+      };
+      ui("slots").append(b);
+    }
+  } catch {
+    ui("saveError").textContent =
+      "Browser storage unavailable. Import a copy to play.";
+  }
+};
+ui("import").onclick = () => file.click();
+file.onchange = async () => {
+  const chosen = file.files?.[0];
+  file.value = "";
+  if (!chosen) return;
+  try {
+    if (chosen.size > limit) throw Error();
+    await begin(fork(await decode(await chosen.text())));
+  } catch {
+    ui("saveError").textContent =
+      "Invalid, oversized or incompatible file. Existing worlds are unchanged.";
+  }
+};
+ui("learn").onclick = () => {
+  document.querySelector<HTMLFormElement>("#create")!.reset();
+  if (navigator.maxTouchPoints)
+    (ui("detail") as unknown as HTMLSelectElement).selectedIndex = 1;
+  void begin(undefined, true);
+};
+ui("create").onsubmit = (e) => {
   e.preventDefault();
+  void begin();
+};
+async function begin(save?: Load, guided = false) {
+  if (ui("play").disabled) return;
+  dialog.close();
+  ui("title").hidden = true;
+  ui("setup").hidden = false;
+  if (save) {
+    const v = save.data;
+    ui("founder").value = v.founder;
+    ui("seed").value = String(v.camp.seed);
+    for (const [id, index] of Object.entries({
+      origin: v.start,
+      build: v.build,
+      dye: v.dye,
+      detail: v.detail,
+    }))
+      (document.getElementById(id) as HTMLSelectElement).selectedIndex = index;
+  }
+  const setup = document.querySelector<HTMLFormElement>("#create")!;
+  setup.inert = true;
   ui("play").disabled = ui("return").disabled = true;
   ui("message").textContent = "Preparing terrain and founder…";
   try {
     const { launch } = await import("./valley.ts");
-    await launch();
+    await launch(save, guided);
     ui("message").textContent = "";
   } catch (error) {
     console.error(error);
@@ -143,6 +213,7 @@ ui("create").onsubmit = async (e) => {
     ui("world").hidden = true;
     ui("setup").hidden = false;
   } finally {
+    setup.inert = false;
     ui("play").disabled = ui("return").disabled = false;
   }
-};
+}
