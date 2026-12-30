@@ -90,11 +90,7 @@ export function founding(): Town {
 export const day = (s: Camp) => Math.floor(s.minute / 1440);
 export const age = (s: Camp, p: Person) => Math.floor((day(s) - p.born) / 120);
 export const stores = (s: Camp) =>
-  s.sites.filter(
-    (b) =>
-      ["covered_stockpile", "communal_ration_point"].includes(b.id) &&
-      b.hp > 4000,
-  );
+  s.sites.filter((b) => Object.hasOwn(data.stores, b.id) && b.hp > 4000);
 const total = (lots: Lot[], id: string) =>
   lots.reduce((v, l) => v + (l.id === id ? l.n : 0), 0);
 function check(value: unknown, why: string): asserts value {
@@ -120,6 +116,7 @@ function network(s: Camp) {
         "camp_work_area",
         "camp_site",
         "marked_footpath",
+        "prepared_path",
         "simple_gate",
       ].includes(b.id)
     )
@@ -155,21 +152,33 @@ function access(s: Camp, root: number, key: string) {
     .map(([i]) => +i);
 }
 function housing(s: Camp, n: number) {
-  const homes = s.sites.filter((b) => b.id === "lean_to" && b.hp > 4000);
+  const homes = s.sites.filter(
+    (b) => ["lean_to", "permanent_house"].includes(b.id) && b.hp > 4000,
+  );
   // One sleeping mat per place. Assign each mat to just one home.
   const mats = s.sites.filter(
     (b) => ["rest_mat", "sleeping_mat"].includes(b.id) && b.hp > 4000,
   );
   for (const [index, b] of homes.entries()) {
-    const capacity = Math.min(
-      2,
-      mats.filter(
-        (m) =>
-          homes
-            .filter((h) => distance(h.i, m.i) <= 3 && path(s, m.i, h.i))
-            .sort((a, b) => distance(a.i, m.i) - distance(b.i, m.i))[0] === b,
-      ).length,
-    );
+    const capacity =
+      b.id === "permanent_house"
+        ? 4
+        : Math.min(
+            2,
+            mats.filter(
+              (m) =>
+                homes
+                  .filter(
+                    (h) =>
+                      h.id === "lean_to" &&
+                      distance(h.i, m.i) <= 3 &&
+                      path(s, m.i, h.i),
+                  )
+                  .sort(
+                    (a, b) => distance(a.i, m.i) - distance(b.i, m.i),
+                  )[0] === b,
+            ).length,
+          );
     const used =
       s.town.people.filter((p) => p.home === b.i).length +
       (index === 0 ? 1 : 0);
@@ -408,6 +417,7 @@ function labor(s: Camp, p: Person) {
           ? s.minute + items[id]!.life
           : Number.MAX_SAFE_INTEGER,
       }));
+      plot.harvested = true;
       delete plot.planted;
       delete plot.tended;
     } else {
@@ -563,7 +573,8 @@ export function manage(s: Camp, f: Frame, a: Action) {
         source =
           stores(s).find(
             (v) =>
-              v.id === "covered_stockpile" && total(t.stock[v.i] ?? [], id) > 0,
+              v.id !== "communal_ration_point" &&
+              total(t.stock[v.i] ?? [], id) > 0,
           )?.i ?? -1;
       } else if (role === "farm") {
         source =

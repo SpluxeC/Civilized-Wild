@@ -125,6 +125,7 @@ export async function launch(save?: Load, guided = false) {
       [
         "founder",
         "deer",
+        "sheep",
         "oak",
         "pine",
         "wood",
@@ -135,8 +136,8 @@ export async function launch(save?: Load, guided = false) {
         "fiber",
       ].map(async (name) => {
         const model = await ImportMeshAsync(
-          name === "deer"
-            ? "./camp/deer.glb"
+          ["deer", "sheep"].includes(name)
+            ? "./camp/" + name + ".glb"
             : "./world/" + name + detail + ".glb",
           scene,
         );
@@ -231,8 +232,8 @@ export async function launch(save?: Load, guided = false) {
       inLesson = false,
       closing = false;
     const checkpoint = (): Checkpoint => ({
-      version: 1,
-      content: "valley-a4",
+      version: 2,
+      content: "valley-a5",
       saved: Date.now(),
       camp: state.camp,
       at: state.at,
@@ -352,7 +353,37 @@ export async function launch(save?: Load, guided = false) {
       },
     );
     const deer = new Map<number, TransformNode>();
+    const flock = new Map<string, TransformNode>();
     function wildlife() {
+      const visible = new Set<string>();
+      for (const pen of state.camp.sites) {
+        if (!pen.herd || !cells.get(pen.i)?.visible) continue;
+        for (const [k, a] of pen.herd.animals.entries()) {
+          const key = pen.i + "-" + a.id;
+          visible.add(key);
+          let node = flock.get(key);
+          if (!node) {
+            const model = templates.get("sheep")!.clone(key, null)!;
+            model.setEnabled(true);
+            node = new TransformNode(key, scene);
+            model.parent = node;
+            flock.set(key, node);
+          }
+          node.position.copyFrom(
+            center(cells.get(pen.tiles[k % pen.tiles.length]!)!),
+          );
+          node.position.x += Math.floor(k / pen.tiles.length) % 2 ? 0.65 : -0.4;
+          node.position.z += Math.floor(k / 8) * 0.65;
+          node.scaling.setAll(a.age < 40 ? 0.48 : 0.82);
+          node.rotation.y = a.id * 1.76;
+        }
+      }
+      for (const [key, m] of flock)
+        if (!visible.has(key)) {
+          m.dispose();
+          flock.delete(key);
+        }
+
       for (const [i, m] of deer)
         if (!cells.get(i)?.visible || !left(state.camp, i, "hunt_game")) {
           m.dispose();
@@ -643,6 +674,7 @@ export async function launch(save?: Load, guided = false) {
           report("Free play started. Use Camp → Age to track your progress.");
         }
         if (
+          prior.camp.bronze !== f.camp.bronze ||
           prior.camp.approved !== f.camp.approved ||
           prior.camp.town.people.length !== f.camp.town.people.length ||
           prior.camp.sites.length !== f.camp.sites.length ||
@@ -681,7 +713,13 @@ export async function launch(save?: Load, guided = false) {
       if (selected >= 0) inspect(selected);
       if (f.error && !journal.active()) say(f.error);
       el("era").textContent =
-        (f.camp.approved ? "Neolithic" : "Prehistoric") + " · " + seed;
+        (f.camp.bronze
+          ? "Bronze"
+          : f.camp.approved
+            ? "Neolithic"
+            : "Prehistoric") +
+        " · " +
+        seed;
       panel.dataset.at = String(f.at);
       el("where").textContent =
         (f.camp.town.leader || el("founder").value) +

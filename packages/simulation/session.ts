@@ -20,6 +20,7 @@ export function session(
             b.tiles.includes(c.i) &&
             ![
               "marked_footpath",
+              "prepared_path",
               "camp_work_area",
               "camp_site",
               "simple_gate",
@@ -42,6 +43,7 @@ export function session(
               b.tiles.includes(data.next!) &&
               ![
                 "marked_footpath",
+                "prepared_path",
                 "camp_work_area",
                 "camp_site",
                 "simple_gate",

@@ -23,3 +23,7 @@ The 25 building and furnishing files use the final detail path for each Prehisto
 ## A3 settlement
 
 The child and the farmland, pottery kiln, loom and woodworking area use project prototype meshes from the 10.12 catalog. Adult residents reuse the founder model. Characters reflect simulation positions when the worker publishes a new frame.
+
+## A5 Neolithic village
+
+The 27 additional facilities use the final listed model for each matching building from the project's 10.12 catalog. Together with the existing four they cover all 31 Neolithic facilities. The sheep uses the domestic sheep LOD 2 mesh from the project fauna pack. Pen occupants are scaled by maturity and drawn when their pen is visible.

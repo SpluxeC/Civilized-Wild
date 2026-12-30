@@ -63,7 +63,7 @@ async function inspect(p, action) {
 await p.goto(url);
 await p.tap("#learn");
 await p.getByText("Lesson 1 of 146", { exact: true }).waitFor();
-if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/A4-390.png" });
+if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/A5-390.png" });
 const step = async (i) => {
   const current = p.locator("#camp article").first();
   await current.getByText("Lesson " + i + " of 146", { exact: true }).waitFor();
@@ -132,6 +132,15 @@ for (let i = 2; i <= 146; i++) {
   if (i % 25 === 0) console.log("Guide", i);
 }
 await p.getByText("Welcome to the Neolithic", { exact: true }).waitFor();
+await journal(p, "Village");
+await p.getByText("Fields and workshops", { exact: true }).waitFor();
+await journal(p, "Study");
+await p.getByText(/14 \/ 80 studied/).waitFor();
+await journal(p, "Age");
+await p.getByText("Bronze entry", { exact: true }).waitFor();
+await journal(p, "Enter the Bronze Age");
+await p.getByText(/Complete Bronze research/).waitFor();
+if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/bronze5.png" });
 await p.keyboard.press("Escape");
 await p.waitForFunction(() => document.querySelector("#world").dataset.profile);
 await p.waitForTimeout(3500);

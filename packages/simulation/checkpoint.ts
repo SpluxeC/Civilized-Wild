@@ -89,7 +89,39 @@ const site = z
     ...task,
     tiles: tiles.min(1),
     hp: n,
-    crop: z.enum(["trial_crop", "field_harvest", "grain_harvest"]).optional(),
+    operated: z.boolean().optional(),
+    harvested: z.boolean().optional(),
+    herd: z
+      .strictObject({
+        fedUntil: n,
+        next: n,
+        animals: z
+          .array(
+            z.strictObject({
+              id: n,
+              age: n,
+              health: n.max(100),
+              female: z.boolean(),
+              daysFed: n,
+              fiber: z.boolean(),
+              pregnancy: n.max(20),
+              mother: n,
+              father: n,
+              mate: n,
+            }),
+          )
+          .max(85),
+      })
+      .optional(),
+    crop: z
+      .enum([
+        "trial_crop",
+        "field_harvest",
+        "grain_harvest",
+        "nursery_growth",
+        "transplanted_field_harvest",
+      ])
+      .optional(),
     planted: n.optional(),
     tended: n.optional(),
   })
@@ -118,12 +150,13 @@ const camp: z.ZodType<Camp> = z.strictObject({
   energy: n,
   health: n,
   approved: z.boolean(),
+  bronze: z.boolean(),
   work: work.optional(),
 });
 const schema = z
   .strictObject({
-    version: z.literal(1),
-    content: z.literal("valley-a4"),
+    version: z.literal(2),
+    content: z.literal("valley-a5"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -162,5 +195,14 @@ export async function decode(raw: string) {
   const { body, checksum } = JSON.parse(raw);
   if (typeof body !== "string" || (await digest(body)) !== checksum)
     throw Error("Damaged save");
-  return schema.parse(JSON.parse(body));
+  const parsed = JSON.parse(body);
+  if (parsed?.version === 1 && parsed.content === "valley-a4") {
+    return schema.parse({
+      ...parsed,
+      version: 2,
+      content: "valley-a5",
+      camp: { ...parsed.camp, bronze: false },
+    });
+  }
+  return schema.parse(parsed);
 }

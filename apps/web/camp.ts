@@ -1,3 +1,11 @@
+import {
+  bronzeProjects,
+  bronzeEvidence,
+  bronzeGate,
+  pasture,
+  plots,
+  mature,
+} from "../../packages/simulation/neolithic.ts";
 import { age, day, reason, stores } from "../../packages/simulation/town.ts";
 import {
   type Camp,
@@ -119,6 +127,7 @@ export function controls(
       "Study",
       "People",
       "Stores",
+      ...(s.approved ? ["Village"] : []),
       "Age",
       "Guide",
       "Save",
@@ -192,9 +201,13 @@ export function controls(
         );
       else
         html += row(
-          s.approved ? "Welcome to the Neolithic" : "Life in the valley",
+          s.bronze
+            ? "Welcome to the Bronze Age"
+            : s.approved
+              ? "Welcome to the Neolithic"
+              : "Life in the valley",
           s.approved
-            ? "Study farming, pottery, weaving and joinery at a craft bench. Open People to welcome your first neighbor."
+            ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
             : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
         );
       html += row(
@@ -502,20 +515,115 @@ export function controls(
           );
         }
       }
-    } else if (page === "Age") {
+    } else if (page === "Village") {
       html += row(
-        "Neolithic entry",
-        projects(s).length +
-          " required projects left • " +
-          projects(s).join(", ") +
-          "<br>" +
-          gate.milestones
-            .map((m, k) => (evidence(s)[k] ? "✓ " : "○ ") + m)
-            .join("<br>"),
-        s.approved
-          ? "Neolithic • New studies available at the craft bench"
-          : action("Enter the Neolithic", { type: "advance" }),
+        "Fields and workshops",
+        "Use Build to place facilities. Stand within three tiles to operate them. Plant in a field or nursery, water each growing day and harvest after three days. A field channel within two tiles halves manual tending time. Use Craft for workshop recipes.",
+        action("Wait 1 h", { type: "wait" }) +
+          action("Sleep 8 h", { type: "sleep" }),
       );
+      for (const b of s.sites.filter((v) => distance(at, v.i) <= 3)) {
+        const operations = jobs.filter(
+          (j) => j.kind === "operations" && j.buildings.includes(b.id),
+        );
+        if (!operations.length) continue;
+        html += row(
+          title(b.id) + " · " + x(b.i) + ", " + z(b.i),
+          Math.ceil(b.hp / 100) + "% condition",
+        );
+        if (b.id === "animal_pen") {
+          const herd = b.herd,
+            animals = herd?.animals ?? [];
+          html += row(
+            "Grazers · " + animals.length + " / " + (4 + pasture(s, b)),
+            "Catch up to four adults near trees with game. Each costs one feed and one water. Build nearby pasture for offspring. Protect four mature breeders. Feed daily to grow fiber and support pregnancies.<br>" +
+              (herd && herd.fedUntil > s.minute
+                ? "Provisioned for " +
+                  Math.ceil((herd.fedUntil - s.minute) / 60) +
+                  " h"
+                : "Needs daily care") +
+              "<br>" +
+              animals
+                .map(
+                  (a) =>
+                    "#" +
+                    a.id +
+                    " " +
+                    (a.female ? "Female" : "Male") +
+                    " · " +
+                    a.age +
+                    " days · Health " +
+                    a.health +
+                    (mature(a) ? " · Mature" : "") +
+                    (a.pregnancy
+                      ? " · Birth in " + a.pregnancy + " cared days"
+                      : "") +
+                    (a.fiber ? " · Fiber ready" : ""),
+                )
+                .join("<br>"),
+            action("Capture grazer", { type: "capture", i: b.i }) +
+              action("Feed and water", { type: "feed", i: b.i }),
+          );
+        }
+        if (b.id === "exchange_point")
+          html +=
+            "<p>Barter consumes dried food and a sack. Keep a barter record. Each supplier has 12 lots for this world.</p>";
+        if (b.id === "net_drying_rack")
+          html +=
+            "<p>Use a net near a stocked fishing tile within three tiles of the rack.</p>";
+        if (b.planted !== undefined)
+          html += row(
+            title(b.crop!),
+            b.tended +
+              " days tended · " +
+              Math.floor((s.minute - b.planted) / 1440) +
+              " days since planting",
+            action("Tend", { type: "tend", i: b.i }) +
+              action("Harvest", { type: "harvest", i: b.i }),
+          );
+        else
+          for (const job of operations)
+            html += project(
+              job,
+              b.i,
+              list(job.output) +
+                (job.id.startsWith("import_")
+                  ? " · " +
+                    (12 - (s.used["trade:" + job.id] ?? 0)) +
+                    " offers left"
+                  : ""),
+            );
+      }
+    } else if (page === "Age") {
+      const next = s.approved ? bronzeGate : gate,
+        missing = s.approved ? bronzeProjects(s) : projects(s),
+        met = s.approved ? bronzeEvidence(s) : evidence(s);
+      html += row(
+        s.bronze
+          ? "Bronze Age"
+          : s.approved
+            ? "Bronze entry"
+            : "Neolithic entry",
+        missing.length +
+          " required projects left • " +
+          missing.join(", ") +
+          "<br>" +
+          met.filter(Boolean).length +
+          " of 5 milestones · need 3<br>" +
+          next.milestones
+            .map((m, k) => (met[k] ? "✓ " : "○ ") + m)
+            .join("<br>"),
+        s.bronze
+          ? "Bronze entry complete."
+          : s.approved
+            ? action("Enter the Bronze Age", { type: "bronze" })
+            : action("Enter the Neolithic", { type: "advance" }),
+      );
+      if (s.approved && !s.bronze)
+        html += row(
+          "Evidence",
+          "Harvest a field, sleep near a permanent house, keep two days of food or four seeds per person in one protected store, craft in a workshop or draw well water. Keep the facilities in repair. N-V1 uses dried food and counting tokens. Imports are optional.",
+        );
     } else {
       const kind =
         page === "Build"
@@ -537,21 +645,27 @@ export function controls(
             action("Repair", { type: "repair", i: b.i }) +
               action("Salvage", { type: "salvage", i: b.i }),
           );
-          if (b.id === "experimental_garden" || b.id === "farmland")
-            html +=
-              b.planted === undefined
-                ? b.id === "farmland"
-                  ? project(definition("field_harvest"), b.i) +
-                    project(definition("grain_harvest"), b.i)
-                  : project(definition("trial_crop"), b.i)
-                : row(
-                    title(b.crop ?? "trial_crop"),
-                    (b.tended ?? 0) +
-                      (b.id === "farmland" ? " / 3" : " / 2") +
-                      " days tended. Tend daily with water or rain.",
-                    action("Tend", { type: "tend", i: b.i }) +
-                      action("Harvest", { type: "harvest", i: b.i }),
-                  );
+          if (
+            b.id === "experimental_garden" ||
+            b.id === "farmland" ||
+            b.id === "nursery_plot"
+          ) {
+            if (b.planted === undefined) {
+              for (const job of jobs.filter(
+                (j) => plots.includes(j.id) && j.buildings.includes(b.id),
+              ))
+                html += project(job, b.i, list(job.output));
+            } else
+              html += row(
+                title(b.crop ?? "trial_crop"),
+                b.tended +
+                  " / " +
+                  (b.id === "experimental_garden" ? 2 : 3) +
+                  " days tended. Tend daily with water or rain.",
+                action("Tend", { type: "tend", i: b.i }) +
+                  action("Harvest", { type: "harvest", i: b.i }),
+              );
+          }
           if (b.id === "wild_plant_stewardship")
             html += project(definition("stewarded_forage"), b.i);
         }
@@ -560,7 +674,7 @@ export function controls(
         html +=
           "<p>" +
           s.known.length +
-          (s.approved ? " / 44 studied · " : " / 40 studied · ") +
+          (s.approved ? " / 80 studied · " : " / 40 studied · ") +
           s.known.join(", ") +
           "</p>";
       const available = (j: Project) =>
