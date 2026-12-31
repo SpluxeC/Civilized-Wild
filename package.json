@@ -2,7 +2,7 @@
   "name": "civilized-wild",
   "version": "1.0.0",
   "scripts": {
-    "content": "python3 tools/prepare.py && node packages/content/compile.ts && python3 tools/survival.py",
+    "content": "python3 tools/prepare.py && node packages/content/compile.ts && python3 tools/survival.py && python3 tools/registry.py",
     "dev": "npm run content && vite apps/web",
     "test": "npm run content && node --test packages/*/*.test.ts",
     "build": "npm run content && tsc --noEmit && vite build apps/web --base=./ && node tools/check.mjs"

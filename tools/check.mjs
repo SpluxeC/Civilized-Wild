@@ -10,3 +10,21 @@ for (const file of readdirSync(dir, { recursive: true })) {
   )
     throw Error("Private data or raw bundle in " + file);
 }
+
+import { writeFileSync } from "node:fs";
+let notices = "Civilized Wild • Third-party runtime notices\n";
+for (const module of ["@babylonjs/core", "@babylonjs/loaders", "zod"]) {
+  const base = "node_modules/" + module + "/";
+  const files = readdirSync(base).filter((name) =>
+    /^(license|notice)/i.test(name),
+  );
+  if (!files.some((name) => /^license/i.test(name))) throw Error(module);
+  notices +=
+    "\n" +
+    module +
+    " " +
+    JSON.parse(readFileSync(base + "package.json")).version +
+    "\n";
+  for (const file of files) notices += readFileSync(base + file, "utf8") + "\n";
+}
+writeFileSync(dir + "licenses.txt", notices);
