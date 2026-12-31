@@ -38,8 +38,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 5,
-    content: "valley-a8",
+    version: 6,
+    content: "valley-a9",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -59,7 +59,12 @@ function iron() {
   s.known = [
     ...new Set(
       jobs
-        .filter((j) => j.kind === "technologies" && j.era !== "Medieval")
+        .filter(
+          (j) =>
+            j.kind === "technologies" &&
+            j.era !== "Medieval" &&
+            j.era !== "Renaissance",
+        )
         .map((j) => j.id),
     ),
   ];
@@ -91,6 +96,23 @@ function medieval() {
   );
   return s;
 }
+import {
+  parents,
+  industrialEvidence,
+  industrialProjects,
+} from "./renaissance.ts";
+function renaissance() {
+  const s = medieval();
+  s.renaissance = true;
+  s.known.push(
+    ...new Set(
+      jobs
+        .filter((j) => j.era === "Renaissance" && j.kind === "technologies")
+        .map((j) => j.id),
+    ),
+  );
+  return s;
+}
 function materials(s: Camp, cost: Record<string, number>) {
   const total = Object.entries(cost).reduce(
     (n, [id, q]) => n + q * items[id]!.grams,
@@ -103,10 +125,12 @@ function materials(s: Camp, cost: Record<string, number>) {
   const vehicle = s.medieval ? "heavy_wagon" : "handcart";
   add(s, { [vehicle]: 1 });
   s = send(s, { type: "hitch", id: vehicle });
-  for (const [id, q] of Object.entries(cost)) {
+  for (const [id, q] of Object.entries(cost).sort(
+    ([a], [b]) => Number(a === "floor_support") - Number(b === "floor_support"),
+  )) {
     if (
       s.medieval
-        ? !items[id]!.wear
+        ? !items[id]!.wear && !(total > 160000 && id === "floor_support")
         : ["stone_block", "stone_wall_section"].includes(id)
     ) {
       for (let n = 0; n < q; n += Math.min(5, items[id]!.stack)) {
@@ -118,15 +142,26 @@ function materials(s: Camp, cost: Record<string, number>) {
   return s;
 }
 const ground = explore(21, 0, { at: 915, seen: [915] }).frame();
-test("Iron and Medieval studies, recipes and buildings use physical inputs including heavy construction", async () => {
+test("Iron through Renaissance studies, recipes and buildings use physical inputs including heavy construction", async () => {
   for (const j of jobs.filter(
-    (j) => ["Iron", "Medieval"].includes(j.era) && j.kind !== "operations",
+    (j) =>
+      ["Iron", "Medieval", "Renaissance"].includes(j.era) &&
+      j.kind !== "operations",
   )) {
-    let s = j.era === "Iron" ? iron() : medieval();
+    let s =
+      j.era === "Renaissance"
+        ? renaissance()
+        : j.era === "Iron"
+          ? iron()
+          : medieval();
     if (j.observation) s.evidence.push("observed");
     if (j.id === "r_windmill_flour") s.minute = 360;
     s.known = s.known.filter((k) => k !== j.id);
-    if (j.station !== "hand" && j.station !== "field_or_hand")
+    if (parents[j.id]) site(s, parents[j.id]![0]!, ground.at);
+    if (j.station === "shipyard_upgrade") {
+      site(s, "dockyard", 3901);
+      s.sites[0]!.upgrade = "shipyard_upgrade";
+    } else if (j.station !== "hand" && j.station !== "field_or_hand")
       site(
         s,
         j.station,
@@ -134,13 +169,16 @@ test("Iron and Medieval studies, recipes and buildings use physical inputs inclu
       );
     for (const t of j.tools) equip(s, t);
     s = materials(s, j.cost);
-    const frame = ["watermill", "dockyard"].includes(j.station)
-      ? { ...f, at: 3901 }
-      : ["stone_arch_bridge", "bridge"].includes(j.id)
-        ? { ...f, at: i + 516 }
-        : j.kind === "facilities"
-          ? ground
-          : f;
+    const frame =
+      j.size[0] === 5
+        ? explore(1, 0, { at: 5705, seen: [5705] }).frame()
+        : ["watermill", "dockyard", "shipyard_upgrade"].includes(j.station)
+          ? { ...f, at: 3901 }
+          : ["stone_arch_bridge", "bridge"].includes(j.id)
+            ? { ...f, at: i + 516 }
+            : j.kind === "facilities"
+              ? ground
+              : f;
     const at =
       j.kind === "facilities"
         ? frame.cells.find(
@@ -166,11 +204,12 @@ test("Iron and Medieval studies, recipes and buildings use physical inputs inclu
       assert.deepEqual(canceled.bag, s.bag);
     }
     s = act(start, frame, { type: "finish" });
-    if (j.kind === "facilities") assert.equal(s.sites.at(-1)?.id, j.id);
+    if (j.kind === "facilities")
+      assert.equal(s.sites.at(-1)?.upgrade ?? s.sites.at(-1)?.id, j.id);
     if (j.kind === "technologies") assert(s.known.includes(j.id));
     for (const [id, n] of Object.entries(j.output))
       assert.equal(
-        id === "commercial_cargo_vessel"
+        id === "merchant_ship" || id === "commercial_cargo_vessel"
           ? Number(!!s.sites[0]?.vessel)
           : count(s, id),
         n,
@@ -547,6 +586,185 @@ test("A7 migration keeps payroll and the current era without granting Renaissanc
   v.camp.civic.budget = 14;
   const { renaissance, ...camp } = v.camp;
   const body = JSON.stringify({ ...v, camp, version: 4, content: "valley-a7" });
+  const checksum = Buffer.from(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
+  ).toString("hex");
+  assert.deepEqual(await decode(JSON.stringify({ body, checksum })), v);
+});
+import { marketOpen } from "./bronze.ts";
+import { travel } from "./iron.ts";
+test("two simultaneous academy studies reserve distinct samples and staff, persist, pause and pay once", async () => {
+  let s = renaissance();
+  site(s, "academy", i + 1);
+  site(s, "guild_workshop", i - 1);
+  site(s, "permanent_house", i + 2);
+  site(s, "cellar", i + 128);
+  resident(s);
+  s.town.people[0]!.home = i + 2;
+  s.town.people.push({ ...s.town.people[0]!, id: 2, name: "Sage" });
+  for (const id of ["preserved_food", "water"]) {
+    add(s, { [id]: 10 });
+    for (let j = 0; j < 2; j++)
+      s = send(s, { type: "deposit", id, i: i + 128 });
+  }
+  const a = { type: "delegate", id: "R-S1", person: 1, i: i + 1 },
+    b = { ...a, id: "R-M1", person: 2 };
+  s.known = s.known.filter((k) => k !== a.id && k !== b.id);
+  add(s, {
+    ...definition(a.id).cost,
+    ...definition(b.id).cost,
+    standard_measure: 1,
+  });
+  assert.throws(() => send(s, a), /Fund/);
+  s.civic.budget = 32;
+  s = send(s, a);
+  assert.throws(() => send(s, { ...a, person: 2 }));
+  assert.throws(() => send(s, { ...b, person: 1 }));
+  assert.throws(() => run(s, a.id));
+  s = send(s, b);
+  assert.equal(s.civic.budget, 0);
+  assert.equal(s.bag.length, 0);
+  const canceled = send(s, { type: "recall", id: b.id });
+  assert.equal(count(canceled, "standard_measure"), 1);
+  assert.equal(canceled.civic.budget, 16);
+  time(s, 120);
+  assert.deepEqual(
+    s.studies.map((t) => t.remaining),
+    [840, 840],
+  );
+  s = (await decode(await encode(checkpoint(s)))).camp;
+  s.sites[0]!.hp = 4000;
+  time(s, 10);
+  assert.equal(s.studies[0]?.remaining, 840);
+  s.sites[0]!.hp = 10000;
+  time(s, 1800, true);
+  assert(s.known.includes(a.id) && s.known.includes(b.id));
+  assert.equal(s.civic.gross, 32);
+  assert.equal(s.studies.length, 1);
+  s = send(s, { type: "recall", id: b.id });
+  assert.equal(count(s, "standard_measure"), 1);
+  assert.throws(() => send(s, { type: "recall", id: b.id }));
+});
+test("standard contract sale and repurchase conserve finite vendor lots and cash", () => {
+  let s = renaissance();
+  marketOpen(s);
+  site(s, "exchange_office");
+  add(s, { machine_part: 1, currency_token: 1 });
+  const sell = { type: "sell", id: "machine_part" },
+    buy = { ...sell, type: "buy" };
+  assert.throws(() => send(s, sell), /contract/);
+  add(s, { standard_contract: 1 });
+  s = send(s, sell);
+  assert.equal(count(s, "machine_part"), 0);
+  assert.equal(count(s, "currency_token"), 9);
+  assert.throws(() => send(s, sell));
+  s = send(s, buy);
+  assert.equal(count(s, "machine_part"), 1);
+  assert.equal(count(s, "currency_token"), 0);
+  assert.equal(count(s, "standard_contract"), 1);
+  add(s, { currency_token: 9 });
+  assert.throws(() => send(s, buy), /sold out/);
+  assert.equal(
+    s.exchange.vendor
+      .filter((l) => l.id === "currency_token")
+      .reduce((n, l) => n + l.n, 0),
+    37,
+  );
+});
+test("Industrial entry checks all 124 studies, manual consent and three live milestones", async () => {
+  let s = renaissance();
+  s.known = industrialProjects(empty(21));
+  assert.equal(s.known.length, 124);
+  site(s, "engineering_workshop");
+  site(s, "academy", i + 1);
+  site(s, "precision_metal_shop", i - 1);
+  site(s, "instrument_workshop", i + 128);
+  site(s, "guild_workshop", i - 128);
+  add(s, {
+    steel_stock: 4,
+    fuel_bundle: 2,
+    standard_measure: 1,
+    precision_gauge: 1,
+    copper_ingot: 1,
+  });
+  s = run(s, "r_precision_steel_stock");
+  s = run(s, "r_machine_part");
+  add(s, { precision_drive_gear: 2, drive_shaft: 1 });
+  s = run(s, "r_mechanical_assembly");
+  add(s, { board: 5, forged_iron_part: 2 });
+  s = run(s, "r_sample_cabinet");
+  s.sites[1]!.studied = true;
+  assert.throws(() => send(s, { type: "industrial" }));
+  site(s, "engineered_road", i + 2);
+  site(s, "freight_depot", i + 3);
+  add(s, { handcart: 1, water: 1 });
+  s = send(s, { type: "hitch" });
+  s = send(s, { type: "load", id: "water" });
+  assert(travel(s, i + 2));
+  s = send(s, { type: "unload", id: "water" });
+  assert.deepEqual(industrialEvidence(s), [true, true, true, false, false]);
+  for (const k of s.known)
+    assert.throws(() =>
+      send(
+        { ...s, known: s.known.filter((v) => v !== k) },
+        { type: "industrial" },
+      ),
+    );
+  const next = send(s, { type: "industrial" });
+  assert((await decode(await encode(checkpoint(next)))).camp.industrial);
+  assert.throws(() => send(next, { type: "industrial" }));
+  s.sites[0]!.hp = 0;
+  assert.throws(() => send(s, { type: "industrial" }));
+});
+test("all Renaissance service profiles require supplies and wages", () => {
+  const profiles = services.filter((r) => r.age === "Renaissance");
+  assert.equal(profiles.length, 8);
+  for (const r of profiles) {
+    let s = renaissance();
+    site(s, r.facility_id, i + 1);
+    resident(s);
+    const a = { type: "service", person: 1, i: i + 1, role: r.category };
+    assert.throws(() => send(s, a), /wage/);
+    s.civic.budget = wage(r);
+    assert.throws(() => send(s, a), /Need/);
+    add(s, supplies[r.facility_id]!);
+    s = send(s, a);
+    assert.equal(s.civic.budget, 0);
+    assert.equal(s.civic.gross, wage(r));
+    assert.equal(s.bag.length, 0);
+  }
+});
+test("Renaissance field cycles, filtered water and finite seed and pulp shipments", () => {
+  for (const j of jobs.filter(
+    (j) => j.era === "Renaissance" && j.kind === "operations",
+  )) {
+    let s = renaissance();
+    for (const [k, id] of j.buildings.entries()) site(s, id, i + k);
+    for (const id of j.tools) equip(s, id);
+    add(s, j.cost);
+    s = run(s, j.id);
+    if (j.id.endsWith("_cycle")) {
+      add(s, { water: 3 });
+      const start = s.minute;
+      for (let d = 1; d <= 3; d++) {
+        s = send(s, { type: "tend" });
+        time(s, start + d * 1440 - s.minute, true);
+      }
+      s = send(s, { type: "harvest" });
+    } else if (s.exchange.shipment) {
+      assert.throws(() => send(s, { type: "collect" }));
+      time(s, 4320, true);
+      s = send(s, { type: "collect" });
+      assert.throws(() => send(s, { type: "collect" }));
+    }
+    for (const [id, n] of Object.entries(j.output))
+      assert.equal(count(s, id), n, j.id);
+  }
+});
+test("A8 saves retain Renaissance progress without active studies or Industrial entry", async () => {
+  const v = checkpoint(renaissance()),
+    { industrial, studies, ...camp } = v.camp;
+  const body = JSON.stringify({ ...v, camp, version: 5, content: "valley-a8" });
   const checksum = Buffer.from(
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
   ).toString("hex");

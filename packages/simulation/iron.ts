@@ -105,6 +105,14 @@ export const supplies: Record<string, Record<string, number>> = {
   relief_distribution_point: { meal_service_crate: 1, prepared_meal_batch: 1 },
   arbitration_room: { civic_mediation_register: 1 },
   learning_hall: { training_reference: 1 },
+  health_office: { public_health_record: 1 },
+  water_treatment_basin: { filter_medium: 1, water: 1 },
+  emergency_depot: { emergency_supply_kit: 1 },
+  passenger_dispatch_office: { passenger_schedule: 1 },
+  accounting_office: { commercial_ledger: 1 },
+  community_service_office: { contribution_record: 1 },
+  municipal_office: { municipal_policy_plan: 1 },
+  academy: { research_journal: 1 },
   public_washhouse: { water: 1, hygiene_supply: 1 },
   clinic: { water: 1, treatment_kit: 1 },
   municipal_hall: { written_tablet: 1 },
@@ -135,6 +143,7 @@ export function serve(
       b &&
       b.hp > 4000 &&
       r &&
+      (r.age !== "Renaissance" || s.renaissance) &&
       (r.age !== "Medieval" || s.medieval) &&
       s.known.includes(r.unlock) &&
       s.known.includes("B-V1"),
@@ -146,6 +155,7 @@ export function serve(
     p &&
       !p.retired &&
       !p.hungry &&
+      !s.studies.some((t) => t.worker === p.id && t.remaining) &&
       !p.order &&
       age(s, p) >= 18 &&
       age(s, p) < 65,
@@ -170,16 +180,15 @@ export function serve(
   p.worked += minutes;
   p.at = walk.at(-1) ?? p.at;
   p.skills[b.id] = (p.skills[b.id] ?? 0) + 1;
-  const due =
-      (c.withholding[p.id] ?? 0) +
-      (s.known.includes("I-V2") ? pay * c.rates.income : 0),
-    tax = Math.floor(due / 100);
-  c.withholding[p.id] = due % 100;
-  c.income += tax;
-  c.budget += tax;
-  c.gross += pay;
-  c.purses[p.id] = (c.purses[p.id] ?? 0) + pay - tax;
+  payWorker(s, p.id, pay);
   c.visits[key] = used + 1;
+  if (r.category === "education" && b.id === "academy") {
+    b.studied = true;
+    p.skills.research = (p.skills.research ?? 0) + 1;
+  }
+  if (r.category === "water" || r.category === "emergency_response")
+    s.health = Math.min(50000, s.health + 2000);
+  if (r.category === "dispatch") p.skills.haul = (p.skills.haul ?? 0) + 1;
   if (r.category === "administration") b.sessions = (b.sessions ?? 0) + 1;
   if (r.category === "recreation" || r.category === "public_service")
     p.trust = Math.min(100, p.trust + 1);
@@ -227,9 +236,13 @@ export function returnFreight(s: Camp, freight: Lot[]) {
 export function travel(s: Camp, at: number) {
   const road = s.sites.find(
     (b) =>
-      ["paved_road", "bridge", "stone_arch_bridge", "road_junction"].includes(
-        b.id,
-      ) &&
+      [
+        "engineered_road",
+        "paved_road",
+        "bridge",
+        "stone_arch_bridge",
+        "road_junction",
+      ].includes(b.id) &&
       b.hp > 4000 &&
       b.tiles.includes(at),
   );
@@ -240,6 +253,8 @@ export function travel(s: Camp, at: number) {
     )
   )
     road.operated = true;
+  if (road?.id === "engineered_road")
+    for (const l of s.exchange.cargo) l.road = at;
   return !!road;
 }
 
@@ -300,4 +315,17 @@ export function closeSeason(s: Camp) {
   c.fraction = due % 100;
   c.receipts = 0;
   c.expenses = 0;
+}
+
+export function payWorker(s: Camp, worker: number, pay: number) {
+  const c = s.civic;
+  const due =
+      (c.withholding[worker] ?? 0) +
+      (s.known.includes("I-V2") ? pay * c.rates.income : 0),
+    tax = Math.floor(due / 100);
+  c.withholding[worker] = due % 100;
+  c.income += tax;
+  c.budget += tax;
+  c.gross += pay;
+  c.purses[worker] = (c.purses[worker] ?? 0) + pay - tax;
 }

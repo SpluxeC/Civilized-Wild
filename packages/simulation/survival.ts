@@ -1,4 +1,16 @@
 import {
+  type Study,
+  parents,
+  verifyRenaissance,
+  recordProduction,
+  researchTick,
+  industrialProjects,
+  industrialEvidence,
+  industrialGate,
+  delegate,
+  recall,
+} from "./renaissance.ts";
+import {
   verifyMedieval,
   pump,
   finishMedieval,
@@ -86,6 +98,7 @@ export type Lot = {
   q: number;
   hp: number;
   uid: number;
+  road?: number;
 };
 export type Building = {
   id: string;
@@ -99,6 +112,8 @@ export type Building = {
   matures?: number;
   vessel?: number;
   sessions?: number;
+  upgrade?: string;
+  studied?: boolean;
   operated?: boolean;
   harvested?: boolean;
   crop?: string;
@@ -131,6 +146,8 @@ export type Camp = {
   energy: number;
   health: number;
   work?: Task;
+  industrial: boolean;
+  studies: Study[];
   renaissance: boolean;
   medieval: boolean;
   civic: ReturnType<typeof civic>;
@@ -156,6 +173,8 @@ export function empty(seed: number): Camp {
     drink: 50000,
     energy: 48000,
     health: 50000,
+    industrial: false,
+    studies: [],
     renaissance: false,
     medieval: false,
     civic: civic(),
@@ -258,6 +277,7 @@ export function time(s: Camp, minutes: number, sleep = false) {
     }
     if (s.minute % 1440 === 0 && s.known.includes("B-V1")) marketOpen(s);
     tick(s);
+    if (s.studies.length) researchTick(s);
     const w = weather(s);
     s.food = Math.max(0, s.food - 35);
     s.drink = Math.max(0, s.drink - (w === "Heat" ? 45 : 35));
@@ -379,6 +399,11 @@ export function suitable(
   j: Project,
   turned: boolean,
 ) {
+  if (parents[j.id])
+    return s.sites.some(
+      (b) =>
+        b.i === i && b.hp > 4000 && !b.upgrade && parents[j.id]!.includes(b.id),
+    );
   const h: number[] = [];
   for (const t of footprint(i, j, turned)) {
     const c = f.cells.find((c) => c.i === t && c.visible);
@@ -493,6 +518,11 @@ function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
   check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
   check(j.era !== "Bronze" || s.bronze, "Enter the Bronze Age first");
   if (j.era === "Medieval") verifyMedieval(s, f, j, i);
+  if (j.era === "Renaissance") verifyRenaissance(s, f, j);
+  check(
+    !s.studies.some((t) => t.id === j.id),
+    "Already assigned to a researcher",
+  );
   check(j.era !== "Iron" || s.iron, "Enter the Iron Age first");
   check(!s.known.includes(j.id), "Already researched");
   for (const id of j.requires)
@@ -506,7 +536,10 @@ function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
     if (!["hand", "field_or_hand", "field_site"].includes(id))
       check(
         s.sites.some(
-          (b) => b.id === id && b.hp > 4000 && distance(b.i, f.at) <= 3,
+          (b) =>
+            (b.id === id || b.upgrade === id) &&
+            b.hp > 4000 &&
+            distance(b.i, f.at) <= 3,
         ),
         "Need nearby " + id,
       );
@@ -583,6 +616,24 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "reservoir":
       reservoir(s, site);
       break;
+    case "delegate":
+      delegate(s, site, a);
+      break;
+    case "recall":
+      recall(s, f.at, id);
+      break;
+    case "industrial":
+      check(
+        s.renaissance &&
+          !s.industrial &&
+          !s.work &&
+          !industrialProjects(s).length &&
+          industrialEvidence(s).filter(Boolean).length >=
+            industrialGate.milestones_required,
+        "Complete Industrial research and three milestones",
+      );
+      s.industrial = true;
+      break;
     case "renaissance":
       check(
         s.medieval &&
@@ -649,7 +700,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "load":
     case "unload":
     case "hitch":
-      cart(s, a.type, id);
+      cart(s, a.type, id, f.at);
       break;
     case "collect":
       collect(s, site);
@@ -745,7 +796,9 @@ export function act(previous: Camp, f: Frame, a: Action) {
         ...reserve(
           s,
           j.cost,
-          j.kind === "facilities" || j.id === "r_commercial_cargo_vessel",
+          j.kind === "facilities" ||
+            j.id === "r_merchant_ship" ||
+            j.id === "r_commercial_cargo_vessel",
         ),
         remaining: plots.includes(id)
           ? profile(id).plant_active_minutes
@@ -810,8 +863,14 @@ export function act(previous: Camp, f: Frame, a: Action) {
               b.id === j.station && b.hp > 4000 && distance(b.i, f.at) <= 3,
           ),
         );
+      if (j.era === "Renaissance") recordProduction(s, f, j, w.i);
       delete s.work;
-      if (j.id === "r_commercial_cargo_vessel") break;
+      if (parents[j.id]) {
+        s.sites.find((b) => b.i === w.i)!.upgrade = j.id;
+        break;
+      }
+      if (["r_merchant_ship", "r_commercial_cargo_vessel"].includes(j.id))
+        break;
       if (j.id === "r_mint_currency_token") mint(s, f.at);
       else if (routes[j.id])
         dispatch(
@@ -882,6 +941,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
             ["bridge", "stone_arch_bridge"].includes(site.id) &&
             site.tiles.includes(f.at)
           ) &&
+            !s.studies.some((t) => t.site === site.i) &&
             !site.vessel &&
             s.exchange.shipment?.stop !== site.i &&
             !site.herd?.animals.length &&

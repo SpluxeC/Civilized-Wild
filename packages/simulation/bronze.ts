@@ -1,3 +1,4 @@
+import { exchangeSite } from "./renaissance.ts";
 import { salesTax } from "./iron.ts";
 import data from "../../.generated/survival.json" with { type: "json" };
 import {
@@ -18,6 +19,11 @@ export const routes = data.routes as Record<
   string,
   { lead_days: number; vendor_batches_per_7_days: number }
 >;
+export const contracts: Record<string, number> = {
+  machine_part: 8,
+  precision_steel_stock: 10,
+  printed_book: 6,
+};
 export const prices: Record<string, number> = {
   copper_ore: 1,
   tin_ore: 1,
@@ -101,17 +107,19 @@ export function trade(s: Camp, at: number, id: string, buy: boolean) {
     !s.work &&
       s.bronze &&
       s.known.includes("B-V1") &&
-      Object.hasOwn(prices, id),
+      (Object.hasOwn(prices, id) || Object.hasOwn(contracts, id)),
     "Study B-V1 and finish work first",
   );
-  check(
-    s.sites.some(
-      (b) => b.id === "market" && b.hp > 4000 && distance(b.i, at) <= 3,
-    ),
-    "Stand near a working market",
-  );
+  if (Object.hasOwn(contracts, id)) exchangeSite(s, at).operated = true;
+  else
+    check(
+      s.sites.some(
+        (b) => b.id === "market" && b.hp > 4000 && distance(b.i, at) <= 3,
+      ),
+      "Stand near a working market",
+    );
   const e = s.exchange,
-    price = prices[id]! + Number(buy);
+    price = (prices[id] ?? contracts[id]!) + Number(buy);
   const give = buy ? "currency_token" : id,
     receive = buy ? id : "currency_token";
   const outgoing = take(s, { [give]: buy ? price : 1 });
@@ -136,7 +144,7 @@ export function trade(s: Camp, at: number, id: string, buy: boolean) {
   e.trades++;
   time(s, 10);
 }
-export function cart(s: Camp, type: string, id: string) {
+export function cart(s: Camp, type: string, id: string, at: number) {
   const e = s.exchange;
   check(s.bronze && !s.work, "Finish work first");
   if (type === "hitch") {
@@ -172,6 +180,18 @@ export function cart(s: Camp, type: string, id: string) {
     } else {
       const l = e.cargo.find((l) => l.id === id);
       check(l, "No cargo");
+      if (
+        l.road !== undefined &&
+        s.sites.some(
+          (b) =>
+            b.id === "freight_depot" &&
+            b.hp > 4000 &&
+            distance(b.i, at) <= 3 &&
+            distance(l.road!, b.i) > 0,
+        ) &&
+        !s.evidence.includes("freight")
+      )
+        s.evidence.push("freight");
       add(s, { [id]: l.n }, l.q, l.until);
       e.cargo.splice(e.cargo.indexOf(l), 1);
     }
@@ -207,7 +227,7 @@ export function collect(s: Camp, b?: Building) {
     !s.work &&
       o &&
       b?.i === o.stop &&
-      b.id === "caravan_stop" &&
+      b.id === definition(o.id).station &&
       b.hp > 4000 &&
       s.minute >= o.due,
     "Wait for delivery at the original working stop",

@@ -39,3 +39,7 @@ All 37 Iron facilities use the final listed model for the matching building in t
 ## A8 Medieval settlement
 
 All 46 Medieval facilities use the final listed building model for each matching ID in the project’s 10.12 catalog.
+
+## A9 Renaissance settlement
+
+All 37 facilities and upgrades use their final listed building models from the project’s 10.12 catalog. Upgrades replace the visible model and preserve the parent footprint.
