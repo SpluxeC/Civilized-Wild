@@ -40,9 +40,11 @@ export function route(s: Camp, a: Building, b: Building, link: string) {
         (x) =>
           (x.id === link ||
             (link === "motor_road" &&
-              ["motor_road_bridge", "signalized_intersection"].includes(
-                x.id,
-              ))) &&
+              [
+                "motor_road_bridge",
+                "modern_freight_road",
+                "signalized_intersection",
+              ].includes(x.id))) &&
           live(x),
       )
       .flatMap((x) => x.tiles),
@@ -85,16 +87,36 @@ export function draw(
     if (
       !live(src) ||
       !src.charge ||
-      !boilers.includes(src.id) ||
+      src === b ||
+      (!boilers.includes(src.id) &&
+        !(
+          s.digital &&
+          [
+            "wind_generation_station",
+            "solar_generation_station",
+            "stationary_storage_station",
+          ].includes(src.id)
+        )) ||
       (src.untilPower ?? 0) <= s.minute
     )
       continue;
     let length = Infinity,
       relay: Building | undefined;
-    if (src.id === "power_station") {
+    if (
+      [
+        "power_station",
+        "wind_generation_station",
+        "solar_generation_station",
+        "stationary_storage_station",
+      ].includes(src.id)
+    ) {
       for (const hub of s.sites)
         if (
-          ["distribution_station", "grid_substation"].includes(hub.id) &&
+          [
+            "distribution_station",
+            "grid_substation",
+            "modern_grid_hub",
+          ].includes(hub.id) &&
           live(hub)
         ) {
           const cost =
@@ -114,7 +136,13 @@ export function draw(
       length = route(s, src, b, "utility_corridor");
       if (length > 8) continue;
     }
-    const demand = units + Math.ceil(length / 4);
+    const demand =
+      units +
+      Math.max(
+        0,
+        Math.ceil(length / 4) -
+          Number(b.upgrade === "efficient_utility_upgrade"),
+      );
     if (src.charge >= demand) {
       if (commit) {
         src.charge -= demand;

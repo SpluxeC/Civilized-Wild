@@ -16,6 +16,7 @@ import { age, path } from "./town.ts";
 import { payWorker } from "./iron.ts";
 import { river } from "./medieval.ts";
 import type { Frame } from "./world.ts";
+import { online } from "./digital.ts";
 export const industrialGate = data.industrial;
 export const labs: Record<string, number> = {
   guild_workshop: 1,
@@ -23,6 +24,8 @@ export const labs: Record<string, number> = {
   academy: 2,
   industrial_research_institute: 3,
   applied_engineering_laboratory: 4,
+  university: 4,
+  computing_laboratory: 2,
   optical_observation_laboratory: 1,
 };
 export const parents: Record<string, string[]> = {
@@ -37,6 +40,17 @@ export const parents: Record<string, string[]> = {
     "multi_story_dwelling",
   ],
   aqueduct_upgrade: ["aqueduct"],
+  efficient_dwelling_upgrade: [
+    "apartment_building",
+    "high_rise_residential",
+    "suburban_house",
+  ],
+  efficient_utility_upgrade: [
+    "pumping_station",
+    "modern_water_reuse_plant",
+    "modern_hospital",
+    "automated_factory",
+  ],
   shipyard_upgrade: ["dockyard"],
 };
 export type Study = {
@@ -106,15 +120,31 @@ export function delegate(s: Camp, b: Building | undefined, a: Action) {
       b &&
       b.hp > 4000 &&
       labs[b.id] &&
-      ((s.mechanized &&
-        j?.era === "Mechanized" &&
+      ((s.digital &&
+        j?.era === "Digital" &&
         [
-          "industrial_research_institute",
           "applied_engineering_laboratory",
+          "university",
+          "computing_laboratory",
         ].includes(b.id) &&
+        !j.cost.agricultural_harvester &&
         !j.tools.some((k) =>
-          ["civilian_bus", "steam_cargo_vessel"].includes(k),
+          [
+            "commercial_freight_vehicle",
+            "civilian_ambulance",
+            "civilian_truck",
+            "civilian_propeller_aircraft",
+          ].includes(k),
         )) ||
+        (s.mechanized &&
+          j?.era === "Mechanized" &&
+          [
+            "industrial_research_institute",
+            "applied_engineering_laboratory",
+          ].includes(b.id) &&
+          !j.tools.some((k) =>
+            ["civilian_bus", "steam_cargo_vessel"].includes(k),
+          )) ||
         j?.era === "Renaissance" ||
         (s.industrial &&
           j?.era === "Industrial" &&
@@ -145,6 +175,8 @@ export function delegate(s: Camp, b: Building | undefined, a: Action) {
       !s.studies.some((t) => t.worker === p.id && t.remaining),
     "Choose a free, fed adult",
   );
+  if (b.id === "computing_laboratory")
+    check(online(s, b), "Connect the lab in Digital first");
   const walk = path(s, p.at, b.i);
   check(walk, "Institution unreachable");
   const pay = costOfStudy(j.minutes);
@@ -176,6 +208,7 @@ export function researchTick(s: Camp) {
       !p ||
       !b ||
       b.hp <= 4000 ||
+      (b.id === "computing_laboratory" && !online(s, b)) ||
       p.retired ||
       p.order ||
       p.hungry ||

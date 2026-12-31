@@ -33,7 +33,7 @@ const groups = [
   "professions",
   "profession_extensions",
 ];
-const blocked = groups.flatMap((group) =>
+const historicalSlice = groups.flatMap((group) =>
   (p[group] as Entry[])
     .filter((x) => !early(x))
     .map(({ definition: d, period }) => ({
@@ -41,13 +41,9 @@ const blocked = groups.flatMap((group) =>
       id: d.extension_id ?? d.id,
       age: d.age,
       display: period?.name ?? period?.source ?? d.name ?? d.id,
-      blocker:
-        d.age === "Digital"
-          ? "B08: verify evidence through 1999-12-31"
-          : "Era integration and reference audit",
     })),
 );
-assert.equal(blocked.filter((x) => x.age === "Digital").length, 406);
+assert.equal(historicalSlice.filter((x) => x.age === "Digital").length, 406);
 const assets = z
   .array(
     z.object({ id: z.string(), priority: z.string().nullable().optional() }),
@@ -262,7 +258,7 @@ const contentHash = createHash("sha256")
   .update(JSON.stringify(slice))
   .digest("hex");
 for (const [file, data] of Object.entries({
-  audit: { blocked, priorities, provenance: p.source_sha256 },
+  audit: { historicalSlice, priorities, provenance: p.source_sha256 },
   slice,
   fixture: { contentHash, ...fixture },
 }))
@@ -273,6 +269,6 @@ console.log(
   recipes.length,
   facilities.length,
   jobs.length,
-  "jobs. Deferred:",
-  blocked.length,
+  "jobs. Outside initial slice:",
+  historicalSlice.length,
 );

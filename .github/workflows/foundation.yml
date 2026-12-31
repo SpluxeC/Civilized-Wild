@@ -36,6 +36,7 @@ jobs:
       - run: node tools/industrial.mjs
       - run: node tools/mechanized.mjs
       - run: node tools/digital.mjs
+      - run: node tools/sandbox.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

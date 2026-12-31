@@ -120,6 +120,9 @@ function network(s: Camp) {
         "graded_road",
         "paved_road",
         "engineered_road",
+        "modern_freight_road",
+        "data_network_segment",
+        "modern_utility_corridor",
         "motor_road",
         "motor_road_bridge",
         "signalized_intersection",
@@ -190,6 +193,9 @@ function housing(s: Camp, n: number) {
         "multi_story_dwelling",
         "multi_family_dwelling",
         "industrial_housing_block",
+        "high_rise_residential",
+        "assisted_living_residence",
+        "mixed_use_complex",
         "suburban_house",
         "apartment_building",
       ].includes(b.id) && b.hp > 4000,
@@ -200,43 +206,50 @@ function housing(s: Camp, n: number) {
   );
   for (const [index, b] of homes.entries()) {
     const capacity =
-      b.id === "apartment_building"
-        ? 32
-        : b.id === "suburban_house"
-          ? 6
-          : b.id === "industrial_housing_block"
+      b.id === "high_rise_residential"
+        ? 48
+        : b.id === "assisted_living_residence"
+          ? 12
+          : b.id === "mixed_use_complex"
             ? 24
-            : b.id === "multi_story_dwelling"
-              ? 18
-              : b.id === "multi_family_dwelling"
-                ? 12
-                : b.id === "large_house"
-                  ? 8
-                  : b.id === "heated_dwelling"
-                    ? 6
-                    : b.id === "planned_housing_block"
-                      ? 10
-                      : ["stone_house", "multiroom_home"].includes(b.id)
-                        ? 6
-                        : b.id === "permanent_house"
-                          ? 4
-                          : Math.min(
-                              2,
-                              mats.filter(
-                                (m) =>
-                                  homes
-                                    .filter(
-                                      (h) =>
-                                        h.id === "lean_to" &&
-                                        distance(h.i, m.i) <= 3 &&
-                                        path(s, m.i, h.i),
-                                    )
-                                    .sort(
-                                      (a, b) =>
-                                        distance(a.i, m.i) - distance(b.i, m.i),
-                                    )[0] === b,
-                              ).length,
-                            );
+            : b.id === "apartment_building"
+              ? 32
+              : b.id === "suburban_house"
+                ? 6
+                : b.id === "industrial_housing_block"
+                  ? 24
+                  : b.id === "multi_story_dwelling"
+                    ? 18
+                    : b.id === "multi_family_dwelling"
+                      ? 12
+                      : b.id === "large_house"
+                        ? 8
+                        : b.id === "heated_dwelling"
+                          ? 6
+                          : b.id === "planned_housing_block"
+                            ? 10
+                            : ["stone_house", "multiroom_home"].includes(b.id)
+                              ? 6
+                              : b.id === "permanent_house"
+                                ? 4
+                                : Math.min(
+                                    2,
+                                    mats.filter(
+                                      (m) =>
+                                        homes
+                                          .filter(
+                                            (h) =>
+                                              h.id === "lean_to" &&
+                                              distance(h.i, m.i) <= 3 &&
+                                              path(s, m.i, h.i),
+                                          )
+                                          .sort(
+                                            (a, b) =>
+                                              distance(a.i, m.i) -
+                                              distance(b.i, m.i),
+                                          )[0] === b,
+                                    ).length,
+                                  );
     const used =
       s.town.people.filter((p) => p.home === b.i).length +
       (index === 0 ? 1 : 0);
@@ -604,12 +617,13 @@ export function manage(s: Camp, f: Frame, a: Action) {
           n > 0 &&
             (!items[id]!.wear ||
               (b.id === "factory_yard" &&
-                [
-                  "refrigeration_unit",
-                  "insulated_cabinet",
-                  "engineering_test_bench",
-                  "applied_lab_equipment",
-                ].includes(id))),
+                ((s.digital && !items[id]!.slot) ||
+                  [
+                    "refrigeration_unit",
+                    "insulated_cabinet",
+                    "engineering_test_bench",
+                    "applied_lab_equipment",
+                  ].includes(id)))),
           "Only unequipped supplies",
         );
         const cargo = take(s, { [id]: n }).map((l) => ({

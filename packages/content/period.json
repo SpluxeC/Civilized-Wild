@@ -1,0 +1,1672 @@
+{
+  "cutoff": "1999-12-31",
+  "scope": {
+    "O-S1": "CT/MRI and staffed clinical equipment",
+    "O-S2": "Conventional filtration, disinfection and industrial PLC controls",
+    "O-S3": "Refrigerated trucks and wired temperature loggers",
+    "O-S4": "Radio dispatch and desktop computer-aided dispatch",
+    "O-S5": "Accessible fittings and staffed home care",
+    "O-A1": "Differential GPS, field sensors and desktop mapping",
+    "O-A2": "Wired moisture sensors and timer/PLC irrigation",
+    "O-A3": "Greenhouses with fluorescent or HID lighting and wired controls",
+    "O-A4": "Ear tags, early electronic identification and local herd records",
+    "O-A5": "Raised beds and rooftop gardens",
+    "O-M1": "Period polymers, alloys and fiber composites",
+    "O-M2": "1990s integrated circuits and printed circuit boards",
+    "O-M3": "Lead-acid, NiMH and early lithium-ion cells. stationary lead-acid banks",
+    "O-M4": "Mechanical sorting and conventional material recovery",
+    "O-M5": "Bench testing and modular repair",
+    "O-C1": "Steel/concrete high-rise buildings and conventional elevators",
+    "O-C2": "Wired SCADA and PLC utility controls",
+    "O-C3": "Mixed-use districts and desktop planning",
+    "O-C4": "Conventional flood defenses and backup infrastructure",
+    "O-C5": "Insulation and programmable thermostats",
+    "O-F1": "CNC and desktop CAD/CAM",
+    "O-F2": "Fixed industrial robots in guarded workcells",
+    "O-F3": "CRT computers, pagers and feature phones",
+    "O-F4": "Barcode scanners and local warehouse databases",
+    "O-F5": "Industrial stereolithography and CNC prototyping",
+    "O-T1": "Radio dispatch and early GPS fleet tracking",
+    "O-T2": "Early battery-electric vehicles and conventional electric rail. limited charging depots",
+    "O-T3": "Conventional civilian jet aircraft and period avionics",
+    "O-T4": "Container logistics and electronic data interchange",
+    "O-T5": "Accessible stops and printed/desktop journey planning",
+    "O-V1": "ATMs, magnetic stripe cards, wired POS and bank databases",
+    "O-V2": "Desktop computer classrooms and vocational training",
+    "O-V3": "Desktop GIS and planning registers",
+    "O-V4": "Local government LANs and period databases",
+    "O-V5": "Community information desks, early websites and email",
+    "O-K1": "Crystalline silicon PV, wind turbines and wired SCADA",
+    "O-K2": "CRT PCs, PLCs, hard disks and removable magnetic/optical media",
+    "O-K3": "Dial-up, ISDN, early DSL/cable, Ethernet, 2G voice/SMS. no modern broadband assumptions",
+    "O-K4": "Wired environmental instruments and desktop forecasting",
+    "O-K5": "Conventional meters, wired telemetry and staffed demand management",
+    "W-F4": "Established mine, workshop or freight supply of graded minerals, electronic parts, rechargeable cells and industrial samples"
+  },
+  "records": {
+    "items/electronics_mineral_feedstock": {
+      "scope": "W-F4",
+      "sha256": "078d847db4115e8f6ffdfec6ad668f2046f38503f9b0c7f1761a9efccfba7f24"
+    },
+    "items/energy_storage_feedstock": {
+      "scope": "W-F4",
+      "sha256": "b7fc53da93fe0d664f473f00da00f5325f5fd19eec98d41b5ab33fc10f137c80"
+    },
+    "items/purchased_chip_stock": {
+      "scope": "W-F4",
+      "sha256": "560fd9a15178cf7f384464f0b6ea356b7a11718f4e254bb7561fb95042c83032"
+    },
+    "items/purchased_storage_cell": {
+      "scope": "W-F4",
+      "sha256": "82e4be958a11b3f1e965801c2a619591e925da9016823e14a62cb0defc7bcdb3"
+    },
+    "items/modern_medical_equipment": {
+      "scope": "O-S1",
+      "sha256": "5c22ac4d55e2cc8a0aaa43a066a586a83954275e359f2104d65d52ab8eff1d50"
+    },
+    "items/modern_clinical_supply": {
+      "scope": "O-S1",
+      "sha256": "c0db222dc784006d6f85021a26af306dcd62065d6d42dab0c2515590774606b1"
+    },
+    "items/preventive_care_record": {
+      "scope": "O-S1",
+      "sha256": "8185a2830e9a693b7ab37f789fe92a947543487ff07657cb3eb11a5b74eb3b1c"
+    },
+    "items/advanced_water_filter": {
+      "scope": "O-S2",
+      "sha256": "fe8ce0ab62d4867ca79d6ccb196c616051062b9b1766fdf1ffa5b64da60df5d5"
+    },
+    "items/water_treatment_controller": {
+      "scope": "O-S2",
+      "sha256": "52deda301d103d8d989b63fe82623c5fccf69cfc08b5834244b94316b04e1dd6"
+    },
+    "items/reclaimed_water_lot": {
+      "scope": "O-S2",
+      "sha256": "f69a1a48838a4a224de97d101445aa83108458134cdb015ec42e86b81ceb5021"
+    },
+    "items/refrigerated_vehicle_module": {
+      "scope": "O-S3",
+      "sha256": "d15fba200d36e12f01b79650c86b3093de66c8c5f4db8f1a9f742b9fed153c4d"
+    },
+    "items/monitored_storage_unit": {
+      "scope": "O-S3",
+      "sha256": "56581e01d43ece54f622e2f9fa572dd1367c06556be7a50d63cddb62edba3b97"
+    },
+    "items/refrigerated_freight_vehicle": {
+      "scope": "O-S3",
+      "sha256": "a8fdf4bb769ea50f7c88f72eca854892f6a257d0d4b2372a7dcb75a9303e3d1a"
+    },
+    "items/modern_emergency_supply": {
+      "scope": "O-S4",
+      "sha256": "e0bb95d2f0ec1b8b376677c850fb4609ebc595c9a32d3ffc7f938648cc554ba9"
+    },
+    "items/emergency_dispatch_terminal": {
+      "scope": "O-S4",
+      "sha256": "8c24ea7da2d59fa84078de79c316f0254bdc8cf71afd01de54a4b0a1aa029ed4"
+    },
+    "items/assistive_care_furnishing": {
+      "scope": "O-S5",
+      "sha256": "3d2c06243dd88b60ffa726dd96388c094cd9050a2aa2b9ee0d5c602be5fc165e"
+    },
+    "items/home_care_service_kit": {
+      "scope": "O-S5",
+      "sha256": "514e44d08a82031c66b14e0fa0e652dc19d461a9111ebff92c1b3887645e7ebc"
+    },
+    "items/accessible_dwelling_fitting": {
+      "scope": "O-S5",
+      "sha256": "044e0712eddba4716e200c57e041543b3367d714cb5e36b6f5352aefc9d707f3"
+    },
+    "items/field_sensor": {
+      "scope": "O-A1",
+      "sha256": "3eedc006fa5449ef76a1172fef0c32773e577d3faa0c6d11083b03acdf0a4a08"
+    },
+    "items/precision_farm_controller": {
+      "scope": "O-A1",
+      "sha256": "f7de20bbc1147e6f9b4247d35403fe8f204cbf5735419a0b3f4964f58e8f0326"
+    },
+    "items/irrigation_controller": {
+      "scope": "O-A2",
+      "sha256": "ea6f971062f8539c052151cde2962440f548539e75692f51778ca625d54f069d"
+    },
+    "items/moisture_probe": {
+      "scope": "O-A2",
+      "sha256": "12ddfe3606a585206fa4e9ed3535b346b178737cc58455fd990cc8a3758cfe22"
+    },
+    "items/modern_irrigation_fitting": {
+      "scope": "O-A2",
+      "sha256": "e0c489e0068c36036087234f186f55218c24b80300b57622c2efbd5606ab0f14"
+    },
+    "items/modern_greenhouse_module": {
+      "scope": "O-A3",
+      "sha256": "4d1f068db2109dfb42a0b9c28bb5ac2ea91d6f25e217f75b01cca84b3c8acf21"
+    },
+    "items/growing_climate_controller": {
+      "scope": "O-A3",
+      "sha256": "c4b823f4b19897514d5cd7f4862a3627b027cfa7c1e9288a7294a499abad6539"
+    },
+    "items/controlled_growing_light": {
+      "scope": "O-A3",
+      "sha256": "7376c1a2e55d2b11acef276903761bf3788dad3204e4820147cb5c5a0e93b8ef"
+    },
+    "items/herd_monitoring_tag": {
+      "scope": "O-A4",
+      "sha256": "f7881bc47c707e1f2469bd3c5d92ba3cdeb9e1bbde49bc3d957da12fa27a1f28"
+    },
+    "items/herd_welfare_record": {
+      "scope": "O-A4",
+      "sha256": "4c93d80b412aba184dfa4405365b3894f6945c96025f79959433d2b8d2380e3d"
+    },
+    "items/raised_planting_container": {
+      "scope": "O-A5",
+      "sha256": "8dcde30e203144de3f2dc42b67ec94141a92ee711c99c80cde24ae38e2e115a4"
+    },
+    "items/urban_garden_module": {
+      "scope": "O-A5",
+      "sha256": "00f9bb0f5152db9df07992c2863978d8ef66b79cbbe1401d161be1a0dd710444"
+    },
+    "items/advanced_structural_material": {
+      "scope": "O-M1",
+      "sha256": "c5915d6163d1ab27e52c2551799f2ca63fbf3845fdf38206b64be7e8aab9cd14"
+    },
+    "items/durable_polymer": {
+      "scope": "O-M1",
+      "sha256": "7299cb376c76fd736d24f9eaeb2738ea9b923d8b75920cdbdbe94f7759e2f904"
+    },
+    "items/composite_panel": {
+      "scope": "O-M1",
+      "sha256": "523448fb2f6c4dda9cd98345c7c5dbbd0ec6dfb370fc0f4d97ae57277c5b7739"
+    },
+    "items/semiconductor_component": {
+      "scope": "O-M2",
+      "sha256": "4084e2a7c76080d070075780d9218df929b3a8ac743fcee48537f361ac9be508"
+    },
+    "items/circuit_assembly": {
+      "scope": "O-M2",
+      "sha256": "1a4f51fb46338082f7d1d0393a4b1ea89549d5724c1b7e248a3c5e9ae3e252ef"
+    },
+    "items/electronics_process_stock": {
+      "scope": "O-M2",
+      "sha256": "eefce5ae0f0d98b140f8a7e4b908ece941c18fafab3a02058d8fa7bd20f1166c"
+    },
+    "items/energy_storage_cell": {
+      "scope": "O-M3",
+      "sha256": "bf86fd4c680f574ce6c5b0048599d05218b6f8a71bdd68fdce66f43c4299f404"
+    },
+    "items/battery_module": {
+      "scope": "O-M3",
+      "sha256": "cb0d6ad636a5ab20897d0ba52b4171ae26c6068239c958d536dcdf4640975a3a"
+    },
+    "items/storage_connection_module": {
+      "scope": "O-M3",
+      "sha256": "f110ff3d980e7c63b71dcdc705ea46f8880aa8f030601e686e01b51b8ac3bbcf"
+    },
+    "items/stationary_storage_pack": {
+      "scope": "O-M3",
+      "sha256": "b70f1b7cbd59f54848684dcdaaa7665d3b3d87eafdc7ecbac1a9cf33b2a07add"
+    },
+    "items/sorted_modern_scrap": {
+      "scope": "O-M4",
+      "sha256": "95da94cf622c94a16e1314cc9d43806ef3659e9f0ba6165710d1fded20b51f51"
+    },
+    "items/recovered_alloy_stock": {
+      "scope": "O-M4",
+      "sha256": "64dc2f13acdd208905f021a208a490fabb59989225f2c50ff71984942516faa0"
+    },
+    "items/reusable_electronics_stock": {
+      "scope": "O-M4",
+      "sha256": "bbb8e30deeff02e7056a90ddd253a86ab6208799303703a42d19f2f5ad2773dd"
+    },
+    "items/verified_reusable_module": {
+      "scope": "O-M5",
+      "sha256": "5d7205be822bd952cb0713c4b15fd9e16bac58b08bc764efa784dbccb6a8825b"
+    },
+    "items/graded_component_stock": {
+      "scope": "O-M5",
+      "sha256": "3d2dd82295a7b04eec0eed4884b1fad47e9aebe5be6c8258cad53a434e9957ac"
+    },
+    "items/modular_building_section": {
+      "scope": "O-C1",
+      "sha256": "35e8bc91b1b27a3c0919ff14c3d51a9a298c072e06c4de2526856756a8c33b08"
+    },
+    "items/elevator_assembly": {
+      "scope": "O-C1",
+      "sha256": "d476bff56c1591044db2a413ec9dfd6bb58c71761abc9ddf698d07df341544f1"
+    },
+    "items/modern_building_fixture": {
+      "scope": "O-C1",
+      "sha256": "e1765dea63cd55010cb41b55591783ef9bfeb1786d81d6977b876a6f33b16844"
+    },
+    "items/network_utility_fitting": {
+      "scope": "O-C2",
+      "sha256": "a10ab81b071be7124b5cb9a38c0669ceacaef82ac9c9129a140ec8a949515d05"
+    },
+    "items/utility_control_panel": {
+      "scope": "O-C2",
+      "sha256": "87da98447df1146414976248fe0ad703ba80a0569dfe32c476a4047caf67cc26"
+    },
+    "items/district_development_plan": {
+      "scope": "O-C3",
+      "sha256": "a9431bf67a208b46c6d995ac1179347b2160e73e95f15c1de1866d4e95c890a9"
+    },
+    "items/mixed_use_fixture": {
+      "scope": "O-C3",
+      "sha256": "435feee33e66c1eaf7d46432a531bc2b307eb689c1cb616e3a127b971ba33b16"
+    },
+    "items/resilience_module": {
+      "scope": "O-C4",
+      "sha256": "5399e70dfd38d4c1667127791bbae4548c47348758c01b7f5aa16714d7e5fa52"
+    },
+    "items/public_works_repair_pack": {
+      "scope": "O-C4",
+      "sha256": "58d7f4b349beac5ec2abc20281ca09d1a059401bf19c5208d386f2d6e035ceb9"
+    },
+    "items/insulated_retrofit_panel": {
+      "scope": "O-C5",
+      "sha256": "d5bb45615136b89b0761c8656abfb46ee461f5a72132eead3040d3a8b5f73f44"
+    },
+    "items/efficient_building_controller": {
+      "scope": "O-C5",
+      "sha256": "a7047800ac24ba86d895c07e756b28d4fd5b15eb0f883c79c1b1051b5a00151d"
+    },
+    "items/building_retrofit_order": {
+      "scope": "O-C5",
+      "sha256": "bf5ce6e3a7552db13f70a456fbb83d8c50319a188b3eea50ba08995947b1f8a6"
+    },
+    "items/digital_machine_controller": {
+      "scope": "O-F1",
+      "sha256": "b30b7b50fad52cf1731213599238648b70dc94709a6ceba1962df534dcfe37f6"
+    },
+    "items/precision_assembly": {
+      "scope": "O-F1",
+      "sha256": "cc06b82f8edff28107c2d4f1172f4ff2b46f5159dc8809af8edfdbb5169586e2"
+    },
+    "items/industrial_robotic_arm": {
+      "scope": "O-F2",
+      "sha256": "448a46d5e62cbc5cb20498488742df6d8b5fa668be6588cdfc644abf5237e5b4"
+    },
+    "items/robot_safety_controller": {
+      "scope": "O-F2",
+      "sha256": "045f9dbd0a8b060354ce9c765d8e6e3965a2beeda3dd5befc837769f1c993d42"
+    },
+    "items/automation_workcell": {
+      "scope": "O-F2",
+      "sha256": "7e7b0a9e364e66bbea5658a32f58b5aa0ce8817b4b215ee3865d157c4d10b7df"
+    },
+    "items/household_computer": {
+      "scope": "O-F3",
+      "sha256": "1650b34f829de1f3bc0816d6a3af89ec103dc6b193f6da0d2d865771704e8426"
+    },
+    "items/connected_device": {
+      "scope": "O-F3",
+      "sha256": "aa21d213c1f8722685ee8cadc2b44fba49adbfc6d97c7f40b1f1d88be516a7b4"
+    },
+    "items/display_component": {
+      "scope": "O-F3",
+      "sha256": "b31b225bf2226c315f5df34fd1890cdcf583c3d09cf7dc730b9160f8132b0a58"
+    },
+    "items/electronics_repair_kit": {
+      "scope": "O-F3",
+      "sha256": "bd9733b076bd563a429bb868243e22a7df4dc27a2a4750e8d07e2237df0c33a2"
+    },
+    "items/inventory_scanner": {
+      "scope": "O-F4",
+      "sha256": "7a588cee57b622efb9d7e72a3fc215982e643f9f837746b74d079167aa0575d9"
+    },
+    "items/warehouse_handling_module": {
+      "scope": "O-F4",
+      "sha256": "19f213c5b3dbb773c56094acaf3ca0dcb8a2143a7118c2c9799481131b4af0b9"
+    },
+    "items/digital_stock_record": {
+      "scope": "O-F4",
+      "sha256": "7966f1a5a2d919f8790f128649c5d601349b39c4908a4527353814ffd19b00fa"
+    },
+    "items/digital_fabrication_module": {
+      "scope": "O-F5",
+      "sha256": "f1993d73826e4d6233c98638954587a8045820aabe79899eb027e648452af1b0"
+    },
+    "items/supported_component_design": {
+      "scope": "O-F5",
+      "sha256": "a5cb55fa29923a8a2374bbc104c0a89f156dbea35ab41c95a1c827736b4922aa"
+    },
+    "items/custom_replacement_part": {
+      "scope": "O-F5",
+      "sha256": "4114822d59625d3116d7c6381c3053aa53eef5a1a853d4ad1ce640ef79b8be0c"
+    },
+    "items/commercial_freight_vehicle": {
+      "scope": "O-T1",
+      "sha256": "9bb86113685e760acdd537f4cc23532b1239f46419c7fcb75ca7dad750f5595c"
+    },
+    "items/road_freight_fitting": {
+      "scope": "O-T1",
+      "sha256": "327509a90d282b73087c075fc3458c347127ba15339c7e0e5bc2ddff5e100421"
+    },
+    "items/freight_dispatch_record": {
+      "scope": "O-T1",
+      "sha256": "6ea42aaa3c4d8aae7bdfc9bce8b3e3402e770705b36b3cd009fe54a8529ca4fd"
+    },
+    "items/electric_car": {
+      "scope": "O-T2",
+      "sha256": "4eaa66f85f094eac27e61ff2fd3c77985eea3a0741684ecb5912a4526b225129"
+    },
+    "items/electric_bus": {
+      "scope": "O-T2",
+      "sha256": "78cb619ede07556f050951fb7843d990c716b7c5a8750cd06c08057b015f8fa3"
+    },
+    "items/electric_train": {
+      "scope": "O-T2",
+      "sha256": "a04a4078552378db84e3102c316c88440958d3c79ad2eb256ed4b7fc6e317995"
+    },
+    "items/charging_equipment": {
+      "scope": "O-T2",
+      "sha256": "68f6ff9244df8e97fa0a84902fa60228ca5cf7be0a345e34219a29f8b63a01e6"
+    },
+    "items/civilian_avionics_module": {
+      "scope": "O-T3",
+      "sha256": "cd4409f15b8c6d450c33b9a7373348019aa6b5716b6c2e294d134a2a4bc566a6"
+    },
+    "items/civilian_passenger_aircraft": {
+      "scope": "O-T3",
+      "sha256": "e4bf308eb7e845df096a72ddb269402d67f0b6a7e3b01cbe7c809eade16e1b26"
+    },
+    "items/civilian_cargo_aircraft": {
+      "scope": "O-T3",
+      "sha256": "6a81990e44a284b9bb4da5473c7b3eb926251aa3ddea56d2da54f39429bbe3c8"
+    },
+    "items/standard_cargo_container": {
+      "scope": "O-T4",
+      "sha256": "d4873332299c4bbec26ef0c8e2772755b58f141450607beb5ec9e7dbdebb78e4"
+    },
+    "items/multimodal_route_plan": {
+      "scope": "O-T4",
+      "sha256": "48f3e207c3cd11e311b7999e4ded75ca6e55ea2cb80f5480dc0b88592150f3d6"
+    },
+    "items/transit_access_fitting": {
+      "scope": "O-T5",
+      "sha256": "2c106fa1463ba42971ebfa48bd19e20e562a81091400ce545d77b9123e38b644"
+    },
+    "items/journey_planning_terminal": {
+      "scope": "O-T5",
+      "sha256": "d78d7be1f2038fc91487c35271cc47fe24e4caf6a732a9a2815b31f5049f64a9"
+    },
+    "items/digital_service_record": {
+      "scope": "O-V1",
+      "sha256": "5ab0f3593b85c35e796eaa3192a72b04a995659e7b0f31fd7b17c2941a999ade"
+    },
+    "items/digital_account_record": {
+      "scope": "O-V1",
+      "sha256": "570f205455d1a0e58d09be93276a42a21e89b9bd022f52a7096bbed32be69e21"
+    },
+    "items/payment_terminal": {
+      "scope": "O-V1",
+      "sha256": "28129806deae7d7e7585158505709c75f659c30b2e274e8d0cd5d5d0b710690c"
+    },
+    "items/advanced_training_kit": {
+      "scope": "O-V2",
+      "sha256": "885044642dd288afc0af65b3417b94ed5e074642ac5640f001138d5420cf071b"
+    },
+    "items/modern_research_reference": {
+      "scope": "O-V2",
+      "sha256": "d8b60f265b2f3cec435912a52127a23afba563f464fcfdf69520f45a5467e75a"
+    },
+    "items/public_planning_register": {
+      "scope": "O-V3",
+      "sha256": "22f9b2ba397baa5a43e03889eab44b7ff82a8efea37d9c5eb17823ced7d21bca"
+    },
+    "items/assistance_case_record": {
+      "scope": "O-V3",
+      "sha256": "30f4372cfe29df0e1e844263d6c725869454c9f85741ed918187cc1a1a4c0266"
+    },
+    "items/settlement_management_terminal": {
+      "scope": "O-V4",
+      "sha256": "7edcc67216464a3bee504d3e3c0582955308edcd8efd2a8c1af6010397ce7b84"
+    },
+    "items/regional_service_record": {
+      "scope": "O-V4",
+      "sha256": "3301bd5109b0ae5c97e23cfe2cde74b0de33d4039f488a766a6513baead20466"
+    },
+    "items/community_consultation_register": {
+      "scope": "O-V5",
+      "sha256": "95af246f0c0acc6b8caa30adf44d00efd8e72ba1004243ba6b90e40404140b71"
+    },
+    "items/district_feedback_report": {
+      "scope": "O-V5",
+      "sha256": "6cbaea0ca38f046a9aa0560d6d92d56bc796944a9558594ad76e4dc78ca62849"
+    },
+    "items/solar_panel": {
+      "scope": "O-K1",
+      "sha256": "2375b6be0ba03633fa048df87dd88acc548c9dbd582d9f8791d7e97e36165cf6"
+    },
+    "items/wind_generator_part": {
+      "scope": "O-K1",
+      "sha256": "3f4bbda528aba5623a0fae98b1da30f363708071dc156ea773c109e56cbe41f8"
+    },
+    "items/smart_grid_controller": {
+      "scope": "O-K1",
+      "sha256": "48b16f3bd35d97458603af92d91d5bd56804f37d3dc0b4ffa58d8eb6fba71fc0"
+    },
+    "items/renewable_mounting_kit": {
+      "scope": "O-K1",
+      "sha256": "75008343d5a336602c124875a006d5d3697499ae659a1d9181c42b854ba99e18"
+    },
+    "items/computer_system": {
+      "scope": "O-K2",
+      "sha256": "79b373463adb06f4e33b2d1d87094af85ec3442ede2fadcaa36508c97dabd591"
+    },
+    "items/industrial_controller": {
+      "scope": "O-K2",
+      "sha256": "0f4f3690c764517412d15f7e8939d3ade24ecb5ac1ed94358f0a5a02c0812749"
+    },
+    "items/data_storage_module": {
+      "scope": "O-K2",
+      "sha256": "d89fffb673aa908568b4db8143a909c2e8c58bb86286f22d18f9c132965b7826"
+    },
+    "items/network_router": {
+      "scope": "O-K3",
+      "sha256": "76862dc9ef694535f6d7fa92c5c3ad8c20d673ff4b550994255fbc898b101ca4"
+    },
+    "items/network_cable": {
+      "scope": "O-K3",
+      "sha256": "c8aea42fb9a005acf708f40dff03ad753e555d26bed4a98e3ed190e45c2b9c64"
+    },
+    "items/communications_terminal": {
+      "scope": "O-K3",
+      "sha256": "ae0ca7f86cc467b04fe0f15f03e4700de02e26ec887377574d0a0076c66a7d4e"
+    },
+    "items/monitoring_sensor": {
+      "scope": "O-K4",
+      "sha256": "13d2bd94b000d5b8fbc40b428e4c5825b9badc2f765ff2f78a5f1b4f93bfe3b9"
+    },
+    "items/forecasting_terminal": {
+      "scope": "O-K4",
+      "sha256": "bba9b03900d874e9e8c43ce1fbf699a8769f425ec08c8d4f47f72214efa0e46e"
+    },
+    "items/environmental_observation_record": {
+      "scope": "O-K4",
+      "sha256": "22728432dbdf558b946188644319768cfc36aae54762eddf4b0ad30fb91d7d57"
+    },
+    "items/smart_utility_meter": {
+      "scope": "O-K5",
+      "sha256": "8da23b907ffb80e0943b7f8bfa8565eb41a8e16200fb897b47a955b6c2153d82"
+    },
+    "items/demand_controller": {
+      "scope": "O-K5",
+      "sha256": "9c56549bba75a95631cce8a7f7beec395c0bd228789af33b56eda28511bebbf9"
+    },
+    "items/utility_demand_report": {
+      "scope": "O-K5",
+      "sha256": "d4350fa893f16ab9550a766eb636ff9be3319eb36f50397157f20631dd48d3dd"
+    },
+    "operations/local_electronics_feedstock": {
+      "scope": "W-F4",
+      "sha256": "9cf71ef08d5aa5571604678a68d9c6c35f1ee8b9beb0614b472b9ff372e77334"
+    },
+    "operations/local_energy_storage_feedstock": {
+      "scope": "W-F4",
+      "sha256": "d9f88f444d6730c38cd33ed65fb040c4959b3c6bda3bf2450b5b9f0391de01e7"
+    },
+    "operations/caravan_import_modern_electronics_feedstock": {
+      "scope": "W-F4",
+      "sha256": "5472981672c9f4bad3ff378368e5d5b6f44bd171da61d4093955c67e4a48c374"
+    },
+    "operations/caravan_import_modern_storage_feedstock": {
+      "scope": "W-F4",
+      "sha256": "9ed72b2965f3a332827e55b9b8a23a1e36e0e2c579e3a1c66053f4e9a99293cc"
+    },
+    "operations/caravan_import_modern_chip_stock": {
+      "scope": "W-F4",
+      "sha256": "288f89695e31ed67e80e7213a0cb4ac96374c7e2465c0c354d4a9cbde8848113"
+    },
+    "operations/caravan_import_modern_storage_cells": {
+      "scope": "W-F4",
+      "sha256": "fbad79dd5525d86981f1ca0138b9907fc5f6ad7e61c97067a09f7cea872d4c55"
+    },
+    "operations/modern_potable_water_cycle": {
+      "scope": "O-S2",
+      "sha256": "a99f46b13568d26cc3ae1ddbbda27acb51e0d496f18482b928c4944289248280"
+    },
+    "operations/modern_reclaimed_water_cycle": {
+      "scope": "O-S2",
+      "sha256": "93a7436f8c47e4a4f5045f49313badc7b4352ffac05cb12ae88c86651253b6a4"
+    },
+    "operations/automated_plot_irrigation": {
+      "scope": "O-A2",
+      "sha256": "efbb7487e9d57a9bec37f6a9c5f157d7aa8114d5da5af064a1e54d58fbc4389f"
+    },
+    "operations/modern_protected_crop_cycle": {
+      "scope": "O-A3",
+      "sha256": "c889d9c0736ae88a85e7264792b1d442acd8f1ccc7a4cc80d476dfeaa3529eee"
+    },
+    "operations/controlled_growing_crop_cycle": {
+      "scope": "O-A3",
+      "sha256": "df573a92d99059d0506cf981cc103bb678c6448dec8555fab325349d398a3107"
+    },
+    "operations/urban_garden_harvest": {
+      "scope": "O-A5",
+      "sha256": "403eb087eb0f0512045437fb08e5ca3b5e70718e20009509523666ee51634644"
+    },
+    "operations/rooftop_crop_harvest": {
+      "scope": "O-A5",
+      "sha256": "29a7b386388a1a2662fb628f26bfd3a24595da746543ad7679342fc762b8ae00"
+    },
+    "operations/local_modern_civilian_sample": {
+      "scope": "W-F4",
+      "sha256": "47fee0729387a40028958862f62a279b3ebb4420356ce0aa756f3ec308153d96"
+    },
+    "technologies/O-S1": {
+      "scope": "O-S1",
+      "sha256": "8182235090e70d80b5d158169b599a42b3f772491b4b303930b42402dfac8c86"
+    },
+    "technologies/O-S2": {
+      "scope": "O-S2",
+      "sha256": "7a15bcbd145675faf5fce86bba56bbab52a0268ab77702d3e1be8199578b6f9c"
+    },
+    "technologies/O-S3": {
+      "scope": "O-S3",
+      "sha256": "ea9e991b34149f787ffe4f578213fdc353cc0bd38aca22dbf0a73447b043799c"
+    },
+    "technologies/O-S4": {
+      "scope": "O-S4",
+      "sha256": "0c14e0702fdcbe279ee09a8650c8fa7d25ec89fd88193aa65ad71d2b4d81a8f6"
+    },
+    "technologies/O-S5": {
+      "scope": "O-S5",
+      "sha256": "86b839a2e36321be15170abb79c588228d6c8274cab968363f9d17dbfdce93cc"
+    },
+    "technologies/O-A1": {
+      "scope": "O-A1",
+      "sha256": "ee303df32b4a6b67e182b15633446c4b5d4e903712111a2563b82a3543243a47"
+    },
+    "technologies/O-A2": {
+      "scope": "O-A2",
+      "sha256": "953680c06cbf2cae43dc0d33a9d072ac9ef1d850cbf51f60e7b9d952f4a596e9"
+    },
+    "technologies/O-A3": {
+      "scope": "O-A3",
+      "sha256": "0fd4e150e08c6a667fb1e8c68aea868397e09b57dc0b764fcfc8c0f19394f4da"
+    },
+    "technologies/O-A4": {
+      "scope": "O-A4",
+      "sha256": "7ebc3a4c3315a958dafc4445c71fdc858f3875355427a454a34a0e7766e1e92b"
+    },
+    "technologies/O-A5": {
+      "scope": "O-A5",
+      "sha256": "d4e9711d19be25bdeabce63eccda4929cb45ff32b14f8b0c2f5013019c09206e"
+    },
+    "technologies/O-M1": {
+      "scope": "O-M1",
+      "sha256": "6a1d6c395a6fb3326b9d479589919948bdc65c8774ebbc7315ae8704b309bba8"
+    },
+    "technologies/O-M2": {
+      "scope": "O-M2",
+      "sha256": "869d7a246ed4e4f4da217064e12c89cc68c684e70b8b550a1c5f5f74a490093c"
+    },
+    "technologies/O-M3": {
+      "scope": "O-M3",
+      "sha256": "d40ef205018a761f788efc2d5b1e5da1fc906cf21a74d143c4741b962b618197"
+    },
+    "technologies/O-M4": {
+      "scope": "O-M4",
+      "sha256": "4793e28ca19e1d258e0b0bc55e004c7b6e0ad548b3075fea0d06d65170d289b2"
+    },
+    "technologies/O-M5": {
+      "scope": "O-M5",
+      "sha256": "ab21f2089ba8a13c06926923e8242ff8c8325e687a51bf52cb39c6faadd99e0c"
+    },
+    "technologies/O-C1": {
+      "scope": "O-C1",
+      "sha256": "44d4d29802811a203c3bd71aabf89275ed0b2bf30af8775b44dda760cb0828fc"
+    },
+    "technologies/O-C2": {
+      "scope": "O-C2",
+      "sha256": "9f1723d5a81a2f310380485aded864c8827282bd88062849579b09a096ea19f4"
+    },
+    "technologies/O-C3": {
+      "scope": "O-C3",
+      "sha256": "856d66f86df8e65bde8761d4f45ea5a4c7b0bbf9183ad75ce6a23a1288bdf04e"
+    },
+    "technologies/O-C4": {
+      "scope": "O-C4",
+      "sha256": "790fcb13d4703105de085da29059fe60c2fe5a6915baee0d9ce7c177a62270be"
+    },
+    "technologies/O-C5": {
+      "scope": "O-C5",
+      "sha256": "d17e81314b35e1dfc7b74a5eeb35303da82a2629746a6d88d5f53ffaeb481b07"
+    },
+    "technologies/O-F1": {
+      "scope": "O-F1",
+      "sha256": "dd0622d6047a040dd6caca7739a707ab45f691269b72169c2298b2ce032d2c49"
+    },
+    "technologies/O-F2": {
+      "scope": "O-F2",
+      "sha256": "e6c3ba0fc09930d6f40b52200914b0b125d44a1a451ee53350454857092338d7"
+    },
+    "technologies/O-F3": {
+      "scope": "O-F3",
+      "sha256": "618f98e688a61abf8742a4d392318092842d15b3eb0fb33ca0e39db0d442143b"
+    },
+    "technologies/O-F4": {
+      "scope": "O-F4",
+      "sha256": "c7af4a5aef5e4b1dbba4b20587d30359271af92c9fc1657f6310498b3a2751f0"
+    },
+    "technologies/O-F5": {
+      "scope": "O-F5",
+      "sha256": "8de2616d766d7edb6193b6ccbff07123f52f6fdf0bd3b9b18afe8a6fac354131"
+    },
+    "technologies/O-T1": {
+      "scope": "O-T1",
+      "sha256": "aa671e4534ffe7ef7e3f24391fc46dd43b179ed4e4832d69646adfc74c0dcd39"
+    },
+    "technologies/O-T2": {
+      "scope": "O-T2",
+      "sha256": "cf75bd8190545e0d25554a5bdd7ef1537a907e7070a349b7b70a0c3e24489a5f"
+    },
+    "technologies/O-T3": {
+      "scope": "O-T3",
+      "sha256": "04252f6ca68ce30fa8bb5b1941ff6a3f2d7e582b3030854e6cd22cff04ff5243"
+    },
+    "technologies/O-T4": {
+      "scope": "O-T4",
+      "sha256": "f90dd91f9443597e655d8308a23697de141639294c81e9b9c0e1adcdf2e2284a"
+    },
+    "technologies/O-T5": {
+      "scope": "O-T5",
+      "sha256": "87b8ec9657765d7a6931075ccc5c00935ad8dd5d82d5a3d8d4695e3778c1cb7c"
+    },
+    "technologies/O-V1": {
+      "scope": "O-V1",
+      "sha256": "3dc8baf104cd0f3124cfd65d88ad1151906bf065a30040938d6eab39a3616bd6"
+    },
+    "technologies/O-V2": {
+      "scope": "O-V2",
+      "sha256": "cae0d30e87c4dc6a4fdbe8df1d70df0c1e117fab26d1ed4da2eaadbb08aacfb3"
+    },
+    "technologies/O-V3": {
+      "scope": "O-V3",
+      "sha256": "e05d9afca602b1dd1be75c8a2965bea7716e5217a94cfafc58063b86bd9c7f4c"
+    },
+    "technologies/O-V4": {
+      "scope": "O-V4",
+      "sha256": "f988d0326308fa26d2948030a1e9912ab20bef9872ec88fa9c8d49a25e811047"
+    },
+    "technologies/O-V5": {
+      "scope": "O-V5",
+      "sha256": "16487315d269d60e598ad55c016e39e981c313f2726a083ed4102273ac8b2ced"
+    },
+    "technologies/O-K1": {
+      "scope": "O-K1",
+      "sha256": "b8a1f6bedf897e5a37ba43a200b7f98eb85da24c7f7db7546d78dc9cce4f4705"
+    },
+    "technologies/O-K2": {
+      "scope": "O-K2",
+      "sha256": "e885e970de754c9ce2662563ca1286e3a1d4b497d35b235360718be4c866610f"
+    },
+    "technologies/O-K3": {
+      "scope": "O-K3",
+      "sha256": "99bf09f77f5b421bb15e9633c939f9f31c5bd456a99cb30416f51b9aa0ae994f"
+    },
+    "technologies/O-K4": {
+      "scope": "O-K4",
+      "sha256": "dac7aa7c805f9b3f75852e59ee524420e4113d9e3e23075ab0181e7dd4e6a7e4"
+    },
+    "technologies/O-K5": {
+      "scope": "O-K5",
+      "sha256": "abc3d79ae63b62a5fd2904df6cc2ed39eac5937b7da909e2ffba71aabc1dd440"
+    },
+    "facilities/electronics_feedstock_site": {
+      "scope": "W-F4",
+      "sha256": "5525ec8150536c20ff2d51b66012163ab76803ce934fb97dba28750e3e51ebfd"
+    },
+    "facilities/storage_feedstock_site": {
+      "scope": "W-F4",
+      "sha256": "ee9338034cc202900977484bbc59ab6ebf7718d2668eee3bb1ded0b00b493f84"
+    },
+    "facilities/modern_hospital": {
+      "scope": "O-S1",
+      "sha256": "03011ffadcd940149797a34f24f19996ce9ef55e9caf62d03b3193453bca590f"
+    },
+    "facilities/outpatient_clinic": {
+      "scope": "O-S1",
+      "sha256": "62298ecb1ade176f71fde3e607195b8b9ecd156a46559bb0d43e816c4e707225"
+    },
+    "facilities/modern_water_reuse_plant": {
+      "scope": "O-S2",
+      "sha256": "e71a782f42aa5fddae42463b505bac93d142a0abd77c2faf000662f912fdd446"
+    },
+    "facilities/cold_distribution_center": {
+      "scope": "O-S3",
+      "sha256": "6c564f6d968fdd87030bf9249b79bc9ae138958a2c7b20a44bf126d5f97ca9ad"
+    },
+    "facilities/emergency_operations_center": {
+      "scope": "O-S4",
+      "sha256": "af5849106ac0a232189f895ce6ac3d66d55c82cc9f37ba40111c954cba847772"
+    },
+    "facilities/assisted_living_residence": {
+      "scope": "O-S5",
+      "sha256": "6a5646bf69984c144aa8ad4e6ea1279f47928be2e979996509a51216db8d69b8"
+    },
+    "facilities/home_care_service_center": {
+      "scope": "O-S5",
+      "sha256": "6964b6b6ffd4afa5bfb37c38f348b643f37731fda97332e9134a73d3142cf0af"
+    },
+    "facilities/farm_monitoring_station": {
+      "scope": "O-A1",
+      "sha256": "c89d6ab4ccbafc70deba56feb934bcfa84482b2b7fd869c5703f194ebb321a62"
+    },
+    "facilities/automated_irrigation_network": {
+      "scope": "O-A2",
+      "sha256": "ed19161e8b1b23cdc1a7a1244bd88685f01956744bff67de3aba6f660db04239"
+    },
+    "facilities/modern_greenhouse": {
+      "scope": "O-A3",
+      "sha256": "c935cdf0cf8ae5c2c362aea397725ceab99f740992b813a104fa73578f692997"
+    },
+    "facilities/controlled_growing_facility": {
+      "scope": "O-A3",
+      "sha256": "6c6a960bbcc18968b8d78cd92db5b96626c6646f049635c0eec4f03df544fc12"
+    },
+    "facilities/modern_animal_care_center": {
+      "scope": "O-A4",
+      "sha256": "27680ec5cbf8351b9cc2f9746f719cdb0ce0492c181c725b39ca2c077233791f"
+    },
+    "facilities/community_food_garden": {
+      "scope": "O-A5",
+      "sha256": "3177faffa9548fc02beb5557264f406d8ac54d4000310f14360247d22254782a"
+    },
+    "facilities/rooftop_food_plot": {
+      "scope": "O-A5",
+      "sha256": "a93e075cf8068f34709f431e5151ab89b9ad99fe3910c664c81e44bf2fe56991"
+    },
+    "facilities/advanced_materials_facility": {
+      "scope": "O-M1",
+      "sha256": "c504363bf5238ea745eb28d5bb73befa7cd1c20dee71b1233b02eeaddbca72b0"
+    },
+    "facilities/electronics_fabrication_facility": {
+      "scope": "O-M2",
+      "sha256": "fcfb3f171fd6b377f1fd3dd5cdc55cd18a73df2e1a44678f6026f95fe7de00cb"
+    },
+    "facilities/battery_assembly_plant": {
+      "scope": "O-M3",
+      "sha256": "6b31adf6644e67f42c9f507e3fa455e7725a6a70d1178985773bd44d826034b1"
+    },
+    "facilities/stationary_storage_station": {
+      "scope": "O-M3",
+      "sha256": "7ed682d4fe9a6791f2b9abdbbef6500d138364b26ed3be7262fcb32ff69d1fa9"
+    },
+    "facilities/modern_recycling_center": {
+      "scope": "O-M4",
+      "sha256": "5f68c4e2b542e8ad644ffa1a35a77e861bda06aba056f4b67f5623d5ba42071d"
+    },
+    "facilities/component_recovery_testing_center": {
+      "scope": "O-M5",
+      "sha256": "a1ce0a77db4822f189a2b79e6ab6f49a79c676b5dc55230b9e5a50df29290ff0"
+    },
+    "facilities/high_rise_residential": {
+      "scope": "O-C1",
+      "sha256": "d36c6a965363d2aa83a53c5bece0a522291416ad2f673d423c0701af2361bbef"
+    },
+    "facilities/high_rise_commercial": {
+      "scope": "O-C1",
+      "sha256": "dc7f75520d1394a7ff9052902f4bd2db847d1aebf8d20a206be4896d15ce2bf4"
+    },
+    "facilities/utility_control_hub": {
+      "scope": "O-C2",
+      "sha256": "3c02993425060b96aa8ae5f4552789ac443592f06a400dc0c1fe3355affd3819"
+    },
+    "facilities/modern_utility_corridor": {
+      "scope": "O-C2",
+      "sha256": "dbd065d25dd3f5f54d0964988f2d22b0cdd9ae53606212c6cd13e44ddbf3d741"
+    },
+    "facilities/mixed_use_complex": {
+      "scope": "O-C3",
+      "sha256": "528a1a3d57ce00a365acd977b14e2a66cb6808619d65652176ae7d428e16c2c8"
+    },
+    "facilities/district_service_center": {
+      "scope": "O-C3",
+      "sha256": "0c4f1ec16ee554aeadd5d6ed3e83f04affff1dc87c51b59e31fea8b1077f41ff"
+    },
+    "facilities/flood_protection_section": {
+      "scope": "O-C4",
+      "sha256": "a5c84026e7d4ddce922c44847705b305dcd8dfeed362a5c529ad6e3112a518ea"
+    },
+    "facilities/resilient_public_works_center": {
+      "scope": "O-C4",
+      "sha256": "2ce4582bafe007eaeae4fdb778c1a6621018c35986ef9043f2d4f3564a335231"
+    },
+    "facilities/efficient_dwelling_upgrade": {
+      "scope": "O-C5",
+      "sha256": "3c5f1592d06ffb233fd5368cc8b42adbd1e2c40ffb5d452ffa65fb4a0c046c2f"
+    },
+    "facilities/efficient_utility_upgrade": {
+      "scope": "O-C5",
+      "sha256": "ed39c8181fb4b8f562a0736ce1cad6f93c79cdae0b5ee8d66a9080d8ea7c04dc"
+    },
+    "facilities/computerized_manufacturing_plant": {
+      "scope": "O-F1",
+      "sha256": "1e1a667488f8079d77704dc0cfe9621eba201471506bec1eb0fd50f8512be71f"
+    },
+    "facilities/automated_factory": {
+      "scope": "O-F2",
+      "sha256": "5dc8d2e5958a35f94184db23d42a216adbd865dade04490562c4b88edb247506"
+    },
+    "facilities/electronics_assembly_factory": {
+      "scope": "O-F3",
+      "sha256": "878a000073ca0fde053e98b3e605aa21898e8e776a1aae728280dad4c80d0371"
+    },
+    "facilities/modern_fulfillment_warehouse": {
+      "scope": "O-F4",
+      "sha256": "91198d9f33ec13bf2b37dced63e594d2d786222ac73c33f4be3491f10a644af3"
+    },
+    "facilities/digital_fabrication_workshop": {
+      "scope": "O-F5",
+      "sha256": "c8f547696ec0dc5db32412d4e33ea867fdf137247ac92c5700fce4d44bc5cd4d"
+    },
+    "facilities/distribution_terminal": {
+      "scope": "O-T1",
+      "sha256": "baa3582ef4b5edd15fe7b62ada677df73cdaa0f57065208bdd330d0da0af4813"
+    },
+    "facilities/modern_freight_road": {
+      "scope": "O-T1",
+      "sha256": "c38cc8bf970cf095975a655e458cac2fc44a95bf5ad21fd20b1fcd943db90bfd"
+    },
+    "facilities/charging_depot": {
+      "scope": "O-T2",
+      "sha256": "aa2dc43a962e374edc5b1f0ed9625d3dce29474cb2c7cf87f116469ac45844d5"
+    },
+    "facilities/electric_transit_station": {
+      "scope": "O-T2",
+      "sha256": "3478cf90b75f9caf240e3a8fb84f5d68aee96c4b99d624a3ccbe65342e4aacfc"
+    },
+    "facilities/electric_rail_service_depot": {
+      "scope": "O-T2",
+      "sha256": "1e8a9bd1d29afb74c672eeb0c220d977726b638e1a42773cc39f859831e65dac"
+    },
+    "facilities/modern_airport_terminal": {
+      "scope": "O-T3",
+      "sha256": "58e5bd0878e46ef03f48e6b7404531ef0afe4ccdc9a759b86a4a14394461094e"
+    },
+    "facilities/civilian_aircraft_service_hangar": {
+      "scope": "O-T3",
+      "sha256": "97e4610ecfb4cb69a7e66657cf2fcbac54370c8bc7ab8d6a1250d2cd180e0000"
+    },
+    "facilities/logistics_interchange": {
+      "scope": "O-T4",
+      "sha256": "e4b764173302e8b0b19f7ce2c6699560d8daf806112d3eaaba331267612ddf09"
+    },
+    "facilities/accessible_transit_interchange": {
+      "scope": "O-T5",
+      "sha256": "38213fbc5126581aabee8cf207d96c6ca393577264de192908a02587ad7b5382"
+    },
+    "facilities/accessible_transit_stop": {
+      "scope": "O-T5",
+      "sha256": "ccba8b6c2654ba73a40062224d2d002bef2c6f0dd508d814b1b183e9be8cc46d"
+    },
+    "facilities/digital_administration_office": {
+      "scope": "O-V1",
+      "sha256": "45a4cf13ff0a29e66ce17104e5eec027db3fc323c53a8c66045b517c42b5cf11"
+    },
+    "facilities/university": {
+      "scope": "O-V2",
+      "sha256": "3b5a7c3b5e78557816301c931bad0ae8fea8c86615997b02362a9aabacb4fa8d"
+    },
+    "facilities/vocational_campus": {
+      "scope": "O-V2",
+      "sha256": "abd1b1a05945d6df974fdb8e5c3d9e857dc2216dbec0de6e45c3f3a4da7a3913"
+    },
+    "facilities/urban_planning_office": {
+      "scope": "O-V3",
+      "sha256": "b235d6b8ae20265784f43777729eaf5c4910766dc82ee3ed7e04ab527a63c3f9"
+    },
+    "facilities/regional_administration_center": {
+      "scope": "O-V4",
+      "sha256": "b10c53a0bd7b9fdc236d27edaf3f58205fc39a6662f1ab34e2b13ff679fd5ae9"
+    },
+    "facilities/community_planning_center": {
+      "scope": "O-V5",
+      "sha256": "012ec015da1cea37c6dea6d4529b9044bde401d99075c5b0869640d7848148ea"
+    },
+    "facilities/solar_generation_station": {
+      "scope": "O-K1",
+      "sha256": "b1904f4813ea50b54a4dcf641fec9d15498916d8e11609051da6ef176f3b88f9"
+    },
+    "facilities/wind_generation_station": {
+      "scope": "O-K1",
+      "sha256": "33a775d67b7ab4f344e6d7fb3656fc41a9fd5596d99157958aece4b7b96b2bf0"
+    },
+    "facilities/modern_grid_hub": {
+      "scope": "O-K1",
+      "sha256": "bb2c08e5c6bd9e98eeb04230a3cf11c3a34428ddf50e9678195a4c631762e62b"
+    },
+    "facilities/computing_laboratory": {
+      "scope": "O-K2",
+      "sha256": "59e3016debf6597e44e9095d0cabeddd2a7f5becfdf3fcc1a69685c77fe08442"
+    },
+    "facilities/network_exchange": {
+      "scope": "O-K3",
+      "sha256": "fee23d127c2b921ac38cc6f003dfedb58842cdafebd475658f213456b243785d"
+    },
+    "facilities/communications_tower": {
+      "scope": "O-K3",
+      "sha256": "f58cc5e92a63c995eb08a53e8c24385de6c73e8493d21a4d435ca95f393e04c2"
+    },
+    "facilities/data_network_segment": {
+      "scope": "O-K3",
+      "sha256": "7999d4fa529f2213887b545fecfd2cf9608e085828597076d8a21245829aca95"
+    },
+    "facilities/environmental_monitoring_center": {
+      "scope": "O-K4",
+      "sha256": "d910c6a94c331e2cd2f8765e25fc69b4ab5553851e291b69934ca6f4c0b753b0"
+    },
+    "facilities/utility_monitoring_station": {
+      "scope": "O-K5",
+      "sha256": "21005b2674913e258810d98df87cda567f5bb67ea9785694d0f4cf79d3d35265"
+    },
+    "recipes/r_modern_medical_equipment": {
+      "scope": "O-S1",
+      "sha256": "5d99d25c532dc7c8ffe6a0d44b82c51cace71cced51cd44aedc5c4ab3450f629"
+    },
+    "recipes/r_modern_clinical_supply": {
+      "scope": "O-S1",
+      "sha256": "6f1776fc410ce0231b22477fcbb84615a4e6e76b4272209e18d2ca2ee8953d4b"
+    },
+    "recipes/r_preventive_care_record": {
+      "scope": "O-S1",
+      "sha256": "77810f4903420c7c89d2801646010f5715adb7ea52a1735c48996b790bf92eab"
+    },
+    "recipes/r_advanced_water_filter": {
+      "scope": "O-S2",
+      "sha256": "f94a05be70dbcf6d40de75120ca6d0f03e6a4f5ea1bff04a3145ca136b8dde38"
+    },
+    "recipes/r_water_treatment_controller": {
+      "scope": "O-S2",
+      "sha256": "4f088a73b1b19eee978329e451d7a48fb94c207953388141b80855ce6310074a"
+    },
+    "recipes/r_refrigerated_vehicle_module": {
+      "scope": "O-S3",
+      "sha256": "17f0ac7392169d3cb2c3bd6ed7432667dc644a5960b4836195b3cbd7afef8aa3"
+    },
+    "recipes/r_monitored_storage_unit": {
+      "scope": "O-S3",
+      "sha256": "e457da44f643101df2db6efef86153d1a3c3d924267b17714adb5b97e86818a3"
+    },
+    "recipes/r_refrigerated_freight_vehicle": {
+      "scope": "O-S3",
+      "sha256": "89f6e90918e2e65ee6dd5a19f46c130bc162717a48f6a715aa10c4c1d8d2c5a4"
+    },
+    "recipes/r_modern_emergency_supply": {
+      "scope": "O-S4",
+      "sha256": "545ffae8c58541776cf7c8d2a4bb3e8a25a881be32df25979456809c3a3036f7"
+    },
+    "recipes/r_emergency_dispatch_terminal": {
+      "scope": "O-S4",
+      "sha256": "1e4df29b401d45dbf2471cc1feb3cbd7edbe152994b5602ddb6f613a1574f355"
+    },
+    "recipes/r_assistive_care_furnishing": {
+      "scope": "O-S5",
+      "sha256": "122ccc5c7a0ca087cf4c1e14d0a468ac2f5a96bdc120b4a748491582d486762d"
+    },
+    "recipes/r_home_care_service_kit": {
+      "scope": "O-S5",
+      "sha256": "9039abc9d42658daafdbe4a2fa84d60bc3a37daef28e98767536393935a69570"
+    },
+    "recipes/r_accessible_dwelling_fitting": {
+      "scope": "O-S5",
+      "sha256": "c541e0901ca3e589f930e9cb3c58f8f38652d04c6491d0a678b723cc0898c5cf"
+    },
+    "recipes/r_field_sensor": {
+      "scope": "O-A1",
+      "sha256": "0f05af0ac3ec86cecb8f358464a294d50b1b2ffaf20f4e199d71372c732ebc97"
+    },
+    "recipes/r_precision_farm_controller": {
+      "scope": "O-A1",
+      "sha256": "725b2f9eaa471efff8c050aa65714784bb68e7beb22ccbade0fe8edb538e26d5"
+    },
+    "recipes/r_moisture_probe": {
+      "scope": "O-A2",
+      "sha256": "7b0ce5030d9e7af51f4890874c59d6dd7c390ee1445b181640364175a13e5a9f"
+    },
+    "recipes/r_irrigation_controller": {
+      "scope": "O-A2",
+      "sha256": "18bac22f85bd07f8c43576d540cbe0eda79d5c12249ff1b196ddbea520b2d377"
+    },
+    "recipes/r_modern_irrigation_fitting": {
+      "scope": "O-A2",
+      "sha256": "8004369ce41ca174d4d1a32cf64677ae55f6a7ef5e4334c646b9833c8ba75107"
+    },
+    "recipes/r_modern_greenhouse_module": {
+      "scope": "O-A3",
+      "sha256": "d7e02942a9f33a82e3c301a714b7acba5c339f9def3b15badc816589c7a4cde4"
+    },
+    "recipes/r_growing_climate_controller": {
+      "scope": "O-A3",
+      "sha256": "0ae9e13d602e2c9c6b48e1491d84dee60dd64ffda8d30d054f68196097d3a5a8"
+    },
+    "recipes/r_controlled_growing_light": {
+      "scope": "O-A3",
+      "sha256": "c488608542ab2eac2ef747f08b8d348100e50175af0a46ebd24de74c8f3c8cc3"
+    },
+    "recipes/r_herd_monitoring_tag": {
+      "scope": "O-A4",
+      "sha256": "d077baf790ddbc0ad78018f3f238a2d3b41b642badf9d33fb12f81ceb3bdef9c"
+    },
+    "recipes/r_herd_welfare_record": {
+      "scope": "O-A4",
+      "sha256": "a8360af7db8acd50f3b3eeb1fdef626f897e9fece099ec577989e17ce6f67ea4"
+    },
+    "recipes/r_raised_planting_container": {
+      "scope": "O-A5",
+      "sha256": "e2da5ee22130be3a0e4322b2494715c9e5663acb6068aa82d3a1cca2335420e1"
+    },
+    "recipes/r_urban_garden_module": {
+      "scope": "O-A5",
+      "sha256": "d9566eff9cf387f6b1aba7b139182628016b88be80249224ea1666b92e46a01d"
+    },
+    "recipes/r_advanced_structural_material": {
+      "scope": "O-M1",
+      "sha256": "2571f73b26b38dd178cbe76a88aa0ba955388205130ab90b16cc22bfcd85ead5"
+    },
+    "recipes/r_durable_polymer": {
+      "scope": "O-M1",
+      "sha256": "5d2274bfc8a2bacdaa62e57a1d121877b8a2817537760ccb172ac8638a44124b"
+    },
+    "recipes/r_composite_panel": {
+      "scope": "O-M1",
+      "sha256": "16e667f8d65a476425fbfb8b3dea9bd96940d85da5b21b3b1415db557dda51a3"
+    },
+    "recipes/r_advanced_structural_material_bulk": {
+      "scope": "O-M1",
+      "sha256": "3e26905341a85a3a84d4765802a98e7e8b65e6ca082d607ae422756e9c06ea50"
+    },
+    "recipes/r_durable_polymer_bulk": {
+      "scope": "O-M1",
+      "sha256": "0b9a4b64e17a4a7c1c0bad9683169b4a953617fb4b9be104e60ee1cd42db5744"
+    },
+    "recipes/r_semiconductor_component_imported": {
+      "scope": "O-M2",
+      "sha256": "9c7e037ca148b93961c9616f4951b5a950dea0a858691bd151916e75f147105f"
+    },
+    "recipes/r_circuit_assembly": {
+      "scope": "O-M2",
+      "sha256": "4ed4a74dac6a4c73d0dc8e8a95dcd2a80af4107d924dd3b21f24714c56dcc1fa"
+    },
+    "recipes/r_electronics_process_stock": {
+      "scope": "O-M2",
+      "sha256": "0efb71ea19f7d524bd46e86e690568a4065f16ad9ab39dc5d8b65998f40cc389"
+    },
+    "recipes/r_semiconductor_component_local": {
+      "scope": "O-M2",
+      "sha256": "cc7bb3ec48be177727208b4ecd7a03b7f4468ce9b27bee8811766b7c4fd2996a"
+    },
+    "recipes/r_energy_storage_cell_imported": {
+      "scope": "O-M3",
+      "sha256": "049f0548eee068a6bd5b150e357267336006bb7c3483f4f6d93679eb0ee832c8"
+    },
+    "recipes/r_battery_module": {
+      "scope": "O-M3",
+      "sha256": "4a740f363e13bbb55efda7d647977ae41c033daa217e76db3967aefb9a3fc09a"
+    },
+    "recipes/r_storage_connection_module": {
+      "scope": "O-M3",
+      "sha256": "6b328fc7dd07e26fa768719520fbd85d86c93e93929642316a821d86d6b1f131"
+    },
+    "recipes/r_stationary_storage_pack": {
+      "scope": "O-M3",
+      "sha256": "6784788c710d856705edb34bc703490f4731abd05d220a8a0f15c9e2f2a2600c"
+    },
+    "recipes/r_energy_storage_cell_local": {
+      "scope": "O-M3",
+      "sha256": "88c2909d1bbc57a145ea3ff09315a1e0d6bec31e9ea654caea7feb6f14678de3"
+    },
+    "recipes/r_sorted_modern_scrap": {
+      "scope": "O-M4",
+      "sha256": "bccb2313cc1ae995ab0a07136e52c4708dc13eb1e0448b5aacc1de6c114e3a5c"
+    },
+    "recipes/r_recovered_alloy_stock": {
+      "scope": "O-M4",
+      "sha256": "dc040a14885c583a1a3f991c5cc86d0436453c6864416cbfa37e43b8ef5d9ebf"
+    },
+    "recipes/r_reusable_electronics_stock": {
+      "scope": "O-M4",
+      "sha256": "0e7f9f803baa9e75abcfca18b295b934d4bd9f4ebdc398d0c688e8e8aab36912"
+    },
+    "recipes/r_advanced_structural_material_recovered": {
+      "scope": "O-M4",
+      "sha256": "defb8db48e744b8600072837268ed5cba9927eb4fef45d03bc4cea34e53f35d9"
+    },
+    "recipes/r_graded_component_stock": {
+      "scope": "O-M5",
+      "sha256": "c8294d95fda8ec45c161ffb52d7bf337702fda0eb6d92346dddb8e671fc040a3"
+    },
+    "recipes/r_verified_reusable_module": {
+      "scope": "O-M5",
+      "sha256": "0d57bb85e39ccb33451a5dd6dd4a7fb5304ebeab8ff2244f4803ce1b667af973"
+    },
+    "recipes/r_refurbish_industrial_controller": {
+      "scope": "O-M5",
+      "sha256": "5426cc528b3905622cbcb31847e6f7631200882f9e0937ee2d4298f999f799a3"
+    },
+    "recipes/r_refurbish_computer_system": {
+      "scope": "O-M5",
+      "sha256": "c98eb3466b50439bdc2a17f9cc20393d3b5fc688f2f8173985cb4e7849cf08cb"
+    },
+    "recipes/r_modular_building_section": {
+      "scope": "O-C1",
+      "sha256": "341ee116c0e5189593cfe62802e6ba3dfa1853abdee2392c7f8ec99a5a55ee4f"
+    },
+    "recipes/r_elevator_assembly": {
+      "scope": "O-C1",
+      "sha256": "77da001096e8b67546869164bb407561f472039d8a0e1c143733a5d80921f6d7"
+    },
+    "recipes/r_modern_building_fixture": {
+      "scope": "O-C1",
+      "sha256": "a581faa33f0efea6590e0eaedc47810a4af84cc0a1af4699b4922bf29c2b41e1"
+    },
+    "recipes/r_network_utility_fitting": {
+      "scope": "O-C2",
+      "sha256": "b2d8b78fd9d7474fed08fed95d7c434ba2695ba62c7303379e85b206a3ef603b"
+    },
+    "recipes/r_utility_control_panel": {
+      "scope": "O-C2",
+      "sha256": "d3741fac2ee980c1ed445bbc651539109eaeb1af32082b0275d178e6faaa91d6"
+    },
+    "recipes/r_district_development_plan": {
+      "scope": "O-C3",
+      "sha256": "a733d76cd60cd31bf18910d2ca9891567326276673e63cd3728bf597eb582eaa"
+    },
+    "recipes/r_mixed_use_fixture": {
+      "scope": "O-C3",
+      "sha256": "97b755fd50af43268a7afed140b8b5092f03d683e39097278b894597e137d209"
+    },
+    "recipes/r_resilience_module": {
+      "scope": "O-C4",
+      "sha256": "8422d5fb421b75b9bdc21e594ff671a60596c2f80f0c47d160ca11902ec1fe93"
+    },
+    "recipes/r_public_works_repair_pack": {
+      "scope": "O-C4",
+      "sha256": "256c6a98ad76f944a34c5a8d4efca9c53375587845793293030068d6a4241415"
+    },
+    "recipes/r_insulated_retrofit_panel": {
+      "scope": "O-C5",
+      "sha256": "91dd4d42f9d7384d4166056e628178dc02651807fe82e9ae11aa9449cce16a93"
+    },
+    "recipes/r_efficient_building_controller": {
+      "scope": "O-C5",
+      "sha256": "999b88612f8d1497b4960d31d2de642716a1f06b20edb14f180a75c65b8ceb52"
+    },
+    "recipes/r_building_retrofit_order": {
+      "scope": "O-C5",
+      "sha256": "c2f0c58a2d53880450cf03194c890b02fa0079ea6b5f926bb55808709af7b172"
+    },
+    "recipes/r_digital_machine_controller": {
+      "scope": "O-F1",
+      "sha256": "ad78f140261375a6a73570550c9b8e68d2ae444c9cd750b85e716511989387cb"
+    },
+    "recipes/r_precision_assembly": {
+      "scope": "O-F1",
+      "sha256": "72e4c5f877925ca3821076a6536975f30a7cbc73b615ed74ba40e4f96eebe4eb"
+    },
+    "recipes/r_precision_assembly_batch": {
+      "scope": "O-F1",
+      "sha256": "405d5d730fdafdf422f2cf2348d20d849d469841584fc9c9020c5fe268e917ef"
+    },
+    "recipes/r_industrial_robotic_arm": {
+      "scope": "O-F2",
+      "sha256": "d0f184604829b4348c31bfbd9107af051ca6003b6287aa6216fa964cef5f718f"
+    },
+    "recipes/r_robot_safety_controller": {
+      "scope": "O-F2",
+      "sha256": "df86fc2445f1eca5231aeebc088b29500944294a4ea313f4d92a9f2f5998fb9e"
+    },
+    "recipes/r_automation_workcell": {
+      "scope": "O-F2",
+      "sha256": "5c3e854af939ec178a33b566e69c306472a1273de6f2b389a280c92fb224c4a0"
+    },
+    "recipes/r_automated_precision_assembly": {
+      "scope": "O-F2",
+      "sha256": "c180ed752db3aa9fceb9723e3c808e52ccad0f1cd89de08e251a5b0b854f652d"
+    },
+    "recipes/r_display_component": {
+      "scope": "O-F3",
+      "sha256": "d8af16e58a210286e381dca2b3292030a91644e814b7f2f52a2f60822da4c5c6"
+    },
+    "recipes/r_electronics_repair_kit": {
+      "scope": "O-F3",
+      "sha256": "f23cfbb8f30ae4014f5ba53409a5d0f50e13bff7b202d88b7270382d88de8d54"
+    },
+    "recipes/r_household_computer": {
+      "scope": "O-F3",
+      "sha256": "26059214410134f4d974f8f8ef49f649c71a02ef9cbfc0adba8594a386d5f703"
+    },
+    "recipes/r_connected_device": {
+      "scope": "O-F3",
+      "sha256": "6a9883c47a03e474d82e89cd8bae45245f3d4c4d851ca68d5fc74bcb8efc6155"
+    },
+    "recipes/r_service_household_computer": {
+      "scope": "O-F3",
+      "sha256": "d0254d8612650559a42b8e12859579f39a53ea290726c90bad5149cf5f50a0d6"
+    },
+    "recipes/r_service_connected_device": {
+      "scope": "O-F3",
+      "sha256": "e9742b2b878986290adfa02135f83794bff011dec87df9fdc4ccb547ba58bd11"
+    },
+    "recipes/r_inventory_scanner": {
+      "scope": "O-F4",
+      "sha256": "86b0a4cfd4ef85cbd76c8c2cedcff256f849fd75af2a9d0fb590f0ed17ab6234"
+    },
+    "recipes/r_warehouse_handling_module": {
+      "scope": "O-F4",
+      "sha256": "31583dc61e207b326cdd04ddb64ebd5680357e80ec8b963d35903518f1faed58"
+    },
+    "recipes/r_digital_stock_record": {
+      "scope": "O-F4",
+      "sha256": "56f35f37da232e2720ea2d8b8f38ce7b47ae47b913c61ee781f53ed9c70ac6da"
+    },
+    "recipes/r_digital_fabrication_module": {
+      "scope": "O-F5",
+      "sha256": "0e8c0a763118dc67c976db4a62ec788a65c42f6393074923e58afa2c1bc613f0"
+    },
+    "recipes/r_supported_component_design": {
+      "scope": "O-F5",
+      "sha256": "12ec96ea85de90c5192f5d9765fb5ac2be1517e83178fb052513bb18b3ce1838"
+    },
+    "recipes/r_custom_replacement_part": {
+      "scope": "O-F5",
+      "sha256": "c68ad989688788184cdce731934d9aa7bbd06b4096ee500790d7b788bf71be8c"
+    },
+    "recipes/r_service_digital_fabrication_module": {
+      "scope": "O-F5",
+      "sha256": "48573f67ae31f7ba0f6b6b9aee70acbdb75b3def1204296acafc467923b9e279"
+    },
+    "recipes/r_commercial_freight_vehicle": {
+      "scope": "O-T1",
+      "sha256": "1cce4c176a5df5307746b83d1c947073871a558d0fb2c39e2ad73a22ee756d12"
+    },
+    "recipes/r_road_freight_fitting": {
+      "scope": "O-T1",
+      "sha256": "7a058dd126e0507a3fbce7e2f33841d4df855cdb0c82fcd027143016ea371421"
+    },
+    "recipes/r_freight_dispatch_record": {
+      "scope": "O-T1",
+      "sha256": "16636f50d9f900acf7ea0d5847adf760ddcedf308d6fa0bb19706e8bd50ab5ae"
+    },
+    "recipes/r_electric_car": {
+      "scope": "O-T2",
+      "sha256": "2f27e2de9c4ddb6fe23d1e9c0f773fa74620f0c243fce20af5a98f18596b6483"
+    },
+    "recipes/r_electric_bus": {
+      "scope": "O-T2",
+      "sha256": "0d9b1ad6dfabfa822c6e17cbe0264c7af10219c079385c12f7599af19e512cae"
+    },
+    "recipes/r_charging_equipment": {
+      "scope": "O-T2",
+      "sha256": "0911bc8265f4c30c435e6c12bf12341c50dd118d0c6d3b0e417cb86a068197a1"
+    },
+    "recipes/r_electric_train": {
+      "scope": "O-T2",
+      "sha256": "d8285b25b9a151d3ebed72d908ae1b26aa0afb761b15fedb9ef9c294ebd5a2fd"
+    },
+    "recipes/r_civilian_avionics_module": {
+      "scope": "O-T3",
+      "sha256": "b7a0b205c61df396810e4a7f5ef51e64e152b4044f65dc82105c868b0c4a31d0"
+    },
+    "recipes/r_civilian_passenger_aircraft": {
+      "scope": "O-T3",
+      "sha256": "7defcb658e4716a0417ce37ff3b51c57af98825c3f5680a18a46bd910ead9a05"
+    },
+    "recipes/r_civilian_cargo_aircraft": {
+      "scope": "O-T3",
+      "sha256": "3e90758ab3c2344827b6decf37eb7d42a2cd8014b27ae724cf16f5ae6740d52d"
+    },
+    "recipes/r_standard_cargo_container": {
+      "scope": "O-T4",
+      "sha256": "d2d70689fe232077c3afcfc6af50d812efbf1442a694c33b2beb5d3bb24d8d53"
+    },
+    "recipes/r_multimodal_route_plan": {
+      "scope": "O-T4",
+      "sha256": "25edb8bbbe17e08426c5e29f1bbbfaf4d3a50e2de7e6745c16cb464172c5d330"
+    },
+    "recipes/r_transit_access_fitting": {
+      "scope": "O-T5",
+      "sha256": "709b20d60537846e2721d4d343fbc35657620ac64e81f4fa8e9eb00de3f6d51e"
+    },
+    "recipes/r_journey_planning_terminal": {
+      "scope": "O-T5",
+      "sha256": "ff95c98eb723d933395184efa2263bdf1ca7fcbc49eab5b704d7e350028f63a1"
+    },
+    "recipes/r_digital_service_record": {
+      "scope": "O-V1",
+      "sha256": "18247eafca566388953ce5a0283aba563a4387af09180457c948826ce53784fd"
+    },
+    "recipes/r_digital_account_record": {
+      "scope": "O-V1",
+      "sha256": "ee7ba701a2c993151b4aa2afbb5a83929ed94321776160c9c71bfc13229402ac"
+    },
+    "recipes/r_payment_terminal": {
+      "scope": "O-V1",
+      "sha256": "674352aa0985f0fd0d74a792e96999fee29fdc225e55ca31cdf624faaab3e4b1"
+    },
+    "recipes/r_advanced_training_kit": {
+      "scope": "O-V2",
+      "sha256": "70fb9529abd39ecb78670fc085e31b24317e184eb6612d27a05d6ff11450b25b"
+    },
+    "recipes/r_modern_research_reference": {
+      "scope": "O-V2",
+      "sha256": "eca6272d0b3def1fd5f6111c0629bea625bccaadd6d5422b80908dad753ef72b"
+    },
+    "recipes/r_public_planning_register": {
+      "scope": "O-V3",
+      "sha256": "ad36e6376d5fdec67f0a0f46f42f1f877e9c4bf7bc5f74709306562af8a4ddd8"
+    },
+    "recipes/r_assistance_case_record": {
+      "scope": "O-V3",
+      "sha256": "4f97dcb5371eb7b9be501f93b0ec0bb697624a97a12c93f98a2738c2a6a3bd63"
+    },
+    "recipes/r_settlement_management_terminal": {
+      "scope": "O-V4",
+      "sha256": "cc95a288c867b21233c30f307a1f6531422847a261c97133ff7f1aeaa40e8b3b"
+    },
+    "recipes/r_regional_service_record": {
+      "scope": "O-V4",
+      "sha256": "419c33c50b75be3f0cdf5d14fea0093f29b3661128b33a0e057cd4b766b2a14a"
+    },
+    "recipes/r_community_consultation_register": {
+      "scope": "O-V5",
+      "sha256": "1daa104627377e27b046d4b6ed822b7b8eadbee091b49b522338cc53326a21df"
+    },
+    "recipes/r_district_feedback_report": {
+      "scope": "O-V5",
+      "sha256": "ec0b23d6f049f9a441cd023d4d7d833b72a3cbde50998d258bbcb398eb00e1fd"
+    },
+    "recipes/r_solar_panel": {
+      "scope": "O-K1",
+      "sha256": "f6bb95e52b5bfcb5a70acc4ce4ba93f3505f7cd413a3a1d312a8512407e3abbd"
+    },
+    "recipes/r_wind_generator_part": {
+      "scope": "O-K1",
+      "sha256": "b20532f93e43552f362d1573589e33d919870978c0cb4014229e0b58077840df"
+    },
+    "recipes/r_smart_grid_controller": {
+      "scope": "O-K1",
+      "sha256": "02597d74a3a889b19d8f42894c1625c275350f194b6057a748ad7b92fc857426"
+    },
+    "recipes/r_renewable_mounting_kit": {
+      "scope": "O-K1",
+      "sha256": "98f7e217593127a661d35c3971064ef1a8530d093e48e3a925df4c3c80c650ca"
+    },
+    "recipes/r_computer_system": {
+      "scope": "O-K2",
+      "sha256": "f84256a425372091cf60e1234ec70287a19476b69871ff2821783e605ebca332"
+    },
+    "recipes/r_industrial_controller": {
+      "scope": "O-K2",
+      "sha256": "9e35c934f803f5f7ed891847d80a07daab29b506d274ff22c4a0c0f63354ed87"
+    },
+    "recipes/r_data_storage_module": {
+      "scope": "O-K2",
+      "sha256": "1c1ef2b2134b715a6c07c1616866369cfeee6b8c7fd8cd744382554ec6398cdb"
+    },
+    "recipes/r_network_router": {
+      "scope": "O-K3",
+      "sha256": "cf1946754ed568ecc72f60eda2bbc45da2178019a08a8dab7d032dc22ce4b993"
+    },
+    "recipes/r_network_cable": {
+      "scope": "O-K3",
+      "sha256": "33d006502a8fd90f3e9ab9ac9f309f26f4e65e704106f740c1f99daf12a816e4"
+    },
+    "recipes/r_communications_terminal": {
+      "scope": "O-K3",
+      "sha256": "e27cc3043cde48606ae037d52c89097c069f800a9c8a763af5cb75983038a037"
+    },
+    "recipes/r_monitoring_sensor": {
+      "scope": "O-K4",
+      "sha256": "7ae3815917a4a8785970667c612c9d032e35e16d5980e462b55066a2ef9ea710"
+    },
+    "recipes/r_forecasting_terminal": {
+      "scope": "O-K4",
+      "sha256": "c7a94a2f63410e46bf136c8dddd3e25c0412a96d48e8ad886d52f04b2f9513c2"
+    },
+    "recipes/r_environmental_observation_record": {
+      "scope": "O-K4",
+      "sha256": "7a64eaa14068d53040b42352aa65b9825cb3bb33a96bcb03b0c3e82d7bc8be20"
+    },
+    "recipes/r_smart_utility_meter": {
+      "scope": "O-K5",
+      "sha256": "629dd3c0af1f39b7a068d2372514b576158f0929bfcb30034f759280c03d5649"
+    },
+    "recipes/r_demand_controller": {
+      "scope": "O-K5",
+      "sha256": "078a1ed8d883bdd22a2e54698333483523366b0d64f8224cfaf18ee9958de167"
+    },
+    "recipes/r_utility_demand_report": {
+      "scope": "O-K5",
+      "sha256": "eeec09c43d831c8300b19c35249b462d308d7530f37bd1569373d8ebd6c7210c"
+    },
+    "professions/clinical_specialist": {
+      "scope": "O-S1",
+      "sha256": "b0aceae15a95a0e31926c53534783e577eb2798d2f71471dcf9b836ec31f44ba"
+    },
+    "professions/emergency_coordinator": {
+      "scope": "O-S4",
+      "sha256": "49874ace8492f1bb856700193ee89b39ecdef66e81d28279f3df9da54d55fed1"
+    },
+    "professions/care_support_coordinator": {
+      "scope": "O-S5",
+      "sha256": "2b2afb408471160687ad197af694c9b4ed148024d5b701211a94935f0062e347"
+    },
+    "professions/precision_farm_technician": {
+      "scope": "O-A1",
+      "sha256": "9861ffe70caf2f5e1dcb0100d9936335eb47765d3b99b9a25d1100d0f68c4e80"
+    },
+    "professions/animal_welfare_technician": {
+      "scope": "O-A4",
+      "sha256": "6b07bacb3a22e9e276918aa82e25c1baadd079c5e3c22ab75fc54f0fbc4d9c56"
+    },
+    "professions/advanced_materials_technician": {
+      "scope": "O-M1",
+      "sha256": "afc62287e518b0bd8973a4c23e927b01895e762d014f95f0bbef2795d1237686"
+    },
+    "professions/semiconductor_technician": {
+      "scope": "O-M2",
+      "sha256": "36764844d74267dc39192b6661efea690bfe69dc28be8ab29ff9ceb247614b91"
+    },
+    "professions/energy_storage_technician": {
+      "scope": "O-M3",
+      "sha256": "169938bead6d8df127d5a231914035a794c339f7c57dd7d920ab7a0e74d1ee65"
+    },
+    "professions/building_services_technician": {
+      "scope": "O-C1",
+      "sha256": "ff1bcbd7fc695446cfe588462c80c4a0fe25827cfc29a64c58e52d5addb64fdb"
+    },
+    "professions/district_planner": {
+      "scope": "O-C3",
+      "sha256": "e8c5316445e08e18dac087eb306ece176f4088e52d6db6a029a1ecef4589f090"
+    },
+    "professions/manufacturing_technician": {
+      "scope": "O-F1",
+      "sha256": "34006451185662837f99e4f83b0b91241b1e7867430edc6c0ec0ed0797360c09"
+    },
+    "professions/automation_engineer": {
+      "scope": "O-F2",
+      "sha256": "7d25b99b45e31538f521fb964d8e518fff800e80845590e63ebdde9188ea7e9f"
+    },
+    "professions/electronics_service_technician": {
+      "scope": "O-F3",
+      "sha256": "93711a8b9570c4517ae1ce5762daedee8b6b5d135b503d1c4b50dcd0fca6102f"
+    },
+    "professions/warehouse_systems_operator": {
+      "scope": "O-F4",
+      "sha256": "6ad1a304ffeb2ff6b7d9bcffe7a79a4a6969cd683a60560f41d74b12493028a9"
+    },
+    "professions/digital_fabrication_technician": {
+      "scope": "O-F5",
+      "sha256": "0fede4559b976e139b0991de159c014829fd631032217a5928f135729dd17c7c"
+    },
+    "professions/electric_vehicle_technician": {
+      "scope": "O-T2",
+      "sha256": "a4fc3e28939d0001b3214e9d0b599cfab861d3af02157fc2e4f29a230ce90396"
+    },
+    "professions/multimodal_logistics_planner": {
+      "scope": "O-T4",
+      "sha256": "4c87aa9436f887582675123ff54d9933b1c649ed225ef62e0df9c52edc46ed39"
+    },
+    "professions/digital_records_officer": {
+      "scope": "O-V1",
+      "sha256": "216ec1ef61b1a5e5a10729743ca2fd9446f4befd603ae4829cd65669ba478ee6"
+    },
+    "professions/modern_educator": {
+      "scope": "O-V2",
+      "sha256": "130e6673ed877cf3148e80cefe4809986d6695ea7fe2a56057eed3f865720d96"
+    },
+    "professions/modern_research_specialist": {
+      "scope": "O-V2",
+      "sha256": "235cbb51d4b9af96b5f878041010c8e525b0c4452a4cee012b12b08209a7595a"
+    },
+    "professions/public_service_planner": {
+      "scope": "O-V3",
+      "sha256": "065971ca6adbab609044ad6d18185065c93ca72079be959abaf288677e830e66"
+    },
+    "professions/renewable_energy_technician": {
+      "scope": "O-K1",
+      "sha256": "db41621c49aa7c75df4f960d9653f756e82e77fa8054c7002055496724f595fe"
+    },
+    "professions/computer_systems_technician": {
+      "scope": "O-K2",
+      "sha256": "d33098c70f02faeb2823cd3421b9fcd4d74653634059bf38f8742a473e7b8569"
+    },
+    "professions/network_technician": {
+      "scope": "O-K3",
+      "sha256": "f64ff1a35d15cb0b0943d69f82b7176eedf722022be0a3c235b9e432c2ecccb1"
+    },
+    "professions/environmental_analyst": {
+      "scope": "O-K4",
+      "sha256": "275a6f384142d47f28c32e4ec8f8db222c72e289409b6d56d613884aa5493f70"
+    },
+    "profession_extensions/nurse@O-S1": {
+      "scope": "O-S1",
+      "sha256": "d0aee32a44d76be88dfcc8087d9c25b25db5ae21e45d397416455adbdda272e4"
+    },
+    "profession_extensions/water_treatment_operator@O-S2": {
+      "scope": "O-S2",
+      "sha256": "2e0387b9344970b974725d9513d9c982b24aae1ea587f7a1fc96d429706020a7"
+    },
+    "profession_extensions/refrigeration_technician@O-S3": {
+      "scope": "O-S3",
+      "sha256": "ade1a07e9d666185afed9aac076b4b5f7fb25921b3e7c6b5df5abbb976f5a02d"
+    },
+    "profession_extensions/fire_responder@O-S4": {
+      "scope": "O-S4",
+      "sha256": "3f1365d9a8a442491d990c2e15b982991fd4c2125ac0e80a9407696a5069d201"
+    },
+    "profession_extensions/caregiver@O-S5": {
+      "scope": "O-S5",
+      "sha256": "5d17befefe526ee379e94d95fd857886d173cf2f8bc17207606739cf493a2609"
+    },
+    "profession_extensions/agronomist@O-A1": {
+      "scope": "O-A1",
+      "sha256": "df35cbca9fd988be57ff0ee526a06f37cebf4189a013437752a5dc3225943dfd"
+    },
+    "profession_extensions/waterworks_worker@O-A2": {
+      "scope": "O-A2",
+      "sha256": "89990497bdc87dedeefcc118d00fb9daae3edacee78c4936688f5865fc8bdcab"
+    },
+    "profession_extensions/horticulturist@O-A3": {
+      "scope": "O-A3",
+      "sha256": "fce80d82aea5c43287a833c0002dcfc5d53d798f05a8b43dd76a9489b4a1fe8d"
+    },
+    "profession_extensions/animal_handler@O-A4": {
+      "scope": "O-A4",
+      "sha256": "d93b139857534b7e14d3a71d2b6278723207aa532ca478d19f4b7e39ad843201"
+    },
+    "profession_extensions/gardener@O-A5": {
+      "scope": "O-A5",
+      "sha256": "65e2676c057f8cbed15cd4d87695eb1c6aa1fb8635055c1472f816feb9ee3a7b"
+    },
+    "profession_extensions/materials_processor@O-M1": {
+      "scope": "O-M1",
+      "sha256": "7e4a0c63c739f40935078a11514410674217c0ff94eefcdf28a73f97520da069"
+    },
+    "profession_extensions/electronics_worker@O-M2": {
+      "scope": "O-M2",
+      "sha256": "154c509770f649f09170f133c97413094192db40aa924ce82fe7ad4d31252a30"
+    },
+    "profession_extensions/recycling_worker@O-M4": {
+      "scope": "O-M4",
+      "sha256": "95897f3b164929ba11066a4b62d29eba4b88ee6ef472ed2fe65aaa2d27ad88da"
+    },
+    "profession_extensions/quality_technician@O-M5": {
+      "scope": "O-M5",
+      "sha256": "b7e221d43c949b33718b102426bf1a32b5fd45fec1d480a5fc49caee1af7390a"
+    },
+    "profession_extensions/architect@O-C1": {
+      "scope": "O-C1",
+      "sha256": "d418907a95b6e34f478d7c87400b2c375f7da82c8a93ba2d1a6f3db27fe12ad6"
+    },
+    "profession_extensions/grid_technician@O-C2": {
+      "scope": "O-C2",
+      "sha256": "e8bf48148b218dedcd0132f910a3541d677cbe912d1c7d45c04d6c190e6c72b6"
+    },
+    "profession_extensions/disaster_prevention_worker@O-C4": {
+      "scope": "O-C4",
+      "sha256": "49168ddb4454ea75d69f823742b2dd0c7e9ee274c974946f0f6ff5cc952ec819"
+    },
+    "profession_extensions/building_services_technician@O-C5": {
+      "scope": "O-C5",
+      "sha256": "2f3222a733572c8596d9477eea36ce9d1b244de356ed04d4821421735cb86b2f"
+    },
+    "profession_extensions/factory_worker@O-F2": {
+      "scope": "O-F2",
+      "sha256": "1d01df617c0920c2048a14d59d9acb2d6c0554f5db6c0fdc0fad02fadcd8a8a8"
+    },
+    "profession_extensions/freight_dispatcher@O-T1": {
+      "scope": "O-T1",
+      "sha256": "f3078a09bd04b23e7c72dab35f7b0f3b4a214a3db7496c9a761709307add7b11"
+    },
+    "profession_extensions/driver@O-T2": {
+      "scope": "O-T2",
+      "sha256": "8bdcac3197a0ad723c2df2e829780a37925360f69becd6a7ef6262e2f92d8359"
+    },
+    "profession_extensions/civilian_pilot@O-T3": {
+      "scope": "O-T3",
+      "sha256": "456ac37e481a5aa90f4aaf862eb81836cee0070bbcac79cf9126d78bfe0ae512"
+    },
+    "profession_extensions/airfield_worker@O-T3": {
+      "scope": "O-T3",
+      "sha256": "aa305a2e338bd51f9aa0b2e7f374a393c281e8b7fad449b001c9d157b89cd4ff"
+    },
+    "profession_extensions/passenger_rail_conductor@O-T5": {
+      "scope": "O-T5",
+      "sha256": "6b33c7e6522e007c19c7f83c449ef2290dde8b022bc15783ada82129164d05e2"
+    },
+    "profession_extensions/accountant@O-V1": {
+      "scope": "O-V1",
+      "sha256": "ff5b68c3d688346446c3d77a149b1321bc370d27f0e21c0303b2804246b0d923"
+    },
+    "profession_extensions/vocational_instructor@O-V2": {
+      "scope": "O-V2",
+      "sha256": "937e1fb733b732dc3e62501176319321d6630caf965fbf4e47deb6ebd6167178"
+    },
+    "profession_extensions/relief_coordinator@O-V3": {
+      "scope": "O-V3",
+      "sha256": "e8fce64ea38047cdcb716f6376e0c5f2c43c0220cfc149fb9fe52dad705a4956"
+    },
+    "profession_extensions/administrator@O-V4": {
+      "scope": "O-V4",
+      "sha256": "fc961454cac5f1c82dc2ac94bc402daf5ffafc8794eb05a93e5750499618e285"
+    },
+    "profession_extensions/community_mediator@O-V5": {
+      "scope": "O-V5",
+      "sha256": "ca46c75a98e06228d23bf74a6e089489d91c41cde49c2694eb41dc229cd098ef"
+    },
+    "profession_extensions/power_engineer@O-K1": {
+      "scope": "O-K1",
+      "sha256": "610788d6b0a67548cbea5985f51cef1a00cde5c90e6b7ea66e68322c8c3da7c9"
+    },
+    "profession_extensions/communications_operator@O-K3": {
+      "scope": "O-K3",
+      "sha256": "a11abe54249522888b7582862b6b6d2577f183994edb5fff2a0e626f69fec32f"
+    },
+    "profession_extensions/grid_technician@O-K5": {
+      "scope": "O-K5",
+      "sha256": "e1669a10b657b4df31e71fd16e5aed6cc012191fb99da5757a44a2845d11d03d"
+    }
+  }
+}

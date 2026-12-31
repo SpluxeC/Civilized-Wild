@@ -31,6 +31,13 @@ export function digitalProjects(s: Camp) {
   return [...ids].filter((id) => !s.known.includes(id));
 }
 export const motors = [
+  "commercial_freight_vehicle",
+  "refrigerated_freight_vehicle",
+  "electric_car",
+  "electric_bus",
+  "electric_train",
+  "civilian_passenger_aircraft",
+  "civilian_cargo_aircraft",
   "civilian_car",
   "civilian_truck",
   "civilian_bus",
@@ -99,12 +106,15 @@ export function vehicle(s: Camp, id: string, b: Building, repair = false) {
 // Use nearby staging stock first, retaining its origin for cancellation.
 export function stage(s: Camp, j: Project, i: number) {
   const cost = Object.fromEntries(
-    Object.entries(j.cost).filter(([k]) => !mounted(k)),
+    Object.entries(j.cost).filter(
+      ([k]) => !mounted(k) && k !== "rail_freight_wagon",
+    ),
   );
   if (j.kind === "operations" && j.station === "farmland")
     delete cost.refined_transport_fuel;
   const yard =
-    j.kind === "facilities" &&
+    (j.kind === "facilities" ||
+      (j.era === "Digital" && j.kind === "recipes")) &&
     s.sites.find(
       (b) => b.id === "factory_yard" && active(b) && distance(i, b.i) <= 8,
     );
@@ -313,29 +323,66 @@ export function drive(s: Camp, b: Building | undefined, a: Action) {
     v.hp = Math.min(10000, v.hp + 2000);
     return;
   }
-  const air = v.id === aircraft,
-    bus = v.id === "civilian_bus";
+  const jet = [
+      "civilian_passenger_aircraft",
+      "civilian_cargo_aircraft",
+    ].includes(v.id),
+    air = jet || v.id === aircraft,
+    rail = v.id === "electric_train",
+    ev = v.id.startsWith("electric_"),
+    bus = [
+      "civilian_bus",
+      "civilian_passenger_aircraft",
+      "electric_bus",
+      "electric_train",
+    ].includes(v.id);
+  if (a.type === "chargeVehicle") {
+    check(
+      s.digital && ev && !v.charged,
+      "Choose a discharged electric vehicle",
+    );
+    const charger = rail
+      ? b
+      : s.sites.find(
+          (x) =>
+            x.id === "charging_depot" && active(x) && distance(x.i, b.i) <= 6,
+        );
+    check(charger, "Build a charging depot within six tiles");
+    draw(s, charger, rail ? 10 : bus ? 8 : 5, true, true);
+    time(s, 60);
+    v.charged = true;
+    return;
+  }
+  if (ev) check(v.charged, "Charge the vehicle first");
   const dest = s.sites.find(
     (x) => x.i === a.slot && x.id === b.id && x !== b && active(x),
   );
   check(
     dest &&
       v.hp > 4000 &&
-      (air ? b.id === "hangar" : b.id === "vehicle_garage"),
+      (jet
+        ? b.id === "civilian_aircraft_service_hangar"
+        : rail
+          ? b.id === "electric_rail_service_depot"
+          : air
+            ? b.id === "hangar"
+            : b.id === "vehicle_garage"),
     "Choose another working destination and a serviceable vehicle",
   );
-  const length = air ? distance(b.i, dest.i) : route(s, b, dest, "motor_road");
+  const length = air
+    ? distance(b.i, dest.i)
+    : route(s, b, dest, rail ? "railway_track" : "motor_road");
   check(Number.isFinite(length), "No continuous motor road");
   if (air)
     check(
       s.sites.some(
         (x) =>
-          x.id === "airfield" &&
+          x.id === (jet ? "modern_airport_terminal" : "airfield") &&
           active(x) &&
           distance(b.i, x.i) <= 8 &&
           s.sites.some(
             (y) =>
-              y.id === "airfield" &&
+              y.id === (jet ? "modern_airport_terminal" : "airfield") &&
               y !== x &&
               active(y) &&
               distance(dest.i, y.i) <= 8,
@@ -393,18 +440,37 @@ export function drive(s: Camp, b: Building | undefined, a: Action) {
       load.reduce(
         (m, l) => m + data.items[l.id as keyof typeof data.items].grams * l.n,
         0,
-      ) <= (v.id === "civilian_truck" ? 240000 : air ? 100000 : 50000),
+      ) <=
+        ([
+          "civilian_truck",
+          "commercial_freight_vehicle",
+          "refrigerated_freight_vehicle",
+          "civilian_cargo_aircraft",
+        ].includes(v.id)
+          ? 240000
+          : air
+            ? 100000
+            : 50000),
       "Reduce cargo weight",
     );
     s.town.stock[b.i] = [];
   }
   take(s, {
-    refined_transport_fuel: (air ? 3 : 1) + Math.floor(length / 16),
+    ...(ev
+      ? {}
+      : {
+          refined_transport_fuel:
+            (jet ? 5 : air ? 3 : 1) + Math.floor(length / 16),
+        }),
     ...(bus ? { transfer_ticket: 1 } : {}),
   });
   s.civic.budget -= pay;
   time(s, minutes);
   if (air) check(weather(s) !== "Rain", "Flight interrupted by weather");
+  if (v.id === "refrigerated_freight_vehicle")
+    for (const lot of load)
+      if (data.items[lot.id as keyof typeof data.items].life)
+        lot.until += Math.floor(minutes / 2);
   if (!bus) check(put(s, dest, load), "Destination full");
   const stop = s.town.roads.find(
     (t) =>
@@ -418,7 +484,8 @@ export function drive(s: Camp, b: Building | undefined, a: Action) {
   if (bus) rider!.at = stop;
   v.at = dest.i;
   v.hp = Math.max(0, v.hp - 100 - length);
-  s.pollution += air ? 4 : 2;
+  if (ev) v.charged = false;
+  else s.pollution += air ? 4 : 2;
   if (!air && !bus) {
     b.partner = dest.i;
     dest.partner = b.i;

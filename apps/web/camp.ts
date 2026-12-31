@@ -1,4 +1,10 @@
 import {
+  controls as services12,
+  online,
+  digitalFleet,
+  onGrid,
+} from "../../packages/simulation/digital.ts";
+import {
   utilityDescriptions,
   digitalGate,
   digitalProjects,
@@ -78,7 +84,11 @@ import {
 } from "../../packages/simulation/survival.ts";
 import { type Frame, x, z } from "../../packages/simulation/world.ts";
 export type Live = Frame & { camp: Camp; error: string };
+const digitalNames = new Map(
+  jobs.filter((j) => j.era === "Digital").map((j) => [j.id, j.name]),
+);
 const title = (s: string) =>
+  digitalNames.get(s) ??
   s.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 const list = (d: Record<string, number>) =>
   Object.entries(d)
@@ -176,6 +186,7 @@ export function controls(
       "Craft",
       "Build",
       "Study",
+      ...(s.digital ? ["Digital"] : []),
       ...(s.mechanized ? ["Motor"] : []),
       ...(s.industrial ? ["Industry"] : []),
       ...(s.renaissance ? ["Research"] : []),
@@ -229,11 +240,15 @@ export function controls(
             (t) => (staged(t) || mounted(t) ? "On site " : "Equip ") + title(t),
           )
           .join(", "),
-        j.era === "Mechanized" && electric.includes(j.station)
-          ? "Electricity " + Math.ceil(j.minutes / 45) + " plus losses"
-          : powered.includes(j.station)
-            ? "Power " + Math.ceil(j.minutes / 30) + " plus transmission losses"
-            : "",
+        j.era === "Digital" && onGrid(j.station)
+          ? "Electricity " + Math.ceil(j.minutes / 120) + " plus losses"
+          : j.era === "Mechanized" && electric.includes(j.station)
+            ? "Electricity " + Math.ceil(j.minutes / 45) + " plus losses"
+            : powered.includes(j.station)
+              ? "Power " +
+                Math.ceil(j.minutes / 30) +
+                " plus transmission losses"
+              : "",
         j.station !== "hand" ? title(j.station) : "",
         j.minutes + " min",
         extra,
@@ -296,21 +311,23 @@ export function controls(
                         : s.approved
                           ? "Welcome to the Neolithic"
                           : "Life in the valley",
-          s.mechanized
-            ? "Start with D-K4 imports or local feedstocks. Use Industry to fire a power station, connect it through a grid substation and staff services in Town. Motor handles road and air transport. Stage heavy building components in a factory yard within eight tiles."
-            : s.industrial
-              ? "Smelt steel with iron and fuel. Build a steam workshop, fire it in Industry and craft standardized parts. Use Town for public services. Age tracks Mechanized entry."
-              : s.renaissance
-                ? "Research with residents at an academy or workshop. Use Trade at an exchange office with a standard contract. Start Industrial entry under Age."
-                : s.medieval
-                  ? "Refine iron and fuel into steel. Use an iron workshop to make specialist tools and the guild workbench. Town offers training and public services. Age tracks Renaissance progress."
-                  : s.iron
-                    ? "Gather iron and limestone at outcrops or glass feedstock at the river. Load heavy building materials into a cart in Trade. Construction draws from cargo first. Use Town to fund services."
-                    : s.bronze
-                      ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
-                      : s.approved
-                        ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
-                        : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
+          s.digital
+            ? "Open Digital to collect renewable power, connect a lab and run fixed robotic workcells. Study at the applied engineering laboratory. Age lists optional projects for the final sandbox."
+            : s.mechanized
+              ? "Start with D-K4 imports or local feedstocks. Use Industry to fire a power station, connect it through a grid substation and staff services in Town. Motor handles road and air transport. Stage heavy building components in a factory yard within eight tiles."
+              : s.industrial
+                ? "Smelt steel with iron and fuel. Build a steam workshop, fire it in Industry and craft standardized parts. Use Town for public services. Age tracks Mechanized entry."
+                : s.renaissance
+                  ? "Research with residents at an academy or workshop. Use Trade at an exchange office with a standard contract. Start Industrial entry under Age."
+                  : s.medieval
+                    ? "Refine iron and fuel into steel. Use an iron workshop to make specialist tools and the guild workbench. Town offers training and public services. Age tracks Renaissance progress."
+                    : s.iron
+                      ? "Gather iron and limestone at outcrops or glass feedstock at the river. Load heavy building materials into a cart in Trade. Construction draws from cargo first. Use Town to fund services."
+                      : s.bronze
+                        ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
+                        : s.approved
+                          ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
+                          : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
         );
       html += row(
         "Controls",
@@ -353,6 +370,7 @@ export function controls(
               ? action("Track wildlife", { type: "observe", i: c.i })
               : "";
           const job = definition(id);
+          if (job.era === "Digital" && !s.digital) continue;
           if (job.era === "Mechanized" && !s.mechanized) continue;
           if (job.era === "Industrial" && !s.industrial) continue;
           if (job.era === "Renaissance" && !s.renaissance) continue;
@@ -608,6 +626,7 @@ export function controls(
               .filter(
                 (k) =>
                   !items[k]!.wear ||
+                  (s.digital && b.id === "factory_yard" && !items[k]!.slot) ||
                   (b.id === "factory_yard" &&
                     [
                       "refrigeration_unit",
@@ -643,6 +662,7 @@ export function controls(
       for (const b of s.sites.filter((v) => distance(at, v.i) <= 3)) {
         const operations = jobs.filter(
           (j) =>
+            (j.era !== "Digital" || s.digital) &&
             (j.era !== "Mechanized" || s.mechanized) &&
             (j.era !== "Industrial" || s.industrial) &&
             (j.era !== "Renaissance" || s.renaissance) &&
@@ -802,13 +822,22 @@ export function controls(
         if (open)
           for (const j of jobs.filter(
             (j) =>
-              ((s.mechanized &&
-                j.era === "Mechanized" &&
+              ((s.digital &&
+                j.era === "Digital" &&
                 [
-                  "industrial_research_institute",
+                  "university",
+                  "computing_laboratory",
                   "applied_engineering_laboratory",
                 ].includes(b.id) &&
+                !j.cost.agricultural_harvester &&
                 !j.tools.some(mounted)) ||
+                (s.mechanized &&
+                  j.era === "Mechanized" &&
+                  [
+                    "industrial_research_institute",
+                    "applied_engineering_laboratory",
+                  ].includes(b.id) &&
+                  !j.tools.some(mounted)) ||
                 j.era === "Renaissance" ||
                 (s.industrial &&
                   j.era === "Industrial" &&
@@ -903,6 +932,7 @@ export function controls(
             .filter(
               (id) =>
                 (s.iron || definition(id).era !== "Iron") &&
+                (s.digital || definition(id).era !== "Digital") &&
                 (s.mechanized || definition(id).era !== "Mechanized") &&
                 (s.industrial || definition(id).era !== "Industrial") &&
                 (s.renaissance || definition(id).era !== "Renaissance"),
@@ -1027,6 +1057,74 @@ export function controls(
           );
         }
       }
+    } else if (page === "Digital") {
+      html += row(
+        "Digital Era · 1995–1999",
+        "The sandbox continues. All Digital studies are optional. Use Study at an applied engineering laboratory or delegate in Research. Industry and Digital share power lines and distribution hubs.",
+      );
+      html += row(
+        "Power and communications",
+        "Collect wind or daylight solar power once per six hours. Connect a network exchange to a computer lab using adjoining footprints or data segments. Both need electricity. Computer lab research pauses offline. Carry a feature phone near a live tower to check the 2G bulletin. A linked administration office can transfer coins from the pack to the town budget using an account record.",
+      );
+      html += row(
+        "Production and water",
+        "Stage heavy inputs at a factory yard within eight tiles. For robotic production deposit six standardized parts and two advanced structural materials at the automated factory and bring a calibration instrument. Five staffed water visits at the reuse plant provide ten wastewater units. Connect sanitation works via sewer for recovery. Reclaimed water can irrigate crops.",
+      );
+      for (const b of s.sites.filter((x) => x.hp > 4000)) {
+        const name = title(b.id) + " · " + x(b.i) + ", " + z(b.i);
+        if (b.id === "modern_water_reuse_plant")
+          html += row(name, (b.waste ?? 0) + " wastewater collected");
+        if (!Object.hasOwn(services12, b.id)) continue;
+        let info =
+          (b.charge !== undefined
+            ? ((b.untilPower ?? 0) > s.minute ? b.charge : 0) +
+              " units remaining · "
+            : "") +
+          (distance(b.i, at) <= 3 ? "In reach" : "Move within three tiles");
+        if (
+          b.id === "communications_tower" &&
+          distance(b.i, at) <= 12 &&
+          online(s, b) &&
+          count(s, "connected_device")
+        )
+          info +=
+            " · 2G bulletin · " +
+            s.sites.filter((x) => x.hp <= 4000).length +
+            " facilities down · " +
+            s.studies.filter((t) => t.remaining).length +
+            " studies active";
+        if (online(s, b))
+          info += " · Online for " + (b.servedUntil! - s.minute) + " min";
+        if ((b.servedUntil ?? 0) > s.minute) {
+          if (b.id === "environmental_monitoring_center")
+            info +=
+              " · In six hours " + weather({ ...s, minute: s.minute + 360 });
+          if (b.id === "utility_monitoring_station" && online(s, b))
+            info +=
+              " · Stored and generated " +
+              s.sites.reduce(
+                (v, x) =>
+                  v +
+                  (x.hp > 4000 && (x.untilPower ?? 0) > s.minute
+                    ? (x.charge ?? 0)
+                    : 0),
+                0,
+              );
+          if (b.id === "modern_fulfillment_warehouse" && online(s, b))
+            info +=
+              " · " +
+              (s.town.stock[b.i] ?? [])
+                .map((l) => l.n + " " + items[l.id]!.name)
+                .join(", ");
+        }
+        html += row(
+          name,
+          info,
+          distance(b.i, at) <= 3
+            ? action(services12[b.id]!, { type: "operateDigital", i: b.i })
+            : "",
+        );
+      }
     } else if (page === "Motor") {
       html += row(
         "Road and air transport",
@@ -1047,9 +1145,24 @@ export function controls(
             ? action("Maintain", { type: "maintain", i: b.i, option: v.uid })
             : "",
         );
+        if (v.id.startsWith("electric_"))
+          html += row(
+            title(v.id),
+            v.charged
+              ? "Charged for one journey"
+              : "Needs a charging depot within six tiles or a powered rail depot",
+            near && !v.charged
+              ? action("Charge", {
+                  type: "chargeVehicle",
+                  i: b.i,
+                  option: v.uid,
+                })
+              : "",
+          );
         if (
           near &&
           [
+            ...digitalFleet,
             "civilian_car",
             "civilian_truck",
             "civilian_bus",
@@ -1059,17 +1172,27 @@ export function controls(
           for (const dest of s.sites.filter(
             (d) => d.id === b.id && d !== b && d.hp > 4000,
           )) {
-            const air = b.id === "hangar",
+            const air =
+                b.id === "hangar" ||
+                b.id === "civilian_aircraft_service_hangar",
               length = air
                 ? distance(b.i, dest.i)
-                : route(s, b, dest, "motor_road");
+                : route(
+                    s,
+                    b,
+                    dest,
+                    v.id === "electric_train" ? "railway_track" : "motor_road",
+                  );
             html += row(
               title(dest.id) + " → " + x(dest.i) + ", " + z(dest.i),
               Number.isFinite(length)
                 ? length +
                     " tiles · " +
-                    ((air ? 3 : 1) + Math.floor(length / 16)) +
-                    " refined fuel"
+                    (v.id.startsWith("electric_")
+                      ? "one charge"
+                      : (air ? (b.id === "hangar" ? 3 : 5) : 1) +
+                        Math.floor(length / 16) +
+                        " refined fuel")
                 : "Disconnected",
               Number.isFinite(length)
                 ? s.town.people
@@ -1212,6 +1335,38 @@ export function controls(
             );
           }
       }
+    } else if (page === "Age" && s.digital) {
+      html += row(
+        "Digital Era · Final sandbox",
+        "Digital entry complete. " +
+          s.known.length +
+          " / 360 studies completed. Continue building and researching at your own pace. There is no next age or required victory.",
+      );
+      const goals = [
+        ["Renewables", "wind_generation_station", "solar_generation_station"],
+        ["Telecommunications", "computing_laboratory", "communications_tower"],
+        [
+          "Circular industry",
+          "modern_recycling_center",
+          "component_recovery_testing_center",
+        ],
+        ["Automated production", "automated_factory"],
+        ["Health", "modern_hospital", "outpatient_clinic"],
+        ["Higher education", "university", "vocational_campus"],
+      ];
+      html += row(
+        "Optional projects",
+        goals
+          .map(
+            ([label, ...ids]) =>
+              (s.sites.some(
+                (b) => ids.includes(b.id) && b.hp > 4000 && b.operated,
+              )
+                ? "✓ "
+                : "○ ") + label,
+          )
+          .join("<br>"),
+      );
     } else if (page === "Age") {
       const next = s.mechanized
           ? digitalGate
@@ -1394,21 +1549,23 @@ export function controls(
         html +=
           "<p>" +
           s.known.length +
-          (s.mechanized
-            ? " / 320 studied · "
-            : s.industrial
-              ? " / 280 studied · "
-              : s.renaissance
-                ? " / 240 studied · "
-                : s.medieval
-                  ? " / 200 studied · "
-                  : s.iron
-                    ? " / 160 studied · "
-                    : s.bronze
-                      ? " / 120 studied · "
-                      : s.approved
-                        ? " / 80 studied · "
-                        : " / 40 studied · ") +
+          (s.digital
+            ? " / 360 studied · "
+            : s.mechanized
+              ? " / 320 studied · "
+              : s.industrial
+                ? " / 280 studied · "
+                : s.renaissance
+                  ? " / 240 studied · "
+                  : s.medieval
+                    ? " / 200 studied · "
+                    : s.iron
+                      ? " / 160 studied · "
+                      : s.bronze
+                        ? " / 120 studied · "
+                        : s.approved
+                          ? " / 80 studied · "
+                          : " / 40 studied · ") +
           s.known.join(", ") +
           "</p>";
       const available = (j: Project) =>
@@ -1418,6 +1575,7 @@ export function controls(
           (j) =>
             j.kind === kind &&
             (j.era === "Prehistoric" || s.approved) &&
+            (j.era !== "Digital" || s.digital) &&
             (j.era !== "Mechanized" || s.mechanized) &&
             (j.era !== "Industrial" || s.industrial) &&
             (j.era !== "Renaissance" || s.renaissance) &&

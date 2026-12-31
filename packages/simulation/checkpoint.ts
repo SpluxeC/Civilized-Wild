@@ -97,6 +97,8 @@ const site = z
         "shipyard_upgrade",
         "aqueduct_upgrade",
         "ventilated_dwelling_upgrade",
+        "efficient_dwelling_upgrade",
+        "efficient_utility_upgrade",
       ])
       .optional(),
     studied: z.boolean().optional(),
@@ -104,6 +106,7 @@ const site = z
     ready: n.optional(),
     matures: n.optional(),
     vessel: n.optional(),
+    waste: n.max(40).optional(),
     charge: n.max(24).optional(),
     untilPower: n.optional(),
     chilled: n.optional(),
@@ -159,6 +162,10 @@ const site = z
         "powered_farm_cycle",
         "tractor_farm_cycle",
         "mechanized_harvest_cycle",
+        "modern_protected_crop_cycle",
+        "controlled_growing_crop_cycle",
+        "urban_garden_harvest",
+        "rooftop_crop_harvest",
       ])
       .optional(),
     planted: n.optional(),
@@ -206,6 +213,13 @@ const camp: z.ZodType<Camp> = z.strictObject({
         "steam_locomotive",
         "rail_freight_wagon",
         "passenger_rail_carriage",
+        "commercial_freight_vehicle",
+        "refrigerated_freight_vehicle",
+        "electric_car",
+        "electric_bus",
+        "electric_train",
+        "civilian_passenger_aircraft",
+        "civilian_cargo_aircraft",
         "civilian_car",
         "civilian_truck",
         "civilian_bus",
@@ -216,6 +230,7 @@ const camp: z.ZodType<Camp> = z.strictObject({
       ]),
       uid: n,
       hp: n.max(10000),
+      charged: z.boolean().optional(),
       at: tile,
     }),
   ),
@@ -235,7 +250,9 @@ const camp: z.ZodType<Camp> = z.strictObject({
         const j = definition(t.id, t.option);
         return (
           j?.kind === "technologies" &&
-          ["Renaissance", "Industrial", "Mechanized"].includes(j.era) &&
+          ["Renaissance", "Industrial", "Mechanized", "Digital"].includes(
+            j.era,
+          ) &&
           t.remaining <= j.minutes
         );
       }),
@@ -293,8 +310,8 @@ const camp: z.ZodType<Camp> = z.strictObject({
 });
 const schema = z
   .strictObject({
-    version: z.literal(8),
-    content: z.literal("valley-a11"),
+    version: z.literal(9),
+    content: z.literal("valley-a12"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -334,18 +351,20 @@ export async function decode(raw: string) {
   if (typeof body !== "string" || (await digest(body)) !== checksum)
     throw Error("Damaged save");
   const parsed = JSON.parse(body);
+  if (parsed?.version === 8 && parsed.content === "valley-a11")
+    return schema.parse({ ...parsed, version: 9, content: "valley-a12" });
   if (parsed?.version >= 1 && parsed.version <= 7) parsed.camp.digital = false;
   if (parsed?.version === 7 && parsed.content === "valley-a10")
-    return schema.parse({ ...parsed, version: 8, content: "valley-a11" });
+    return schema.parse({ ...parsed, version: 9, content: "valley-a12" });
   if (parsed?.version >= 1 && parsed.version <= 6)
     Object.assign(parsed.camp, { mechanized: false, pollution: 0, fleet: [] });
   if (parsed?.version === 6 && parsed.content === "valley-a9")
-    return schema.parse({ ...parsed, version: 8, content: "valley-a11" });
+    return schema.parse({ ...parsed, version: 9, content: "valley-a12" });
   if (parsed?.version === 5 && parsed.content === "valley-a8")
     return schema.parse({
       ...parsed,
-      version: 8,
-      content: "valley-a11",
+      version: 9,
+      content: "valley-a12",
       camp: { ...parsed.camp, industrial: false, studies: [] },
     });
   const old = parsed?.version === 1 && parsed.content === "valley-a4";
@@ -353,8 +372,8 @@ export async function decode(raw: string) {
   if (parsed?.version === 4 && parsed.content === "valley-a7")
     return schema.parse({
       ...parsed,
-      version: 8,
-      content: "valley-a11",
+      version: 9,
+      content: "valley-a12",
       camp: {
         ...parsed.camp,
         industrial: false,
@@ -365,8 +384,8 @@ export async function decode(raw: string) {
   if (a6 || old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 8,
-      content: "valley-a11",
+      version: 9,
+      content: "valley-a12",
       camp: {
         ...parsed.camp,
         bronze: old ? false : parsed.camp.bronze,
