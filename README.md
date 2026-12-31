@@ -2,11 +2,26 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A8 · Medieval expansion
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
+
+Resume A4 through A7 saves. The next save writes version 5. The first five ages include 357 items, 327 recipes, 175 facilities, 55 operations and 200 studies.
+
+- **Craft** steel from four iron ingots and three fuel bundles at a steelworking furnace. Make specialist tools and a guild workbench in an Iron workshop. Study M-V1 with a coin in your pack. The demonstration leaves the coin intact. M-K2 and M-K4 require an earlier observation.
+- **Build** heated dwellings for six, large houses for eight and multi-family homes for twelve. Use a heavy wagon to supply large construction projects. Stone arch bridges span water. Supply boards from a vehicle to build a commercial cargo vessel at a dockyard near water. The vessel occupies the berth. Vessel navigation and scheduled coach transport are outside this release.
+- **Village** tracks mill recovery and wind. Mill four grain at a watermill within two tiles of water or a windmill during a windy shift. A nearby available mechanical fitting station halves recovery from 90 to 45 minutes. Water-powered irrigation can draw from a nearby stocked spring every two hours if the pump is beside water. Manual watering remains available.
+- **Woodland** requires a woven basket and a tree outside winter. Grow tree seeds in a nursery. Plant two nursery stocks with one water in managed woodland and allow 30 days before harvesting with an iron or steel axe. Replant after harvesting.
+- **Town** adds ten service profiles across nine facilities. Each visit needs a reachable adult, a funded wage, the listed supplies, remaining daily capacity and time in the worker's shift. Civic hall recreation and administration use separate daily limits.
+- **Age** lists 104 prerequisites for the Renaissance. Complete three of five milestones and advance manually. For example, run a learning hall, complete two visits at an administration hall, and connect a firebreak to one store with two water and a day of durable food per person. Other options are linked steel and specialist production, or a staffed community clinic connected to a used well or stocked urban reservoir.
+
+The sample settlement has a stocked cellar and a funded budget. In Town assign Mira to the learning hall once and the administration hall twice. Then use Age to enter the Renaissance. Run `node tools/renaissance.mjs` after building to verify this sequence and reload. Balance, service thresholds and simplified power cycles remain provisional. Renaissance production belongs to A9.
+
 ## A7 · Iron expansion
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
 
-The verified importer upgrades A4 through A6 saves in memory. The next save writes version 4. The first four ages contain 286 items, 257 recipes, 129 facilities, 48 operations and 160 studies.
+The verified importer upgrades A4 through A6 saves in memory. The next save writes version 5. The first four ages contain 286 items, 257 recipes, 129 facilities, 48 operations and 160 studies.
 
 - **Gather and Craft**. Mine finite iron or limestone at stone outcrops and collect glass feedstock at the river. Caravan imports provide alternatives. Study in the Bronze workshop. Smelt four ore with three fuel bundles at an iron furnace. Use shaped poles for early farm tools. Equip a hoe and sickle together for iron fields.
 - **Trade and Build**. Hitch a handcart (80 kg) or heavy wagon (160 kg) and load building materials. Construction reserves cargo first and returns it to the same vehicle if cancelled. Paved roads and working bridges remove the loaded travel penalty. Place bridges over two water tiles.
@@ -18,7 +33,7 @@ Balance values are provisional. The public budget uses whole coins, one visit pe
 
 ## A6 · Bronze expansion
 
-Resume A4 or A5 saves through the verified importer. The next save uses version 4. The first three eras now offer 216 items, 188 recipes, 92 facilities, 41 operations and 120 studies.
+Resume A4 or A5 saves through the verified importer. The next save uses version 5. The first three eras now offer 216 items, 188 recipes, 92 facilities, 41 operations and 120 studies.
 
 - Gather copper and tin at stone outcrops with a polished pick or keep using Neolithic barter. Smelt copper first, then research B-M2 and combine two copper ingots and one tin ingot with fuel at a bronze furnace.
 - Study B-V1. Mint batches of 12 coins at a treasury, then withdraw them through Stores. Issue rights start at 50 per adult and accrue by one per adult daily. The merchant brings 36 coins and finite stock. Trade near a market. Quotes are provisional whole-coin bids with a one-coin spread.
@@ -32,7 +47,7 @@ Balance values are provisional. The merchant uses fixed quotes, and the caravan 
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
 
-Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 4 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
+Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 5 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
 
 - **Study** now includes 40 Neolithic studies after Neolithic entry. The two eras together have 143 items, 121 recipes, 56 facilities, 28 operations and 80 studies.
 - **Build** a craft bench, pottery kiln and woodworking area. Find clay at the river with an equipped digging stick. Craft boards, joints and roof sections for permanent houses. Each house provides four places. Sleep nearby to demonstrate occupancy.

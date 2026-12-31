@@ -92,6 +92,10 @@ const site = z
     tiles: tiles.min(1),
     hp: n,
     operated: z.boolean().optional(),
+    ready: n.optional(),
+    matures: n.optional(),
+    vessel: n.optional(),
+    sessions: n.optional(),
     harvested: z.boolean().optional(),
     herd: z
       .strictObject({
@@ -127,6 +131,11 @@ const site = z
         "orchard_harvest",
         "iron_field_harvest",
         "graded_seed_harvest",
+        "improved_implement_harvest",
+        "horticulture_nursery_growth",
+        "specialty_garden_harvest",
+        "woodland_nursery_growth",
+        "community_garden_harvest",
       ])
       .optional(),
     planted: n.optional(),
@@ -157,6 +166,7 @@ const camp: z.ZodType<Camp> = z.strictObject({
   energy: n,
   health: n,
   approved: z.boolean(),
+  renaissance: z.boolean(),
   medieval: z.boolean(),
   civic: z.strictObject({
     rates: z.strictObject({
@@ -209,8 +219,8 @@ const camp: z.ZodType<Camp> = z.strictObject({
 });
 const schema = z
   .strictObject({
-    version: z.literal(4),
-    content: z.literal("valley-a7"),
+    version: z.literal(5),
+    content: z.literal("valley-a8"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -252,14 +262,22 @@ export async function decode(raw: string) {
   const parsed = JSON.parse(body);
   const old = parsed?.version === 1 && parsed.content === "valley-a4";
   const a6 = parsed?.version === 3 && parsed.content === "valley-a6";
+  if (parsed?.version === 4 && parsed.content === "valley-a7")
+    return schema.parse({
+      ...parsed,
+      version: 5,
+      content: "valley-a8",
+      camp: { ...parsed.camp, renaissance: false },
+    });
   if (a6 || old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 4,
-      content: "valley-a7",
+      version: 5,
+      content: "valley-a8",
       camp: {
         ...parsed.camp,
         bronze: old ? false : parsed.camp.bronze,
+        renaissance: false,
         medieval: false,
         civic: civic(),
         iron: a6 ? parsed.camp.iron : false,

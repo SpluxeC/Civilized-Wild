@@ -232,8 +232,8 @@ export async function launch(save?: Load, guided = false) {
       inLesson = false,
       closing = false;
     const checkpoint = (): Checkpoint => ({
-      version: 4,
-      content: "valley-a7",
+      version: 5,
+      content: "valley-a8",
       saved: Date.now(),
       camp: state.camp,
       at: state.at,
@@ -674,6 +674,7 @@ export async function launch(save?: Load, guided = false) {
           report("Free play started. Use Camp → Age to track your progress.");
         }
         if (
+          prior.camp.renaissance !== f.camp.renaissance ||
           prior.camp.medieval !== f.camp.medieval ||
           prior.camp.iron !== f.camp.iron ||
           prior.camp.bronze !== f.camp.bronze ||
@@ -715,15 +716,17 @@ export async function launch(save?: Load, guided = false) {
       if (selected >= 0) inspect(selected);
       if (f.error && !journal.active()) say(f.error);
       el("era").textContent =
-        (f.camp.medieval
-          ? "Medieval"
-          : f.camp.iron
-            ? "Iron"
-            : f.camp.bronze
-              ? "Bronze"
-              : f.camp.approved
-                ? "Neolithic"
-                : "Prehistoric") +
+        (f.camp.renaissance
+          ? "Renaissance"
+          : f.camp.medieval
+            ? "Medieval"
+            : f.camp.iron
+              ? "Iron"
+              : f.camp.bronze
+                ? "Bronze"
+                : f.camp.approved
+                  ? "Neolithic"
+                  : "Prehistoric") +
         " · " +
         seed;
       panel.dataset.at = String(f.at);

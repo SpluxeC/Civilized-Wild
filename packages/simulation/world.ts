@@ -206,7 +206,9 @@ export function explore(
       !(
         world.cells.get(at)?.water &&
         restore.camp?.sites.some(
-          (b) => b.id === "bridge" && b.tiles.includes(at),
+          (b) =>
+            ["bridge", "stone_arch_bridge"].includes(b.id) &&
+            b.tiles.includes(at),
         )
       )
     )

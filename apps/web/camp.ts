@@ -1,8 +1,15 @@
 import {
+  renaissanceGate,
+  renaissanceProjects,
+  renaissanceEvidence,
+  windy,
+} from "../../packages/simulation/medieval.ts";
+import {
   medievalGate,
   medievalProjects,
   medievalEvidence,
   services,
+  visitKey,
   supplies,
   wage,
 } from "../../packages/simulation/iron.ts";
@@ -183,6 +190,7 @@ export function controls(
           : j.id === "P-A3"
             ? "Track wildlife first"
             : "",
+        j.observation ? "Observe a resource first" : "",
         cost && "Uses " + cost,
         j.tools.length ? "Equip " + j.tools.join(", ") : "",
         j.station !== "hand" ? title(j.station) : "",
@@ -219,22 +227,26 @@ export function controls(
         );
       else
         html += row(
+          s.renaissance
+            ? "Welcome to the Renaissance"
+            : s.medieval
+              ? "Welcome to the Medieval Age"
+              : s.iron
+                ? "Welcome to the Iron Age"
+                : s.bronze
+                  ? "Welcome to the Bronze Age"
+                  : s.approved
+                    ? "Welcome to the Neolithic"
+                    : "Life in the valley",
           s.medieval
-            ? "Welcome to the Medieval Age"
+            ? "Refine iron and fuel into steel. Use an iron workshop to make specialist tools and the guild workbench. Town offers training and public services. Age tracks Renaissance progress."
             : s.iron
-              ? "Welcome to the Iron Age"
+              ? "Gather iron and limestone at outcrops or glass feedstock at the river. Load heavy building materials into a cart in Trade. Construction draws from cargo first. Use Town to fund services."
               : s.bronze
-                ? "Welcome to the Bronze Age"
+                ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
                 : s.approved
-                  ? "Welcome to the Neolithic"
-                  : "Life in the valley",
-          s.iron
-            ? "Gather iron and limestone at outcrops or glass feedstock at the river. Load heavy building materials into a cart in Trade. Construction draws from cargo first. Use Town to fund services."
-            : s.bronze
-              ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
-              : s.approved
-                ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
-                : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
+                  ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
+                  : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
         );
       html += row(
         "Controls",
@@ -277,6 +289,7 @@ export function controls(
               ? action("Track wildlife", { type: "observe", i: c.i })
               : "";
           const job = definition(id);
+          if (job.era === "Medieval" && !s.medieval) continue;
           if (job.era === "Iron" && !s.iron) continue;
           if (job.era === "Bronze" && !s.bronze) continue;
           if (job.era === "Neolithic" && !s.approved) continue;
@@ -553,11 +566,46 @@ export function controls(
       for (const b of s.sites.filter((v) => distance(at, v.i) <= 3)) {
         const operations = jobs.filter(
           (j) =>
+            (j.era !== "Medieval" || s.medieval) &&
             (j.era !== "Iron" || s.iron) &&
             (j.era !== "Bronze" || s.bronze) &&
             j.kind === "operations" &&
             j.buildings.includes(b.id),
         );
+        if (b.id === "urban_reservoir")
+          html += row(
+            "Urban reservoir",
+            "Supply four water through an aqueduct within five tiles for one day.",
+            action("Stock reservoir", { type: "reservoir", i: b.i }),
+          );
+        if (b.id === "managed_woodland" && b.matures === undefined)
+          html += row(
+            "Plant woodland",
+            "Collect seeds at a tree outside winter, raise them in a nursery and plant two stocks with one water.",
+            action("Plant stand", { type: "plantTrees", i: b.i }),
+          );
+        if (b.matures !== undefined)
+          html += row(
+            "Managed trees",
+            Math.max(0, Math.ceil((b.matures - s.minute) / 1440)) +
+              " days to maturity",
+          );
+        if (b.id === "dockyard")
+          html += row(
+            "Dockyard",
+            b.vessel
+              ? "Berthed vessel #" + b.vessel
+              : "Empty berth. Load boards into a cart and craft a vessel beside water.",
+          );
+        if (["watermill", "windmill"].includes(b.id))
+          html += row(
+            title(b.id),
+            "Craft flour with four grain. Watermills require nearby water. Wind is " +
+              (windy(s) ? "available" : "calm") +
+              ". Recovery " +
+              Math.max(0, (b.ready ?? 0) - s.minute) +
+              " min.",
+          );
         if (!operations.length) continue;
         html += row(
           title(b.id) + " · " + x(b.i) + ", " + z(b.i),
@@ -751,58 +799,68 @@ export function controls(
             "File one household register yourself in 60 minutes.",
             action("File register", { type: "register", i: b.i }),
           );
-        const r = services.find((r) => r.facility_id === b.id);
-        if (!r) continue;
-        html += row(
-          title(b.id) +
-            " · " +
-            (c.visits[b.i] ?? 0) +
-            " / " +
-            r.nominal_units_per_day +
-            " visits",
-          list(supplies[b.id]!) +
-            " · " +
-            wage(r) +
-            " coins · " +
-            r.worker_minutes_per_unit +
-            " min plus travel",
-          s.town.people
-            .map((p) =>
-              action(
-                "Assign " + p.name + " · " + (c.purses[p.id] ?? 0) + " coins",
-                { type: "service", person: p.id, i: b.i },
-              ),
-            )
-            .join(""),
-        );
+        for (const r of services.filter((r) => r.facility_id === b.id)) {
+          html += row(
+            title(b.id) +
+              " · " +
+              (c.visits[visitKey(b, r.category)] ?? 0) +
+              " / " +
+              r.nominal_units_per_day +
+              " visits",
+            title(r.category) +
+              " · " +
+              list(supplies[b.id]!) +
+              " · " +
+              wage(r) +
+              " coins · " +
+              r.worker_minutes_per_unit +
+              " min plus travel",
+            s.town.people
+              .map((p) =>
+                action(
+                  "Assign " + p.name + " · " + (c.purses[p.id] ?? 0) + " coins",
+                  { type: "service", role: r.category, person: p.id, i: b.i },
+                ),
+              )
+              .join(""),
+          );
+        }
       }
     } else if (page === "Age") {
-      const next = s.iron
-          ? medievalGate
-          : s.bronze
-            ? ironGate
-            : s.approved
-              ? bronzeGate
-              : gate,
-        missing = s.iron
-          ? medievalProjects(s)
-          : s.bronze
-            ? ironProjects(s)
-            : s.approved
-              ? bronzeProjects(s)
-              : projects(s),
-        met = s.iron
-          ? medievalEvidence(s)
-          : s.bronze
-            ? ironEvidence(s)
-            : s.approved
-              ? bronzeEvidence(s)
-              : evidence(s);
+      const next = s.medieval
+          ? renaissanceGate
+          : s.iron
+            ? medievalGate
+            : s.bronze
+              ? ironGate
+              : s.approved
+                ? bronzeGate
+                : gate,
+        missing = s.medieval
+          ? renaissanceProjects(s)
+          : s.iron
+            ? medievalProjects(s)
+            : s.bronze
+              ? ironProjects(s)
+              : s.approved
+                ? bronzeProjects(s)
+                : projects(s),
+        met = s.medieval
+          ? renaissanceEvidence(s)
+          : s.iron
+            ? medievalEvidence(s)
+            : s.bronze
+              ? ironEvidence(s)
+              : s.approved
+                ? bronzeEvidence(s)
+                : evidence(s);
       html += row(
         s.bronze
           ? s.iron
             ? s.medieval
-              ? "Medieval Age"
+              ? s.renaissance
+                ? "Renaissance"
+                : "Renaissance entry"
               : "Medieval entry"
             : "Iron entry"
           : s.approved
@@ -820,7 +878,10 @@ export function controls(
         s.bronze
           ? s.iron
             ? s.medieval
-              ? "Medieval entry complete."
+              ? s.renaissance
+                ? "Renaissance entry complete."
+                : "Medieval entry complete." +
+                  action("Enter the Renaissance", { type: "renaissance" })
               : "Iron entry complete." +
                 action("Enter the Medieval Age", { type: "medieval" })
             : "Bronze entry complete." +
@@ -829,7 +890,12 @@ export function controls(
             ? action("Enter the Bronze Age", { type: "bronze" })
             : action("Enter the Neolithic", { type: "advance" }),
       );
-      if (s.iron)
+      if (s.medieval)
+        html += row(
+          "Renaissance evidence",
+          "Smelt steel and make specialist tools or guild equipment within ten connected tiles. Staff a community clinic linked to a used well or stocked reservoir. Run a learning or guild hall. Connect a firebreak or watchtower to one food store, cellar, warehouse, granary or communal store with a day of lasting food and two water per person. Complete two administration visits at one civic or administration hall.",
+        );
+      if (s.iron && !s.medieval)
         html += row(
           "Medieval evidence",
           "Smelt iron and make an iron hand tool. Provide clinic or washhouse care. Cross a paved road or bridge carrying cart cargo. File a household register or operate an administrative service. Smoke food or make dry rations twice. Keep facilities repaired.",
@@ -894,13 +960,15 @@ export function controls(
         html +=
           "<p>" +
           s.known.length +
-          (s.iron
-            ? " / 160 studied · "
-            : s.bronze
-              ? " / 120 studied · "
-              : s.approved
-                ? " / 80 studied · "
-                : " / 40 studied · ") +
+          (s.medieval
+            ? " / 200 studied · "
+            : s.iron
+              ? " / 160 studied · "
+              : s.bronze
+                ? " / 120 studied · "
+                : s.approved
+                  ? " / 80 studied · "
+                  : " / 40 studied · ") +
           s.known.join(", ") +
           "</p>";
       const available = (j: Project) =>
@@ -910,6 +978,7 @@ export function controls(
           (j) =>
             j.kind === kind &&
             (j.era === "Prehistoric" || s.approved) &&
+            (j.era !== "Medieval" || s.medieval) &&
             (j.era !== "Iron" || s.iron) &&
             (j.era !== "Bronze" || s.bronze) &&
             !s.known.includes(j.id),

@@ -14,7 +14,7 @@ try {
   page.on("pageerror", (error) => errors.push(error));
   const response = await page.goto(url.href);
   assert(response?.ok(), String(response?.status()));
-  await page.getByText("Iron expansion • A7").waitFor();
+  await page.getByText("Medieval expansion • A8").waitFor();
   await page.click("#learn");
   await page.getByText("Lesson 1 of 146", { exact: true }).waitFor();
   await page.locator("#camp article button.primary").first().click();
