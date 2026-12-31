@@ -2,6 +2,23 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A10 · Industrial expansion
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
+
+The importer accepts A4 through A9 worlds. New saves use version 7. The first seven ages include 492 items, 464 recipes, 256 facilities and upgrades, 69 operations and 280 studies.
+
+**Try the A10 sample** through Resume and import. The settlement on seed 3 has studied all seven ages and operated a steelworks. In Industry, fire the steam workshop with two fuel bundles and two water. In Craft, begin and finish the standardized machine part. In Town, assign Mira once each to the industrial research institute and pumping station. Open Age and confirm Mechanized entry. The browser test in `tools/mechanized.mjs` checks these steps and reloads the resulting save.
+
+- **Start with steel.** Smelt iron or steel stock using fuel bundles or coal. Coal deposits have five extraction batches. Caravan stops can import coal, cement, steel stock, timber and tree seeds. Use the engineering workshop to make the first steam units and machines. Use wagon cargo alongside the pack for large jobs. Keep production line modules in the pack for the factory hall and floor supports for industrial housing.
+- **Power.** Fire boilers in person. Power expires after a day and refiring replaces unused capacity. Steam travels through up to eight utility corridor tiles. Electricity needs a distribution station between the source and load. Connect adjoining footprints or lay power lines. Jobs consume one unit per started half hour plus one per four link tiles rounded up. Complete work before supply expires. The first eligible source with sufficient capacity serves each request in command order.
+- **Utilities.** Run lighting, cold storage and pumped field care in Industry. Cooling halves spoilage for six hours. Connect irrigation to planted fields via water mains. Staff public services in Town with supplies and wages. Pollution clears hourly and harms health at 24 points. Recycling and sanitation accelerate cleanup. Sewer links to pumps double sanitation's effect.
+- **Transport.** Place track edge to edge between a shed and matching stations. Assemble a locomotive with a wagon or passenger carriage at the shed. Deposit up to 160 kg at a freight station in Stores. Bring a manifest for freight, two water and either one coal or two fuel bundles. Fund a driver, provide a second free adult for a passenger trip and dispatch from Industry. Travel advances settlement time in one command. The train remains at arrival. Repair each vehicle with a standardized part. Steam cargo vessels convert a merchant ship within eight tiles at a waterfront steam dock and remain berthed.
+- **Commerce and research.** Trade steel or standardized parts at the wholesale market with a commercial order per transaction. Institutes offer three concurrent research slots. Use founder Study for vehicle inspections.
+- **Mechanized entry.** Complete the 147 required studies and three of five milestones in Age. Water and training visits count for a day. Freight requires a completed route with intact track and a wholesale transaction. Housing or safety also requires one preserved food and one water per person in a single eligible store.
+
+Power, wages, pollution and service thresholds are provisional. Rail trips are individually dispatched without timetables or animated travel. This stage ends at Mechanized entry.
+
 ## A9 · Renaissance expansion
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)

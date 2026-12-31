@@ -104,6 +104,13 @@ const site = z
     ready: n.optional(),
     matures: n.optional(),
     vessel: n.optional(),
+    charge: n.max(24).optional(),
+    untilPower: n.optional(),
+    chilled: n.optional(),
+    lit: n.optional(),
+    staff: n.optional(),
+    servedUntil: n.optional(),
+    partner: tile.optional(),
     sessions: n.optional(),
     harvested: z.boolean().optional(),
     herd: z
@@ -149,6 +156,7 @@ const site = z
         "mechanical_farm_cycle",
         "protected_crop_cycle",
         "certified_seed_crop_cycle",
+        "powered_farm_cycle",
       ])
       .optional(),
     planted: n.optional(),
@@ -180,6 +188,20 @@ const camp: z.ZodType<Camp> = z.strictObject({
   health: n,
   approved: z.boolean(),
   industrial: z.boolean(),
+  mechanized: z.boolean(),
+  pollution: n,
+  fleet: z.array(
+    z.strictObject({
+      id: z.enum([
+        "steam_locomotive",
+        "rail_freight_wagon",
+        "passenger_rail_carriage",
+      ]),
+      uid: n,
+      hp: n.max(10000),
+      at: tile,
+    }),
+  ),
   studies: z.array(
     z
       .strictObject({
@@ -196,7 +218,7 @@ const camp: z.ZodType<Camp> = z.strictObject({
         const j = definition(t.id, t.option);
         return (
           j?.kind === "technologies" &&
-          j.era === "Renaissance" &&
+          ["Renaissance", "Industrial"].includes(j.era) &&
           t.remaining <= j.minutes
         );
       }),
@@ -254,8 +276,8 @@ const camp: z.ZodType<Camp> = z.strictObject({
 });
 const schema = z
   .strictObject({
-    version: z.literal(6),
-    content: z.literal("valley-a9"),
+    version: z.literal(7),
+    content: z.literal("valley-a10"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -295,11 +317,15 @@ export async function decode(raw: string) {
   if (typeof body !== "string" || (await digest(body)) !== checksum)
     throw Error("Damaged save");
   const parsed = JSON.parse(body);
+  if (parsed?.version >= 1 && parsed.version <= 6)
+    Object.assign(parsed.camp, { mechanized: false, pollution: 0, fleet: [] });
+  if (parsed?.version === 6 && parsed.content === "valley-a9")
+    return schema.parse({ ...parsed, version: 7, content: "valley-a10" });
   if (parsed?.version === 5 && parsed.content === "valley-a8")
     return schema.parse({
       ...parsed,
-      version: 6,
-      content: "valley-a9",
+      version: 7,
+      content: "valley-a10",
       camp: { ...parsed.camp, industrial: false, studies: [] },
     });
   const old = parsed?.version === 1 && parsed.content === "valley-a4";
@@ -307,8 +333,8 @@ export async function decode(raw: string) {
   if (parsed?.version === 4 && parsed.content === "valley-a7")
     return schema.parse({
       ...parsed,
-      version: 6,
-      content: "valley-a9",
+      version: 7,
+      content: "valley-a10",
       camp: {
         ...parsed.camp,
         industrial: false,
@@ -319,8 +345,8 @@ export async function decode(raw: string) {
   if (a6 || old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 6,
-      content: "valley-a9",
+      version: 7,
+      content: "valley-a10",
       camp: {
         ...parsed.camp,
         bronze: old ? false : parsed.camp.bronze,

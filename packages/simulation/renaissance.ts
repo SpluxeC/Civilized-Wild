@@ -21,6 +21,7 @@ export const labs: Record<string, number> = {
   guild_workshop: 1,
   engineering_workshop: 1,
   academy: 2,
+  industrial_research_institute: 3,
   optical_observation_laboratory: 1,
 };
 export const parents: Record<string, string[]> = {
@@ -104,7 +105,12 @@ export function delegate(s: Camp, b: Building | undefined, a: Action) {
       b &&
       b.hp > 4000 &&
       labs[b.id] &&
-      j?.era === "Renaissance" &&
+      (j?.era === "Renaissance" ||
+        (s.industrial &&
+          j?.era === "Industrial" &&
+          !j.tools.some((id) =>
+            ["merchant_ship", "rail_freight_wagon"].includes(id),
+          ))) &&
       j.kind === "technologies",
     "Choose an eligible research institution",
   );

@@ -45,6 +45,7 @@ export const plots = [
   "mechanical_farm_cycle",
   "protected_crop_cycle",
   "certified_seed_crop_cycle",
+  "powered_farm_cycle",
 ];
 export const mature = (a: Animal) => a.age >= 40 && a.health >= 60;
 export function pasture(s: Camp, pen: Building) {

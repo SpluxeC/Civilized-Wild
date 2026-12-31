@@ -14,6 +14,7 @@ import {
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
+import { PointLight } from "@babylonjs/core/Lights/pointLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
@@ -232,8 +233,8 @@ export async function launch(save?: Load, guided = false) {
       inLesson = false,
       closing = false;
     const checkpoint = (): Checkpoint => ({
-      version: 6,
-      content: "valley-a9",
+      version: 7,
+      content: "valley-a10",
       saved: Date.now(),
       camp: state.camp,
       at: state.at,
@@ -406,6 +407,7 @@ export async function launch(save?: Load, guided = false) {
         deer.set(c.i, animal);
       }
     }
+    const lamps = new Map<number, PointLight>();
     const buildings = new Map<number, TransformNode>();
     async function structures() {
       for (const [i, m] of buildings)
@@ -676,6 +678,7 @@ export async function launch(save?: Load, guided = false) {
           report("Free play started. Use Camp → Age to track your progress.");
         }
         if (
+          prior.camp.mechanized !== f.camp.mechanized ||
           prior.camp.industrial !== f.camp.industrial ||
           prior.camp.renaissance !== f.camp.renaissance ||
           prior.camp.medieval !== f.camp.medieval ||
@@ -694,6 +697,34 @@ export async function launch(save?: Load, guided = false) {
       journal.update(f, selected, vertical);
       sun.intensity = weather(f.camp) === "Rain" ? 1.15 : 1.7;
       cells = new Map(f.cells.map((c) => [c.i, c]));
+      const lit = new Set(
+        f.camp.sites
+          .filter(
+            (b) =>
+              b.id === "street_light_network" &&
+              b.hp > 4000 &&
+              (b.lit ?? 0) > f.camp.minute &&
+              cells.get(b.i)?.visible,
+          )
+          .map((b) => b.i),
+      );
+      for (const [i, lamp] of lamps)
+        if (!lit.has(i)) {
+          lamp.dispose();
+          lamps.delete(i);
+        }
+      for (const i of lit)
+        if (!lamps.has(i)) {
+          const lamp = new PointLight(
+            "Street light",
+            center(cells.get(i)!).add(new Vector3(0, 3, 0)),
+            scene,
+          );
+          lamp.diffuse = new Color3(1, 0.79, 0.5);
+          lamp.range = 9;
+          lamp.intensity = 12;
+          lamps.set(i, lamp);
+        }
       const p = center(cells.get(f.at)!);
       if (!moving) {
         avatar.position.copyFrom(p);
@@ -719,19 +750,21 @@ export async function launch(save?: Load, guided = false) {
       if (selected >= 0) inspect(selected);
       if (f.error && !journal.active()) say(f.error);
       el("era").textContent =
-        (f.camp.industrial
-          ? "Industrial"
-          : f.camp.renaissance
-            ? "Renaissance"
-            : f.camp.medieval
-              ? "Medieval"
-              : f.camp.iron
-                ? "Iron"
-                : f.camp.bronze
-                  ? "Bronze"
-                  : f.camp.approved
-                    ? "Neolithic"
-                    : "Prehistoric") +
+        (f.camp.mechanized
+          ? "Mechanized"
+          : f.camp.industrial
+            ? "Industrial"
+            : f.camp.renaissance
+              ? "Renaissance"
+              : f.camp.medieval
+                ? "Medieval"
+                : f.camp.iron
+                  ? "Iron"
+                  : f.camp.bronze
+                    ? "Bronze"
+                    : f.camp.approved
+                      ? "Neolithic"
+                      : "Prehistoric") +
         " · " +
         seed;
       panel.dataset.at = String(f.at);

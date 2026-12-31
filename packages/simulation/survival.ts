@@ -101,6 +101,13 @@ export type Lot = {
   road?: number;
 };
 export type Building = {
+  charge?: number;
+  untilPower?: number;
+  lit?: number;
+  chilled?: number;
+  servedUntil?: number;
+  staff?: number;
+  partner?: number;
   id: string;
   option: number;
   i: number;
@@ -147,6 +154,9 @@ export type Camp = {
   health: number;
   work?: Task;
   industrial: boolean;
+  mechanized: boolean;
+  pollution: number;
+  fleet: { id: string; at: number; uid: number; hp: number }[];
   studies: Study[];
   renaissance: boolean;
   medieval: boolean;
@@ -174,6 +184,9 @@ export function empty(seed: number): Camp {
     energy: 48000,
     health: 50000,
     industrial: false,
+    mechanized: false,
+    pollution: 0,
+    fleet: [],
     studies: [],
     renaissance: false,
     medieval: false,
@@ -270,6 +283,17 @@ function profile(id?: string) {
 export function time(s: Camp, minutes: number, sleep = false) {
   for (let m = 0; m < minutes; m++) {
     s.minute++;
+    if (s.industrial) {
+      if (s.minute % 60 === 0 && s.pollution > 0) {
+        if (s.pollution >= 24) s.health = Math.max(0, s.health - 500);
+        s.pollution--;
+      }
+      if (s.minute % 2 === 0)
+        for (const b of s.sites)
+          if (b.hp > 4000 && (b.chilled ?? 0) >= s.minute)
+            for (const l of s.town.stock[b.i] ?? [])
+              if (l.until >= s.minute && items[l.id]!.life) l.until++;
+    }
     if (s.minute % 1440 === 0) {
       s.civic.day = s.minute / 1440;
       s.civic.visits = {};
@@ -294,6 +318,7 @@ export function time(s: Camp, minutes: number, sleep = false) {
             "heated_dwelling",
             "large_house",
             "multi_family_dwelling",
+            "industrial_housing_block",
           ].includes(b.id) && b.hp > 4000,
       );
     s.health = Math.max(
@@ -340,6 +365,7 @@ export function sources(c: Cell) {
     case "stone":
       return [
         "loose_stone",
+        ...(c.i % 2 ? [] : ["local_coal_extraction"]),
         c.i % 3 ? "local_iron_extraction" : "local_limestone_extraction",
         c.i % 2 ? "local_copper_extraction" : "local_tin_extraction",
       ];
@@ -361,6 +387,7 @@ export function sources(c: Cell) {
   }
 }
 const batches: Counts = {
+  local_coal_extraction: 5,
   local_iron_extraction: 5,
   local_limestone_extraction: 5,
   local_glass_feedstock: 5,
@@ -514,9 +541,18 @@ function tool(s: Camp, id: string) {
   check(l, "Equip usable " + items[id]!.name);
   return l;
 }
+import {
+  operate,
+  industrialJob,
+  staged,
+  mechanizedProjects,
+  mechanizedGate,
+  mechanizedEvidence,
+} from "./industrial.ts";
 function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
   check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
   check(j.era !== "Bronze" || s.bronze, "Enter the Bronze Age first");
+  if (j.era === "Industrial") industrialJob(s, f, j);
   if (j.era === "Medieval") verifyMedieval(s, f, j, i);
   if (j.era === "Renaissance") verifyRenaissance(s, f, j);
   check(
@@ -531,7 +567,7 @@ function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
     check(s.evidence.includes("observed"), "Observe a nearby resource first");
   if (j.id === "P-A3")
     check(s.evidence.includes("tracks"), "Observe wildlife tracks at a tree");
-  for (const t of j.tools) tool(s, t);
+  for (const t of j.tools) if (!staged(t)) tool(s, t);
   for (const id of [j.station, ...j.buildings])
     if (!["hand", "field_or_hand", "field_site"].includes(id))
       check(
@@ -621,6 +657,24 @@ export function act(previous: Camp, f: Frame, a: Action) {
       break;
     case "recall":
       recall(s, f.at, id);
+      break;
+    case "overhaul":
+    case "fire":
+    case "utility":
+    case "train":
+      operate(s, site, a);
+      break;
+    case "mechanized":
+      check(
+        s.industrial &&
+          !s.mechanized &&
+          !s.work &&
+          !mechanizedProjects(s).length &&
+          mechanizedEvidence(s).filter(Boolean).length >=
+            mechanizedGate.milestones_required,
+        "Complete the Industrial studies and three milestones",
+      );
+      s.mechanized = true;
       break;
     case "industrial":
       check(
@@ -795,8 +849,13 @@ export function act(previous: Camp, f: Frame, a: Action) {
         turned,
         ...reserve(
           s,
-          j.cost,
-          j.kind === "facilities" ||
+          j.cost.merchant_ship
+            ? Object.fromEntries(
+                Object.entries(j.cost).filter(([k]) => k !== "merchant_ship"),
+              )
+            : j.cost,
+          j.era === "Industrial" ||
+            j.kind === "facilities" ||
             j.id === "r_merchant_ship" ||
             j.id === "r_commercial_cargo_vessel",
         ),
@@ -837,7 +896,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
         "Spoiled inputs • cancel project",
       );
       for (const t of j.tools)
-        tool(s, t).hp -= Math.ceil((items[t]!.wear * j.minutes) / 60);
+        if (!staged(t))
+          tool(s, t).hp -= Math.ceil((items[t]!.wear * j.minutes) / 60);
       if (j.kind === "operations" && j.buildings.length)
         operation(
           s,
@@ -865,6 +925,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
         );
       if (j.era === "Renaissance") recordProduction(s, f, j, w.i);
       delete s.work;
+      if (j.era === "Industrial" && industrialJob(s, f, j, true)) break;
       if (parents[j.id]) {
         s.sites.find((b) => b.i === w.i)!.upgrade = j.id;
         break;
@@ -942,6 +1003,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
             site.tiles.includes(f.at)
           ) &&
             !s.studies.some((t) => t.site === site.i) &&
+            !s.fleet.some((v) => v.at === site.i) &&
             !site.vessel &&
             s.exchange.shipment?.stop !== site.i &&
             !site.herd?.animals.length &&

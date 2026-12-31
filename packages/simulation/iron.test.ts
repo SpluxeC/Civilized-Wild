@@ -38,8 +38,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 6,
-    content: "valley-a9",
+    version: 7,
+    content: "valley-a10",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -63,6 +63,7 @@ function iron() {
           (j) =>
             j.kind === "technologies" &&
             j.era !== "Medieval" &&
+            j.era !== "Industrial" &&
             j.era !== "Renaissance",
         )
         .map((j) => j.id),
@@ -113,6 +114,29 @@ function renaissance() {
   );
   return s;
 }
+import {
+  staged,
+  powered,
+  rolling,
+  mechanizedProjects,
+  mechanizedEvidence,
+} from "./industrial.ts";
+function industry() {
+  const s = renaissance();
+  s.industrial = true;
+  s.known.push(
+    ...new Set(
+      jobs
+        .filter((j) => j.kind === "technologies" && j.era === "Industrial")
+        .map((j) => j.id),
+    ),
+  );
+  return s;
+}
+function boiler(s: Camp, at: number) {
+  site(s, "steam_engineering_station", at);
+  Object.assign(s.sites.at(-1)!, { charge: 24, untilPower: s.minute + 1440 });
+}
 function materials(s: Camp, cost: Record<string, number>) {
   const total = Object.entries(cost).reduce(
     (n, [id, q]) => n + q * items[id]!.grams,
@@ -125,12 +149,14 @@ function materials(s: Camp, cost: Record<string, number>) {
   const vehicle = s.medieval ? "heavy_wagon" : "handcart";
   add(s, { [vehicle]: 1 });
   s = send(s, { type: "hitch", id: vehicle });
+  const carry = (id: string) =>
+    ["floor_support", "production_line_module"].includes(id);
   for (const [id, q] of Object.entries(cost).sort(
-    ([a], [b]) => Number(a === "floor_support") - Number(b === "floor_support"),
+    ([a], [b]) => Number(carry(a)) - Number(carry(b)),
   )) {
     if (
       s.medieval
-        ? !items[id]!.wear && !(total > 160000 && id === "floor_support")
+        ? !items[id]!.wear && !(total > 160000 && carry(id))
         : ["stone_block", "stone_wall_section"].includes(id)
     ) {
       for (let n = 0; n < q; n += Math.min(5, items[id]!.stack)) {
@@ -142,18 +168,20 @@ function materials(s: Camp, cost: Record<string, number>) {
   return s;
 }
 const ground = explore(21, 0, { at: 915, seen: [915] }).frame();
-test("Iron through Renaissance studies, recipes and buildings use physical inputs including heavy construction", async () => {
+test("Iron through Industrial studies, recipes and buildings use physical inputs including heavy construction", async () => {
   for (const j of jobs.filter(
     (j) =>
-      ["Iron", "Medieval", "Renaissance"].includes(j.era) &&
+      ["Iron", "Medieval", "Renaissance", "Industrial"].includes(j.era) &&
       j.kind !== "operations",
   )) {
     let s =
-      j.era === "Renaissance"
-        ? renaissance()
-        : j.era === "Iron"
-          ? iron()
-          : medieval();
+      j.era === "Industrial"
+        ? industry()
+        : j.era === "Renaissance"
+          ? renaissance()
+          : j.era === "Iron"
+            ? iron()
+            : medieval();
     if (j.observation) s.evidence.push("observed");
     if (j.id === "r_windmill_flour") s.minute = 360;
     s.known = s.known.filter((k) => k !== j.id);
@@ -165,14 +193,46 @@ test("Iron through Renaissance studies, recipes and buildings use physical input
       site(
         s,
         j.station,
-        ["watermill", "dockyard"].includes(j.station) ? 3901 : i - 1,
+        ["watermill", "steam_dock", "dockyard"].includes(j.station)
+          ? 3901
+          : i - 1,
       );
-    for (const t of j.tools) equip(s, t);
-    s = materials(s, j.cost);
+    if (j.tools.includes("rail_freight_wagon")) {
+      site(s, "engine_shed", i + 1);
+      s.fleet.push({
+        id: "rail_freight_wagon",
+        uid: ++s.serial,
+        hp: 10000,
+        at: i + 1,
+      });
+    }
+    if (j.cost.merchant_ship || j.tools.includes("merchant_ship")) {
+      site(s, "dockyard", 3902);
+      Object.assign(s.sites.at(-1)!, {
+        upgrade: "shipyard_upgrade",
+        vessel: ++s.serial,
+      });
+    }
+    if (powered.includes(j.station)) {
+      if (j.station === "electrical_workshop") {
+        boiler(s, i - 3);
+        s.sites.at(-1)!.id = "power_station";
+        site(s, "distribution_station", i - 2);
+      } else boiler(s, i - 2);
+    }
+    for (const t of j.tools) if (!staged(t)) equip(s, t);
+    s = materials(
+      s,
+      Object.fromEntries(
+        Object.entries(j.cost).filter(([k]) => k !== "merchant_ship"),
+      ),
+    );
     const frame =
       j.size[0] === 5
         ? explore(1, 0, { at: 5705, seen: [5705] }).frame()
-        : ["watermill", "dockyard", "shipyard_upgrade"].includes(j.station)
+        : ["watermill", "steam_dock", "dockyard", "shipyard_upgrade"].includes(
+              j.station,
+            )
           ? { ...f, at: 3901 }
           : ["stone_arch_bridge", "bridge"].includes(j.id)
             ? { ...f, at: i + 516 }
@@ -209,9 +269,13 @@ test("Iron through Renaissance studies, recipes and buildings use physical input
     if (j.kind === "technologies") assert(s.known.includes(j.id));
     for (const [id, n] of Object.entries(j.output))
       assert.equal(
-        id === "merchant_ship" || id === "commercial_cargo_vessel"
-          ? Number(!!s.sites[0]?.vessel)
-          : count(s, id),
+        rolling.includes(id)
+          ? s.fleet.filter((v) => v.id === id).length
+          : id === "steam_cargo_vessel" ||
+              id === "merchant_ship" ||
+              id === "commercial_cargo_vessel"
+            ? Number(!!s.sites[0]?.vessel)
+            : count(s, id),
         n,
         j.id,
       );
@@ -716,12 +780,15 @@ test("Industrial entry checks all 124 studies, manual consent and three live mil
   s.sites[0]!.hp = 0;
   assert.throws(() => send(s, { type: "industrial" }));
 });
-test("all Renaissance service profiles require supplies and wages", () => {
-  const profiles = services.filter((r) => r.age === "Renaissance");
-  assert.equal(profiles.length, 8);
+test("all Renaissance and Industrial service profiles require supplies and wages", () => {
+  const profiles = services.filter(
+    (r) => r.age === "Renaissance" || r.age === "Industrial",
+  );
+  assert.equal(profiles.length, 17);
   for (const r of profiles) {
-    let s = renaissance();
+    let s = industry();
     site(s, r.facility_id, i + 1);
+    if (r.facility_id === "pumping_station") boiler(s, i + 2);
     resident(s);
     const a = { type: "service", person: 1, i: i + 1, role: r.category };
     assert.throws(() => send(s, a), /wage/);
@@ -736,9 +803,12 @@ test("all Renaissance service profiles require supplies and wages", () => {
 });
 test("Renaissance field cycles, filtered water and finite seed and pulp shipments", () => {
   for (const j of jobs.filter(
-    (j) => j.era === "Renaissance" && j.kind === "operations",
+    (j) =>
+      (j.era === "Renaissance" ||
+        (j.era === "Industrial" && j.id !== "local_coal_extraction")) &&
+      j.kind === "operations",
   )) {
-    let s = renaissance();
+    let s = industry();
     for (const [k, id] of j.buildings.entries()) site(s, id, i + k);
     for (const id of j.tools) equip(s, id);
     add(s, j.cost);
@@ -769,4 +839,187 @@ test("A8 saves retain Renaissance progress without active studies or Industrial 
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
   ).toString("hex");
   assert.deepEqual(await decode(JSON.stringify({ body, checksum })), v);
+});
+test("finite coal deposits and no-coal steam production, failed draws and network losses", () => {
+  let s = industry();
+  equip(s, "iron_pick");
+  const cell = f.cells.find((c) => c.i % 2 === 0 && Math.abs(c.i - i) <= 2)!;
+  const frame = {
+    ...f,
+    cells: [
+      { ...cell, visible: true, water: false, feature: "stone" as const },
+    ],
+  };
+  const mine = { type: "begin", id: "local_coal_extraction", i: cell.i };
+  for (let n = 0; n < 5; n++)
+    s = act(act(s, frame, mine), frame, { type: "finish" });
+  assert.equal(count(s, "coal"), 20);
+  assert.throws(() => act(s, frame, mine));
+  s = industry();
+  site(s, "steam_engineering_station", i - 2);
+  site(s, "steam_workshop", i);
+  const id = "r_standardized_machine_part";
+  equip(s, "precision_gauge");
+  add(s, { ...definition(id).cost, fuel_bundle: 2, water: 2 });
+  const fire = { type: "fire", i: i - 2 };
+  assert.throws(() => run(s, id), /Fire/);
+  s = send(s, fire);
+  assert.equal(count(s, "water"), 0);
+  assert.equal(count(s, "fuel_bundle"), 0);
+  assert.throws(() => send(s, fire));
+  assert.throws(() => run(s, id), /Fire/);
+  site(s, "utility_corridor", i - 1);
+  const start = send(s, { type: "begin", id });
+  assert.equal(start.sites[0]?.charge, 24);
+  const partial = send(start, { type: "work" });
+  assert.equal(partial.sites[0]?.charge, 24);
+  partial.sites[2]!.hp = 4000;
+  assert.throws(() => send(partial, { type: "finish" }), /Fire/);
+  partial.sites[2]!.hp = 10000;
+  s = send(partial, { type: "finish" });
+  assert.equal(s.sites[0]?.charge, 17);
+  assert.equal(count(s, "standardized_machine_part"), 4);
+  time(s, 1440, true);
+  add(s, definition(id).cost);
+  assert.throws(() => run(s, id), /Fire/);
+});
+test("rail checks track, driver, cargo, spoilage and stored fleet across reloads", async () => {
+  for (const passenger of [false, true]) {
+    let s = industry();
+    resident(s);
+    s.civic.budget = 6;
+    const station = passenger
+      ? "passenger_railway_station"
+      : "rail_freight_station";
+    site(s, station, i + 1);
+    site(s, station, i + 3);
+    site(s, "engine_shed", i - 1);
+    site(s, "railway_track", i);
+    for (const id of [
+      "steam_locomotive",
+      passenger ? "passenger_rail_carriage" : "rail_freight_wagon",
+    ])
+      s.fleet.push({ id, at: i - 1, uid: ++s.serial, hp: 10000 });
+    add(s, {
+      coal: 1,
+      water: 2,
+      rail_freight_manifest: 1,
+      industrial_steel: 2,
+    });
+    if (!passenger)
+      s = send(s, { type: "deposit", id: "industrial_steel", i: i + 1 });
+    const a = { type: "train", id: "coal", person: 1, i: i + 1, slot: i + 3 };
+    assert.throws(() => send(s, a), /continuous/);
+    site(s, "railway_track", i + 2);
+    s.town.roads.push(i + 2);
+    if (passenger) {
+      assert.throws(() => send(s, a), /adult/);
+      s.town.people.push({ ...s.town.people[0]!, id: 2, name: "Sage" });
+    } else {
+      const lot = s.town.stock[i + 1]![0]!,
+        life = lot.until;
+      lot.until = s.minute + 1;
+      assert.throws(() => send(s, a), /spoil/);
+      lot.until = life;
+    }
+    const start = s.minute;
+    s = send(s, a);
+    assert(s.minute >= start + 34);
+    assert.equal(count(s, "coal"), 0);
+    assert.equal(count(s, "rail_freight_manifest"), passenger ? 1 : 0);
+    assert(s.town.people.every((p) => p.at !== i));
+    if (!passenger) {
+      assert.equal(s.town.stock[i + 3]![0]?.n, 2);
+      assert.equal(s.town.stock[i + 1]?.length, 0);
+    }
+    const saved = (await decode(await encode(checkpoint(s)))).camp;
+    assert(saved.fleet.every((v) => v.at === i + 3 && v.hp < 10000));
+    assert.throws(() => send(saved, a));
+  }
+});
+test("Mechanized entry needs 147 studies, three working milestones and manual advancement", async () => {
+  let s = industry();
+  s.known = mechanizedProjects(empty(21));
+  assert.equal(s.known.length, 147);
+  resident(s);
+  site(s, "steelworks");
+  site(s, "steam_workshop", i + 1);
+  site(s, "industrial_research_institute", i - 1);
+  site(s, "pumping_station", i + 2);
+  for (const b of s.sites)
+    Object.assign(b, {
+      operated: true,
+      staff: 1,
+      servedUntil: s.minute + 1440,
+    });
+  assert.deepEqual(mechanizedEvidence(s), [true, true, false, true, false]);
+  const enter = { type: "mechanized" };
+  assert.throws(() => send({ ...s, known: s.known.slice(1) }, enter));
+  s.sites[0]!.hp = 4000;
+  assert.throws(() => send(s, enter));
+  s.sites[0]!.hp = 8000;
+  const v = checkpoint(s),
+    { mechanized, pollution, fleet, ...camp } = v.camp;
+  const body = JSON.stringify({ ...v, camp, version: 6, content: "valley-a9" });
+  const checksum = Buffer.from(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
+  ).toString("hex");
+  assert.deepEqual(await decode(JSON.stringify({ body, checksum })), v);
+  const next = send(s, enter);
+  assert((await decode(await encode(checkpoint(next)))).camp.mechanized);
+  assert.throws(() => send(next, enter));
+  time(s, 1440, true);
+  assert.throws(() => send(s, enter));
+});
+test("electricity needs distribution, cooling expires and disconnected irrigation cannot spend power", () => {
+  let s = industry();
+  site(s, "power_station", i);
+  site(s, "industrial_cold_store", i + 2);
+  add(s, { water: 3, coal: 1, preserved_food: 2 });
+  s = send(s, { type: "deposit", i: i + 2, id: "preserved_food" });
+  s = send(s, { type: "fire", id: "coal" });
+  const cool = { type: "utility", i: i + 2 };
+  assert.throws(() => send(s, cool), /Fire/);
+  site(s, "distribution_station", i + 1);
+  const expiry = s.town.stock[i + 2]![0]!.until;
+  s = send(s, cool);
+  assert.throws(() => send(s, cool), /cooling/);
+  time(s, 400, true);
+  assert.equal(s.town.stock[i + 2]![0]?.until, expiry + 180);
+  assert.equal(s.sites[0]?.charge, 16);
+  site(s, "pumped_irrigation_station", i + 129);
+  site(s, "farmland", i + 385);
+  Object.assign(s.sites.at(-1)!, {
+    planted: s.minute,
+    tended: 0,
+    crop: "field_harvest",
+  });
+  const pumpField = { type: "utility", i: i + 129 };
+  assert.throws(() => send(s, pumpField), /field/);
+  site(s, "industrial_water_main", i + 257);
+  s = send(s, pumpField);
+  assert.equal(count(s, "water"), 0);
+  assert.equal(s.sites[4]?.tended, 1);
+  assert.throws(() => send(s, pumpField), /field/);
+});
+test("wholesale consumes a paid order once and sanitation clears pollution", () => {
+  let s = industry();
+  marketOpen(s);
+  site(s, "wholesale_market", i);
+  site(s, "sanitation_works", i + 1);
+  resident(s);
+  add(s, {
+    industrial_steel: 1,
+    commercial_order_record: 1,
+    sanitation_service_record: 1,
+  });
+  const sale = { type: "sell", id: "industrial_steel" };
+  s = send(s, sale);
+  assert.equal(count(s, "commercial_order_record"), 0);
+  assert.equal(count(s, "currency_token"), 9);
+  assert.throws(() => send(s, sale));
+  s.pollution = 30;
+  s.civic.budget = 20;
+  s = send(s, { type: "service", i: i + 1, person: 1 });
+  assert(s.pollution <= 22);
 });
