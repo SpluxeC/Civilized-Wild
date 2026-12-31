@@ -2,11 +2,23 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A6 · Bronze expansion
+
+Resume A4 or A5 saves through the verified importer. The next save uses version 3. The first three eras now offer 216 items, 188 recipes, 92 facilities, 41 operations and 120 studies.
+
+- Gather copper and tin at stone outcrops with a polished pick or keep using Neolithic barter. Smelt copper first, then research B-M2 and combine two copper ingots and one tin ingot with fuel at a bronze furnace.
+- Study B-V1. Mint batches of 12 coins at a treasury, then withdraw them through Stores. Issue rights start at 50 per adult and accrue by one per adult daily. The merchant brings 36 coins and finite stock. Trade near a market. Quotes are provisional whole-coin bids with a one-coin spread.
+- Study B-V2. In Village, dispatch two caravan loads with a retained barter record at a caravan stop. Each route supplies eight orders per seven-day period. Only one shipment travels at once. Return to the original stop after three days and collect in Trade. Cargo cannot be reclaimed twice. Use a handcart in Trade for 24 additional lots up to 80 kg.
+- Grow improved fields and orchards, care for grazers near barns and harvest apiaries. Multiroom homes provide six places.
+- Open Age and complete 47 linked studies and three of five milestones. A working furnace that produced bronze, enough permanent housing and two days of durable food reserves suffice. Other options include a completed caravan delivery or a staffed depot that received resident deliveries. Iron entry is manual. Iron industry belongs to A7.
+
+Balance values are provisional. The merchant uses fixed quotes, and the caravan uses a timed off-map journey. Handcarts support player hauling. Draft carts and boats are craftable goods without independent vehicle controls. Run `node tools/iron.mjs` after building to check a prepared settlement through trading, smelting, Iron entry and reload.
+
 ## A5 · Neolithic expansion
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
 
-Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 2 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
+Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 3 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
 
 - **Study** now includes 40 Neolithic studies after Neolithic entry. The two eras together have 143 items, 121 recipes, 56 facilities, 28 operations and 80 studies.
 - **Build** a craft bench, pottery kiln and woodworking area. Find clay at the river with an equipped digging stick. Craft boards, joints and roof sections for permanent houses. Each house provides four places. Sleep nearby to demonstrate occupancy.
@@ -15,7 +27,7 @@ Start with the guide or resume a world from A4. Version 1 checkpoints are verifi
 - **Stores** accepts physical lots at granaries, food and seed stores, communal stores and route stops. **Village** offers well water, net fishing and barter at the appropriate facilities. Trade requires N-V2, a barter record, dried food and a woven sack. The sack and food are spent. Each import has a provisional world supply of 12 orders.
 - **Age** lists the remaining requirements for Bronze. Study the 31 prerequisites, including N-V1 with two dried foods and two counting tokens, then demonstrate any three of the five milestones. A finished field harvest, a used permanent home and completed workshop production suffice without trade. Other options are a productive well and a protected surplus worth two days per resident or four seeds per person. Keep qualifying facilities in working condition.
 
-These are initial balance settings. The grazer model uses 40 days to maturity, 20 cared days of pregnancy, a daily fiber buffer and manual herd feeding. A pen has four founding places plus one birth place per attached pasture. Imports are finite lots until the A6 merchant economy. Bronze entry records the age. Bronze production belongs to A6.
+These are initial balance settings. The grazer model uses 40 days to maturity, 20 cared days of pregnancy, a daily fiber buffer and manual herd feeding. A pen has four founding places plus one birth place per attached pasture. Neolithic exchange remains available in Bronze.
 
 Run `node tools/bronze.mjs` after the build to check a prepared Neolithic village, production, manual advancement and reload. The simulation tests check every Neolithic project option with supplied inputs and separately check dependency reachability.
 

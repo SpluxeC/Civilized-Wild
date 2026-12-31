@@ -27,3 +27,7 @@ The child and the farmland, pottery kiln, loom and woodworking area use project 
 ## A5 Neolithic village
 
 The 27 additional facilities use the final listed model for each matching building from the project's 10.12 catalog. Together with the existing four they cover all 31 Neolithic facilities. The sheep uses the domestic sheep LOD 2 mesh from the project fauna pack. Pen occupants are scaled by maturity and drawn when their pen is visible.
+
+## A6 Bronze settlement
+
+The 36 Bronze facilities use the final listed building models from the project’s 10.12 catalog.

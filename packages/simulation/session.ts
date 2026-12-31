@@ -21,6 +21,7 @@ export function session(
             ![
               "marked_footpath",
               "prepared_path",
+              "graded_road",
               "camp_work_area",
               "camp_site",
               "simple_gate",
@@ -44,6 +45,7 @@ export function session(
               ![
                 "marked_footpath",
                 "prepared_path",
+                "graded_road",
                 "camp_work_area",
                 "camp_site",
                 "simple_gate",
