@@ -13,7 +13,7 @@ export function session(
   const bridge = (i: number) =>
     s.sites.some(
       (b) =>
-        ["bridge", "stone_arch_bridge"].includes(b.id) &&
+        ["bridge", "stone_arch_bridge", "motor_road_bridge"].includes(b.id) &&
         b.hp > 4000 &&
         b.tiles.includes(i),
     );
@@ -32,6 +32,11 @@ export function session(
               "graded_road",
               "paved_road",
               "engineered_road",
+              "motor_road",
+              "motor_road_bridge",
+              "signalized_intersection",
+              "telephone_line",
+              "heating_distribution_segment",
               "railway_track",
               "power_line",
               "industrial_water_main",
@@ -71,6 +76,11 @@ export function session(
                 "graded_road",
                 "paved_road",
                 "engineered_road",
+                "motor_road",
+                "motor_road_bridge",
+                "signalized_intersection",
+                "telephone_line",
+                "heating_distribution_segment",
                 "railway_track",
                 "power_line",
                 "industrial_water_main",

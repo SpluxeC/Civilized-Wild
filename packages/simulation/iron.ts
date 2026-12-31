@@ -96,6 +96,7 @@ export function salesTax(s: Camp, price: number, buy: boolean) {
   c.budget += n;
 }
 import { draw, route } from "./industrial.ts";
+import { servicePower } from "./mechanized.ts";
 export const supplies: Record<string, Record<string, number>> = {
   community_clinic: { clinic_supply_pack: 1, water: 1 },
   recreation_hall: { prepared_meal_batch: 1 },
@@ -120,6 +121,13 @@ export const supplies: Record<string, Record<string, number>> = {
   register_office: { household_register: 1 },
   treasury_office: { budget_ledger: 1 },
   trade_office: { business_charter: 1 },
+  municipal_treatment_works: { water: 2, municipal_filter_media: 1 },
+  ambulance_station: { packaged_medical_supply: 1, refined_transport_fuel: 1 },
+  recreation_grounds: { worker_amenity_supply: 1 },
+  applied_engineering_laboratory: { technical_study_material: 1 },
+  municipal_service_office: { public_service_plan: 1 },
+  bank: { bank_account_ledger: 1 },
+  technical_college: { technical_study_material: 1 },
   pumping_station: { water: 2 },
   sanitation_works: { sanitation_service_record: 1 },
   hospital: { hospital_medical_kit: 1 },
@@ -153,6 +161,7 @@ export function serve(
       b &&
       b.hp > 4000 &&
       r &&
+      (r.age !== "Mechanized" || s.mechanized) &&
       (r.age !== "Industrial" || s.industrial) &&
       (r.age !== "Renaissance" || s.renaissance) &&
       (r.age !== "Medieval" || s.medieval) &&
@@ -174,7 +183,16 @@ export function serve(
   );
   const walk = path(s, p.at, b.i);
   check(walk, "Facility unreachable");
-  const minutes = walk.length + r.worker_minutes_per_unit;
+  const connected =
+    s.mechanized &&
+    s.sites.some(
+      (x) =>
+        x.id === "telephone_exchange" &&
+        (x.servedUntil ?? 0) > s.minute &&
+        route(s, x, b, "telephone_line") < Infinity,
+    );
+  const minutes =
+    walk.length + Math.ceil(r.worker_minutes_per_unit * (connected ? 0.9 : 1));
   check(
     p.worked + minutes <= 600 && (s.minute % 1440) + minutes < 1440,
     "Insufficient shift time today",
@@ -188,7 +206,8 @@ export function serve(
   take(s, supplies[b.id]!);
   if (b.id === "pumping_station") draw(s, b, 3);
   time(s, minutes);
-  if (r.age === "Industrial") {
+  if (r.age === "Mechanized") servicePower(s, b);
+  if (r.age === "Industrial" || r.age === "Mechanized") {
     b.staff = p.id;
     b.servedUntil = s.minute + 1440;
     if (b.id === "sanitation_works")
@@ -203,7 +222,13 @@ export function serve(
             ? 16
             : 8),
       );
-    if (b.id === "industrial_research_institute")
+    if (
+      [
+        "industrial_research_institute",
+        "technical_college",
+        "applied_engineering_laboratory",
+      ].includes(b.id)
+    )
       p.skills.research = (p.skills.research ?? 0) + 1;
   }
   check(b.hp > 4000, "Repair this facility");

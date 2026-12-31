@@ -2,6 +2,22 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A11 · Mechanized expansion
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
+
+The first eight ages include 576 items, 557 recipes, 307 facilities and upgrades, 83 operations and 320 studies. Save version 8 reads A4 through A10 worlds. Digital entry requires 173 studies and three current milestones. Use Age to advance manually.
+
+**Try the sample.** Import the A11 JSON through Resume. The prepared settlement on seed 3 has all 320 studies, a fired power station, a grid substation, funded wages and two adult residents. It starts with zero milestones. In Town, assign Mira once to the industrial research institute and once to the municipal treatment works. Treatment draws electricity and leaves a reserve. Open Age and choose Enter the Digital Era. The Chromium check in `tools/digital.mjs` follows those steps and reloads the save.
+
+- **Supplies.** Gather finite alloy and salt from rock and elastomer from fiber sites. A crude supply site has six batches per location. Refine crude with coal or fuel bundles. Eight new caravan offers include refined fuel, crude, elastomer and alloy. Use a factory yard within eight tiles to stage construction stock across trips. The first nearby working yard supplies materials before the wagon and pack. Cancellation returns the staged lots to the yard.
+- **Production and utilities.** Fire power stations in Industry. Link a substation to the source and consumers with adjoining footprints or power lines. An older distribution station also serves electrical loads. Mechanized electrical jobs draw one unit per started 45 minutes plus losses. Service visits at treatment works, ambulance stations and applied labs each draw three plus losses. Outages block completion. Refire a station during a paused job or cancel to recover unspoiled materials. Use Motor for refrigerated storage, irrigation, heating, education broadcasts, telephones, weather forecasts and traffic signals.
+- **Farming and food.** Assemble a tractor or harvester at an engine workshop. Plant and tend the field for three days. Harvest in person with the machine within eight tiles, the listed implements and refined transport fuel. Fuel is spent at harvest. Packaging food is another way to meet the food milestone.
+- **Transport.** Use Stores to stage cargo at a garage or hangar. Link matching garages by continuous motor roads and bridges. In Motor select a funded, available adult driver. Cars carry 50 kg, trucks 240 kg and aircraft 100 kg. Buses carry a second adult with a ticket. Flights need distinct airfields near each hangar and dry conditions at departure and arrival. Road trips use one fuel plus one per 16 tiles. Flights start at three fuel. Vehicles remain at arrival. Maintenance and remanufacturing preserve identity and restore condition. An ambulance responds through Town with a road connection, fuel, medical supplies and staff.
+- **Digital milestones.** Harvest or package food, use a grid substation with at least four units in reserve after transmission losses, deliver road cargo and retain a working route, operate staffed treatment or emergency medical care, or train at an institute, applied lab or technical college. Visits count for one day.
+
+Rates, ranges, storage and service targets are provisional. Trips advance simulation time in one command. Vehicle locations and condition appear in Motor. Motor ships remain berthed. This stage stops at Digital entry.
+
 ## A10 · Industrial expansion
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)

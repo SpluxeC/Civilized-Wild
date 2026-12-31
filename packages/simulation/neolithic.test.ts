@@ -33,6 +33,7 @@ function village() {
             j.kind === "technologies" &&
             j.era !== "Bronze" &&
             j.era !== "Iron" &&
+            j.era !== "Mechanized" &&
             j.era !== "Industrial" &&
             j.era !== "Renaissance" &&
             j.era !== "Medieval",
@@ -52,8 +53,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 7,
-    content: "valley-a10",
+    version: 8,
+    content: "valley-a11",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -68,7 +69,7 @@ function checkpoint(s: Camp): Checkpoint {
   };
 }
 const era = jobs.filter((j) => j.era === "Neolithic");
-test("Neolithic through Industrial dependencies close and all 231 facility meshes ship", () => {
+test("Neolithic through Mechanized dependencies close and all 282 facility meshes ship", () => {
   const reachable = new Set(["hand", "field_site", "field_or_hand"]);
   for (let old = -1; old !== reachable.size;) {
     old = reachable.size;
@@ -86,37 +87,45 @@ test("Neolithic through Industrial dependencies close and all 231 facility meshe
         for (const id of Object.keys(j.output)) reachable.add(id);
       }
   }
-  assert.equal(Object.keys(items).length, 492);
+  assert.equal(Object.keys(items).length, 576);
   for (const period of [
     "Neolithic",
     "Bronze",
     "Iron",
     "Medieval",
+    "Mechanized",
     "Industrial",
     "Renaissance",
   ])
     for (const [kind, n] of Object.entries(
-      period === "Industrial"
-        ? { recipes: 70, operations: 7, facilities: 44, technologies: 40 }
-        : period === "Renaissance"
-          ? { recipes: 67, operations: 7, facilities: 37, technologies: 40 }
-          : period === "Medieval"
-            ? { recipes: 70, operations: 7, facilities: 46, technologies: 40 }
-            : period === "Iron"
-              ? { recipes: 69, operations: 7, facilities: 37, technologies: 40 }
-              : period === "Bronze"
+      period === "Mechanized"
+        ? { recipes: 93, operations: 14, facilities: 51, technologies: 40 }
+        : period === "Industrial"
+          ? { recipes: 70, operations: 7, facilities: 44, technologies: 40 }
+          : period === "Renaissance"
+            ? { recipes: 67, operations: 7, facilities: 37, technologies: 40 }
+            : period === "Medieval"
+              ? { recipes: 70, operations: 7, facilities: 46, technologies: 40 }
+              : period === "Iron"
                 ? {
-                    recipes: 67,
-                    operations: 13,
-                    facilities: 36,
+                    recipes: 69,
+                    operations: 7,
+                    facilities: 37,
                     technologies: 40,
                   }
-                : {
-                    recipes: 64,
-                    operations: 14,
-                    facilities: 31,
-                    technologies: 40,
-                  },
+                : period === "Bronze"
+                  ? {
+                      recipes: 67,
+                      operations: 13,
+                      facilities: 36,
+                      technologies: 40,
+                    }
+                  : {
+                      recipes: 64,
+                      operations: 14,
+                      facilities: 31,
+                      technologies: 40,
+                    },
     )) {
       const ids = new Set(
         jobs
