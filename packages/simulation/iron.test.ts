@@ -38,8 +38,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 8,
-    content: "valley-a11",
+    version: 9,
+    content: "valley-a12",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -63,6 +63,7 @@ function iron() {
           (j) =>
             j.kind === "technologies" &&
             j.era !== "Medieval" &&
+            j.era !== "Digital" &&
             j.era !== "Mechanized" &&
             j.era !== "Industrial" &&
             j.era !== "Renaissance",
@@ -166,6 +167,19 @@ function grid(s: Camp, at: number) {
 function park(s: Camp, id: string, at: number) {
   s.fleet.push({ id, at, hp: 8000, uid: ++s.serial });
 }
+import { onGrid, digitalCrops } from "./digital.ts";
+function digital() {
+  const s = motor();
+  s.digital = true;
+  s.known.push(
+    ...new Set(
+      jobs
+        .filter((j) => j.kind === "technologies" && j.era === "Digital")
+        .map((j) => j.id),
+    ),
+  );
+  return s;
+}
 function materials(s: Camp, cost: Record<string, number>) {
   const total = Object.entries(cost).reduce(
     (n, [id, q]) => n + q * items[id]!.grams,
@@ -197,23 +211,30 @@ function materials(s: Camp, cost: Record<string, number>) {
   return s;
 }
 const ground = explore(21, 0, { at: 915, seen: [915] }).frame();
-test("Iron through Mechanized studies, recipes and buildings use physical inputs including heavy construction", async () => {
+test("Iron through Digital studies, recipes and buildings use physical inputs including heavy construction", async () => {
   for (const j of jobs.filter(
     (j) =>
-      ["Iron", "Medieval", "Renaissance", "Industrial", "Mechanized"].includes(
-        j.era,
-      ) && j.kind !== "operations",
+      [
+        "Iron",
+        "Medieval",
+        "Renaissance",
+        "Industrial",
+        "Mechanized",
+        "Digital",
+      ].includes(j.era) && j.kind !== "operations",
   )) {
     let s =
-      j.era === "Mechanized"
-        ? motor()
-        : j.era === "Industrial"
-          ? industry()
-          : j.era === "Renaissance"
-            ? renaissance()
-            : j.era === "Iron"
-              ? iron()
-              : medieval();
+      j.era === "Digital"
+        ? digital()
+        : j.era === "Mechanized"
+          ? motor()
+          : j.era === "Industrial"
+            ? industry()
+            : j.era === "Renaissance"
+              ? renaissance()
+              : j.era === "Iron"
+                ? iron()
+                : medieval();
     if (j.observation) s.evidence.push("observed");
     if (j.id === "r_windmill_flour") s.minute = 360;
     s.known = s.known.filter((k) => k !== j.id);
@@ -247,7 +268,19 @@ test("Iron through Mechanized studies, recipes and buildings use physical inputs
         vessel: ++s.serial,
       });
     }
-    if (j.era === "Mechanized" && electric.includes(j.station)) grid(s, i - 1);
+    if (j.id === "rooftop_food_plot")
+      site(s, "apartment_building", ground.at - 4);
+    if (j.cost.rail_freight_wagon) {
+      site(s, "engine_shed", i + 2);
+      park(s, "rail_freight_wagon", i + 2);
+    }
+    if (j.station === "civilian_aircraft_service_hangar")
+      site(s, "modern_airport_terminal", i + 2);
+    if (j.era === "Digital" && onGrid(j.station)) {
+      grid(s, i - 1);
+      s.sites.at(-2)!.untilPower = s.minute + 4000;
+    } else if (j.era === "Mechanized" && electric.includes(j.station))
+      grid(s, i - 1);
     else if (powered.includes(j.station)) {
       if (j.station === "electrical_workshop") {
         boiler(s, i - 3);
@@ -263,12 +296,15 @@ test("Iron through Mechanized studies, recipes and buildings use physical inputs
     for (const t of [...j.tools, ...Object.keys(j.cost)])
       if (motors.includes(t)) park(s, t, i - 1);
     for (const t of j.tools) if (!staged(t) && !mounted(t)) equip(s, t);
-    const heavy = [
-      "refrigerated_warehouse",
-      "apartment_building",
-      "assembly_factory",
-      "applied_engineering_laboratory",
-    ].includes(j.id);
+    const heavy =
+      (j.era === "Digital" &&
+        (j.kind === "facilities" || j.kind === "recipes")) ||
+      [
+        "refrigerated_warehouse",
+        "apartment_building",
+        "assembly_factory",
+        "applied_engineering_laboratory",
+      ].includes(j.id);
     if (!heavy)
       s = materials(
         s,
@@ -279,27 +315,29 @@ test("Iron through Mechanized studies, recipes and buildings use physical inputs
         ),
       );
     const frame =
-      j.id === "apartment_building"
-        ? explore(1, 0, { at: 1926, seen: [1926] }).frame()
-        : j.id === "airfield"
-          ? explore(1, 0, { at: 262, seen: [262] }).frame()
-          : j.id === "motor_road_bridge"
-            ? explore(1, 0, { at: 62, seen: [62] }).frame()
-            : j.size[0] === 5
-              ? explore(1, 0, { at: 5705, seen: [5705] }).frame()
-              : [
-                    "watermill",
-                    "motor_cargo_dock",
-                    "steam_dock",
-                    "dockyard",
-                    "shipyard_upgrade",
-                  ].includes(j.station)
-                ? { ...f, at: 3901 }
-                : ["stone_arch_bridge", "bridge"].includes(j.id)
-                  ? { ...f, at: i + 516 }
-                  : j.kind === "facilities"
-                    ? ground
-                    : f;
+      j.size[0] === 6
+        ? explore(1, 0, { at: 14827, seen: [14827] }).frame()
+        : j.size[1] === 5 || j.id === "apartment_building"
+          ? explore(1, 0, { at: 1926, seen: [1926] }).frame()
+          : j.id === "airfield"
+            ? explore(1, 0, { at: 262, seen: [262] }).frame()
+            : j.id === "motor_road_bridge"
+              ? explore(1, 0, { at: 62, seen: [62] }).frame()
+              : j.size[0] === 5
+                ? explore(1, 0, { at: 5705, seen: [5705] }).frame()
+                : [
+                      "watermill",
+                      "motor_cargo_dock",
+                      "steam_dock",
+                      "dockyard",
+                      "shipyard_upgrade",
+                    ].includes(j.station)
+                  ? { ...f, at: 3901 }
+                  : ["stone_arch_bridge", "bridge"].includes(j.id)
+                    ? { ...f, at: i + 516 }
+                    : j.kind === "facilities"
+                      ? ground
+                      : f;
     const at =
       j.kind === "facilities"
         ? frame.cells.find(
@@ -313,12 +351,16 @@ test("Iron through Mechanized studies, recipes and buildings use physical inputs
     assert(at !== undefined, j.id);
     if (heavy) {
       site(s, "factory_yard", at - 5);
+      const savedBag = s.bag;
+      s.bag = [];
       for (const [id, n] of Object.entries(j.cost))
-        for (let k = 0; k < n; k++) {
-          add(s, { [id]: 1 });
-          assert(put(s, s.sites.at(-1)!, s.bag));
-          s.bag = [];
-        }
+        if (!mounted(id) && id !== "rail_freight_wagon")
+          for (let k = 0; k < n; k++) {
+            add(s, { [id]: 1 });
+            assert(put(s, s.sites.at(-1)!, s.bag));
+            s.bag = [];
+          }
+      s.bag = savedBag;
     }
 
     const start = act(s, frame, {
@@ -336,12 +378,19 @@ test("Iron through Mechanized studies, recipes and buildings use physical inputs
       if (heavy)
         assert.equal(
           canceled.town.stock[at - 5]!.reduce((n, l) => n + l.n, 0),
-          Object.values(j.cost).reduce((a, b) => a + b, 0),
+          Object.entries(j.cost).reduce(
+            (a, [k, b]) =>
+              a + (mounted(k) || k === "rail_freight_wagon" ? 0 : b),
+            0,
+          ),
         );
     }
     s = act(start, frame, { type: "finish" });
     if (j.kind === "facilities")
-      assert.equal(s.sites.at(-1)?.upgrade ?? s.sites.at(-1)?.id, j.id);
+      assert.equal(
+        s.sites.find((b) => b.i === at)?.upgrade ?? s.sites.at(-1)?.id,
+        j.id,
+      );
     if (j.kind === "technologies") assert(s.known.includes(j.id));
     for (const [id, n] of Object.entries(j.output))
       assert.equal(
@@ -857,18 +906,19 @@ test("Industrial entry checks all 124 studies, manual consent and three live mil
   s.sites[0]!.hp = 0;
   assert.throws(() => send(s, { type: "industrial" }));
 });
-test("all Renaissance through Mechanized service profiles require supplies and wages", () => {
+test("all Renaissance through Digital service profiles require supplies and wages", () => {
   const profiles = services.filter(
     (r) =>
       r.age === "Renaissance" ||
       r.age === "Industrial" ||
-      r.age === "Mechanized",
+      r.age === "Mechanized" ||
+      r.age === "Digital",
   );
-  assert.equal(profiles.length, 24);
+  assert.equal(profiles.length, 36);
   for (const r of profiles) {
-    let s = motor();
+    let s = digital();
     site(s, r.facility_id, i + 1);
-    if (r.age === "Mechanized") grid(s, i + 1);
+    if (r.age === "Mechanized" || r.age === "Digital") grid(s, i + 1);
     if (r.facility_id === "ambulance_station") {
       site(s, "motor_road", i + 2);
       site(s, "vehicle_garage", i + 3);
@@ -892,12 +942,23 @@ test("Renaissance field cycles, filtered water and finite seed and pulp shipment
     (j) =>
       (j.era === "Renaissance" ||
         (j.era === "Industrial" && j.id !== "local_coal_extraction") ||
-        (j.era === "Mechanized" && !!j.buildings.length)) &&
+        (j.era === "Mechanized" && !!j.buildings.length) ||
+        j.era === "Digital") &&
       j.kind === "operations",
   )) {
-    let s = motor();
+    let s = digital();
     for (const [k, id] of j.buildings.entries()) site(s, id, i + k);
-    if (j.station === "municipal_treatment_works") grid(s, i);
+    if (j.id === "modern_reclaimed_water_cycle") s.sites[0]!.waste = 10;
+    if (j.id === "automated_plot_irrigation") {
+      site(s, "farmland", i + 1);
+      Object.assign(s.sites.at(-1)!, {
+        planted: s.minute,
+        tended: 0,
+        crop: "field_harvest",
+      });
+    }
+    if (j.station === "municipal_treatment_works" || onGrid(j.station))
+      grid(s, i);
     for (const id of j.tools)
       if (mounted(id)) {
         site(s, "engine_workshop", i + 1);
@@ -905,7 +966,12 @@ test("Renaissance field cycles, filtered water and finite seed and pulp shipment
       } else equip(s, id);
     add(s, j.cost);
     s = run(s, j.id);
-    if (j.id.endsWith("_cycle") && j.station !== "municipal_treatment_works") {
+    if (
+      digitalCrops.includes(j.id) ||
+      (j.era !== "Digital" &&
+        j.id.endsWith("_cycle") &&
+        j.station !== "municipal_treatment_works")
+    ) {
       add(s, { water: 3 });
       const start = s.minute;
       for (let d = 1; d <= 3; d++) {
@@ -1280,4 +1346,214 @@ test("an exhausted generator can be refired while a saved job is interrupted", a
   assert.equal(count(s, "fuel_bundle"), 0);
   s = send(s, { type: "finish" });
   assert.equal(count(s, "standardized_machine_part"), 10);
+});
+import { online } from "./digital.ts";
+test("all nine eras, no tenth gate, A11 worlds keep optional research and inventory", async () => {
+  const s = digital();
+  assert.equal(new Set(s.known).size, 360);
+  assert.equal(Object.keys(items).length, 689);
+  for (const [kind, n] of Object.entries({
+    operations: 97,
+    recipes: 677,
+    facilities: 369,
+    technologies: 360,
+  }))
+    assert.equal(
+      new Set(jobs.filter((j) => j.kind === kind).map((j) => j.id)).size,
+      n,
+    );
+  assert.equal(new Set(jobs.map((j) => j.era)).size, 9);
+  s.known = s.known.filter((k) => !k.startsWith("O-"));
+  add(s, { water: 3 });
+  const v = checkpoint(s),
+    body = JSON.stringify({ ...v, version: 8, content: "valley-a11" });
+  const checksum = Buffer.from(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
+  ).toString("hex");
+  assert.deepEqual(await decode(JSON.stringify({ body, checksum })), v);
+  assert.throws(() => send(s, { type: "digital" }));
+});
+test("one full 120-day year of wind storage, relays, interruption and recovery conserves charge", async () => {
+  let s = digital();
+  site(s, "wind_generation_station", i - 1);
+  site(s, "modern_grid_hub", i);
+  site(s, "stationary_storage_station", i + 128);
+  site(s, "computing_laboratory", i + 2);
+  site(s, "network_exchange", i + 2 - 128);
+  site(s, "power_line", i + 1);
+  site(s, "power_line", i + 1 - 128);
+  const fire = { type: "operateDigital", i: i - 1 },
+    store = { type: "operateDigital", i: i + 128 },
+    lab = { type: "operateDigital", i: i + 2 };
+  for (let d = 0; d < 120; d++) {
+    const start = s.minute;
+    for (const b of s.sites)
+      if (b.hp <= 4200) {
+        add(s, { [Object.keys(definition(b.id).cost)[0]!]: 1 });
+        s = send(s, { type: "repair", i: b.i });
+      }
+    const remainder =
+      (s.sites[0]!.untilPower ?? 0) > s.minute ? s.sites[0]!.charge! : 0;
+    const production = 8 + ((s.seed + Math.floor(s.minute / 360)) % 5) * 2;
+    s = send(s, fire);
+    assert.throws(() => send(s, fire), /six hours/);
+    const amount = s.sites[0]!.charge!;
+    assert.equal(amount, Math.min(24, remainder + production));
+    s = send(s, store);
+    assert.equal(s.sites[0]!.charge, amount - 8);
+    const battery = s.sites[2]!;
+    assert.equal(battery.charge, 6);
+    const outage = structuredClone(s);
+    outage.sites[1]!.hp = 4000;
+    assert.throws(() => send(outage, lab), /Fire/);
+    // A disconnected turbine leaves the battery as the only possible supply.
+    const turbine = s.sites[0]!;
+    const hp = turbine.hp;
+    turbine.hp = 4000;
+    s = send(s, lab);
+    assert(online(s, s.sites[3]!));
+    assert.equal(s.sites[2]!.charge, 0);
+    s.sites[0]!.hp = hp;
+    if (d % 10 === 0) s = (await decode(await encode(checkpoint(s)))).camp;
+    time(s, start + 1440 - s.minute, true);
+    assert(!online(s, s.sites[3]!));
+  }
+  assert.equal(s.minute, 120 * 1440);
+});
+test("water recovery requires five real visits and cannot turn wastewater into drinking stock", () => {
+  let s = digital();
+  site(s, "modern_water_reuse_plant");
+  grid(s, i);
+  site(s, "sanitation_works", i + 1);
+  resident(s);
+  s.civic.budget = 100;
+  add(s, { water: 10, advanced_water_filter: 6 });
+  equip(s, "test_meter");
+  const id = "modern_reclaimed_water_cycle";
+  for (let k = 0; k < 5; k++) {
+    assert.throws(() => run(s, id), /wastewater/);
+    s = send(s, { type: "service", person: 1, i });
+  }
+  s = run(s, id);
+  assert.equal(count(s, "water"), 0);
+  assert.equal(count(s, "reclaimed_water_lot"), 8);
+  assert.equal(s.sites[0]!.waste, 0);
+  assert.throws(() => run(s, id), /wastewater/);
+});
+test("fixed robot cell takes only factory inputs and fails atomically without power", () => {
+  let s = digital();
+  site(s, "automated_factory");
+  grid(s, i);
+  equip(s, "calibration_instrument");
+  const a = { type: "operateDigital", i };
+  add(s, definition("r_automated_precision_assembly").cost);
+  assert.throws(() => send(s, a), /Deposit/);
+  for (const id of [
+    "standardized_machine_part",
+    "standardized_machine_part",
+    "advanced_structural_material",
+  ])
+    s = send(s, { type: "deposit", id, i });
+  s.sites[1]!.charge = 0;
+  assert.throws(() => send(s, a), /Fire/);
+  s.sites[1]!.charge = 3;
+  s = send(s, a);
+  assert.equal(s.sites[1]!.charge, 0);
+  assert.deepEqual(
+    s.town.stock[i]!.map((l) => [l.id, l.n]),
+    [["precision_assembly", 4]],
+  );
+  assert.throws(() => send(s, a), /Deposit/);
+});
+test("an electric car uses exactly one saved charge and one physical load", async () => {
+  let s = digital();
+  resident(s);
+  s.civic.budget = 20;
+  site(s, "vehicle_garage", i + 1);
+  site(s, "motor_road", i + 2);
+  site(s, "vehicle_garage", i + 3);
+  site(s, "charging_depot", i);
+  grid(s, i);
+  park(s, "electric_car", i + 1);
+  add(s, { board: 2 });
+  s = send(s, { type: "deposit", i: i + 1, id: "board" });
+  const trip = {
+    type: "drive",
+    i: i + 1,
+    slot: i + 3,
+    option: s.fleet[0]!.uid,
+    person: 1,
+  };
+  assert.throws(() => send(s, trip), /Charge/);
+  s = send(s, { ...trip, type: "chargeVehicle" });
+  assert.equal(s.sites[4]!.charge, 19);
+  assert.throws(() => send(s, { ...trip, type: "chargeVehicle" }));
+  s = send((await decode(await encode(checkpoint(s)))).camp, trip);
+  assert.equal(s.fleet[0]!.charged, false);
+  assert.equal(s.town.stock[i + 3]![0]!.n, 2);
+  assert.equal(s.town.stock[i + 1]!.length, 0);
+});
+test("refrigerated conversion retains one vehicle and cancellation keeps the original", async () => {
+  let s = digital();
+  site(s, "vehicle_garage");
+  park(s, "commercial_freight_vehicle", i);
+  add(s, { refrigerated_vehicle_module: 1 });
+  const before = s.fleet[0]!,
+    a = { type: "begin", id: "r_refrigerated_freight_vehicle" };
+  const pending = (await decode(await encode(checkpoint(send(s, a))))).camp;
+  assert.deepEqual(send(pending, { type: "cancel" }).fleet, [before]);
+  s = send(pending, { type: "finish" });
+  assert.deepEqual(s.fleet, [
+    { ...before, id: "refrigerated_freight_vehicle" },
+  ]);
+  assert.equal(count(s, "refrigerated_freight_vehicle"), 0);
+  assert.throws(() => send(s, a));
+});
+test("a severed exchange blocks transfers, reconnection moves five actual coins", () => {
+  let s = digital();
+  site(s, "computing_laboratory", i + 1);
+  site(s, "network_exchange", i + 2);
+  site(s, "digital_administration_office", i + 3);
+  site(s, "power_station", i + 130);
+  Object.assign(s.sites.at(-1)!, { charge: 20, untilPower: s.minute + 1440 });
+  site(s, "grid_substation", i + 129);
+  site(s, "power_line", i + 257);
+  site(s, "power_line", i + 258);
+  site(s, "power_line", i + 259);
+  site(s, "power_line", i + 131);
+  // Power the exchange over a separate line from the lab.
+  site(s, "power_line", i);
+  site(s, "power_line", i - 128);
+  site(s, "power_line", i - 127);
+  site(s, "power_line", i - 126);
+  site(s, "power_line", i + 128);
+  add(s, { currency_token: 5, digital_account_record: 1 });
+  const a = { type: "operateDigital", i: i + 3 };
+  s = send(s, { type: "operateDigital", i: i + 1 });
+  s.sites[1]!.hp = 0;
+  assert.throws(() => send(s, a), /exchange/);
+  assert.equal(count(s, "currency_token"), 5);
+  s.sites[1]!.hp = 10000;
+  s = send(s, a);
+  assert.equal(s.civic.budget, 5);
+  assert.equal(count(s, "currency_token"), 0);
+  assert.throws(() => send(s, a));
+});
+test("workshops can use their own boilers but battery banks cannot charge themselves", () => {
+  let s = industry();
+  site(s, "steam_workshop");
+  equip(s, "precision_gauge");
+  add(s, {
+    ...definition("r_standardized_machine_part").cost,
+    fuel_bundle: 2,
+    water: 2,
+  });
+  s = run(send(s, { type: "fire" }), "r_standardized_machine_part");
+  assert.equal(s.sites[0]!.charge, 18);
+  s = digital();
+  site(s, "stationary_storage_station");
+  Object.assign(s.sites[0]!, { charge: 10, untilPower: 1440 });
+  site(s, "grid_substation", i + 1);
+  assert.throws(() => send(s, { type: "operateDigital" }), /Fire/);
+  assert.equal(s.sites[0]!.charge, 10);
 });

@@ -233,8 +233,8 @@ export async function launch(save?: Load, guided = false) {
       inLesson = false,
       closing = false;
     const checkpoint = (): Checkpoint => ({
-      version: 8,
-      content: "valley-a11",
+      version: 9,
+      content: "valley-a12",
       saved: Date.now(),
       camp: state.camp,
       at: state.at,

@@ -2,6 +2,23 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A12 · Digital expansion
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
+
+Digital is the ninth and last era. The sandbox stays open after all 360 technologies. Its 40 Digital studies and the projects shown in Age are optional. The catalog covers 689 item records, including one observation record, 677 recipes, 369 facilities and upgrades, and 97 operations. Save format 9 imports A4 through A11 worlds.
+
+**Try the sample.** In Resume, import the A12 JSON. This small demonstration on seed 7 has all 360 technologies and a wind station, substation, network exchange and computing lab. In Camp → Digital, collect wind power and connect the desktop lab. The two loads consume four of the first twelve units. Open Age to see the final sandbox. Save and resume to see the remaining connection time.
+
+- **Research.** Use the applied engineering laboratory for founder studies. Universities and connected computer labs also accept delegated projects. Network interruptions pause computer lab studies. Handle projects involving vehicles in person. The second precision agriculture sample option consumes an actual harvester.
+- **Energy.** Connect generators and loads through a distribution station, grid substation or Digital grid hub. Use adjacent footprints or power lines. Collect at most once in six hours. Solar requires daylight. Wind and solar output vary and are capped at 24 units per station. A battery bank draws eight plus transmission losses, stores six, and holds up to 24 for seven days. Long aircraft assembly can draw from a charged bank. Repair equipment and replace expired power before finishing an interrupted job.
+- **Communications.** Connect a network exchange to each lab, tower and office using contiguous data segments or adjoining footprints. A lab session lasts twelve hours. With a working lab on the same exchange, use a Digital administration office to transfer five physical coins and expend an account record. A live tower supplies a local feature-phone bulletin.
+- **Production.** Stage large components in a factory yard within eight tiles of the build or the founder for crafting. Use Stores to deposit six standardized parts and two advanced structural materials in an automated factory. Bring a calibration instrument and use Digital to run one guarded workcell cycle. The four precision assemblies go into factory stock.
+- **Water.** Five staffed water visits at a treatment and reuse plant collect ten units of wastewater from actual inputs. Link sanitation works by sewer and provide an advanced filter. Recovery yields eight nonpotable units. Manual tending can spend them on irrigation.
+- **Transport.** Motor lists vehicle condition and location. Connect garages by road and electric rail depots by track. Charge cars and buses near a charging depot and trains at their rail depot. A charge lasts one trip. Jet journeys need separate airport terminals and suitable weather. Vehicle conversions preserve identity and condition. Stage cargo in Stores and provide a ticket and a second adult for passenger service.
+
+Travel advances simulation time in one command. Power, timings, service thresholds and capacities remain provisional. The sample is a prepared demonstration. Full release qualification follows in A13.
+
 ## A11 · Mechanized expansion
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
@@ -204,7 +221,7 @@ For a Linux Chromium smoke test after building, run `node tools/browser.mjs`. It
 
 - **A0.1** — npm workspaces, strict TypeScript, Vite and a module worker. Babylon.js and one prototype model load on demand. The menu uses the Phase 10.11 vector identity and compressed valley concept artwork. The pouch comes from the 10.12 character accessory catalog. No full asset archive is shipped.
 - **A0.2** — content/inputs.tar.gz contains the nine immutable P6 JSON sources. The original Python compiler emits a candidate bundle, source hashes and 20,697 checks. tools/prepare.py enforces the archived SHA-256. Runtime adapters validate selected nested fields and use exact integer units. Resource quantities, production minutes, workforce skills, final reference prices and visual IDs have distinct owners. A reference price never settles a trade.
-- **A0.3** — inspect .generated/slice.json for the Prehistoric slice and .generated/audit.json for source hashes, priorities and deferred IDs. Three station aliases cover hand work, field sites and either location. The eight survival profiles govern biome names. Six slots are valid. Wrap, sandals and head cover map to torso, feet and head. Carrying accessories add no slot. The provisional priority policy assigns shared modules and states to A1 and the 23 mixed-priority structures to A2. Later definitions stay out of the playable data. Digital period labels take precedence over legacy labels while IDs remain stable. All 406 Digital entries await the B08 historical review through 1999. Other eras require their integration audits.
+- **A0.3** — inspect .generated/slice.json for the Prehistoric slice and .generated/audit.json for source hashes, priorities and deferred IDs. Three station aliases cover hand work, field sites and either location. The eight survival profiles govern biome names. Six slots are valid. Wrap, sandals and head cover map to torso, feet and head. Carrying accessories add no slot. The provisional priority policy assigns shared modules and states to A1 and the 23 mixed-priority structures to A2. The original slice is retained for foundation tests. Digital period labels take precedence over legacy labels while IDs remain stable. See DIGITAL_AUDIT.md for the B08 review of 406 Digital entries.
 - **A0.4** — the worker serializes commands and returns revisioned receipts. Each explicit minute advances xorshift32 once. Stale revisions and foreign worlds fail. No timer advances a hidden tab or an offline world.
 - **A0.5** — the workbench exercises a single P6 recipe. Reserving 800 g removes it from available stock. Starting transfers the reservation to work in progress. Cancellation refunds it once. Completion yields a 300 g pouch and records 500 g residual. The checkpoint uses a SHA-256 corruption check, validates content and version, and migrates the version-zero fixture on a copy. Storage is one local sample slot. The full persistence system belongs to A4.
 

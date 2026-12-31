@@ -20,17 +20,20 @@ export async function villageFixture(
   renaissance = false,
   industrial = false,
   mechanized = false,
+  digital = false,
 ) {
   const valley = explore(seedValue, 0),
-    world = mechanized
-      ? explore(seedValue, 0, { at: 7203, seen: [7203] }).frame()
-      : industrial
-        ? explore(seedValue, 0, { at: 7074, seen: [7074] }).frame()
-        : renaissance
-          ? explore(seedValue, 0, { at: 5705, seen: [5705] }).frame()
-          : medieval
-            ? explore(seedValue, 0, { at: 3377, seen: [3377] }).frame()
-            : valley.step(valley.frame().at - 1, 0),
+    world = digital
+      ? explore(seedValue, 0, { at: 11176, seen: [11176] }).frame()
+      : mechanized
+        ? explore(seedValue, 0, { at: 7203, seen: [7203] }).frame()
+        : industrial
+          ? explore(seedValue, 0, { at: 7074, seen: [7074] }).frame()
+          : renaissance
+            ? explore(seedValue, 0, { at: 5705, seen: [5705] }).frame()
+            : medieval
+              ? explore(seedValue, 0, { at: 3377, seen: [3377] }).frame()
+              : valley.step(valley.frame().at - 1, 0),
     at = world.at;
   let s = empty(seedValue);
   s.approved = true;
@@ -40,6 +43,7 @@ export async function villageFixture(
         .filter(
           (j) =>
             j.kind === "technologies" &&
+            (digital || j.era !== "Digital") &&
             (mechanized || j.era !== "Mechanized") &&
             (industrial || j.era !== "Industrial") &&
             (renaissance || j.era !== "Renaissance") &&
@@ -73,7 +77,22 @@ export async function villageFixture(
     s.sites.push(b);
     return b;
   }
-  if (renaissance) {
+  if (digital) {
+    s.bronze =
+      s.iron =
+      s.medieval =
+      s.renaissance =
+      s.industrial =
+      s.mechanized =
+      s.digital =
+        true;
+    marketOpen(s);
+    place("computing_laboratory", 11301);
+    place("wind_generation_station", 11307);
+    place("network_exchange", 11812);
+    place("grid_substation", 11816);
+    add(s, { water: 6, preserved_food: 6 });
+  } else if (renaissance) {
     s.bronze = s.iron = s.medieval = s.renaissance = true;
     if (!industrial)
       s.known = s.known.filter((k) => !["R-A2", "R-M2"].includes(k));
@@ -256,8 +275,8 @@ export async function villageFixture(
       s = act(s, world, a);
   }
   return encode({
-    version: 8,
-    content: "valley-a11",
+    version: 9,
+    content: "valley-a12",
     guide: -1,
     at,
     seen: world.cells.map((c) => c.i),

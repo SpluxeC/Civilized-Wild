@@ -101,6 +101,7 @@ export type Lot = {
   road?: number;
 };
 export type Building = {
+  waste?: number;
   charge?: number;
   untilPower?: number;
   lit?: number;
@@ -159,7 +160,13 @@ export type Camp = {
   mechanized: boolean;
   digital: boolean;
   pollution: number;
-  fleet: { id: string; at: number; uid: number; hp: number }[];
+  fleet: {
+    id: string;
+    at: number;
+    uid: number;
+    hp: number;
+    charged?: boolean;
+  }[];
   studies: Study[];
   renaissance: boolean;
   medieval: boolean;
@@ -318,9 +325,10 @@ export function time(s: Camp, minutes: number, sleep = false) {
             ? s.mechanized &&
               s.sites.some(
                 (b) =>
-                  b.id === "heating_service" &&
                   b.hp > 4000 &&
-                  (b.servedUntil ?? 0) > s.minute,
+                  (b.upgrade === "efficient_dwelling_upgrade" ||
+                    (b.id === "heating_service" &&
+                      (b.servedUntil ?? 0) > s.minute)),
               )
               ? 120
               : 100
@@ -339,6 +347,9 @@ export function time(s: Camp, minutes: number, sleep = false) {
             "heated_dwelling",
             "large_house",
             "multi_family_dwelling",
+            "high_rise_residential",
+            "assisted_living_residence",
+            "mixed_use_complex",
             "industrial_housing_block",
             "apartment_building",
             "suburban_house",
@@ -594,9 +605,11 @@ import {
   drive,
   harvestMotor,
 } from "./mechanized.ts";
+import { digitalJob, operateDigital } from "./digital.ts";
 function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
   check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
   check(j.era !== "Bronze" || s.bronze, "Enter the Bronze Age first");
+  if (j.era === "Digital") digitalJob(s, f, j, i);
   if (j.era === "Mechanized") motorJob(s, f, j, i);
   if (j.era === "Industrial") industrialJob(s, f, j);
   if (j.era === "Medieval") verifyMedieval(s, f, j, i);
@@ -710,6 +723,10 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "train":
       operate(s, site, a);
       break;
+    case "operateDigital":
+      operateDigital(s, site, a);
+      break;
+    case "chargeVehicle":
     case "drive":
     case "maintain":
     case "runUtility":
@@ -910,8 +927,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
         option: j.option,
         i,
         turned,
-        ...(j.era === "Mechanized"
-          ? stage(s, j, i)
+        ...(j.era === "Digital" || j.era === "Mechanized"
+          ? stage(s, j, j.kind === "facilities" ? i : f.at)
           : reserve(
               s,
               j.cost.merchant_ship
@@ -995,6 +1012,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
         );
       if (j.era === "Renaissance") recordProduction(s, f, j, w.i);
       delete s.work;
+      if (j.era === "Digital" && digitalJob(s, f, j, w.i, true)) break;
       if (j.era === "Mechanized" && motorJob(s, f, j, w.i, true)) break;
       if (j.era === "Industrial" && industrialJob(s, f, j, true)) break;
       if (parents[j.id]) {
@@ -1119,7 +1137,13 @@ export function act(previous: Camp, f: Frame, a: Action) {
           site.tended === day && day < profile(site.crop).reference_days,
           "Tend once per growing day",
         );
-        if (weather(s) !== "Rain" && !pump(s, f, site)) take(s, { water: 1 });
+        if (weather(s) !== "Rain" && !pump(s, f, site))
+          take(
+            s,
+            s.digital && count(s, "reclaimed_water_lot")
+              ? { reclaimed_water_lot: 1 }
+              : { water: 1 },
+          );
         const channel = s.sites.some(
           (b) =>
             b.id === "field_channel" &&

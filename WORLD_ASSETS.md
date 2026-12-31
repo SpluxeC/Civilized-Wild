@@ -51,3 +51,7 @@ All 44 Industrial facilities use their final listed 10.12 models. Track, lines, 
 ## A11 Mechanized settlement
 
 The 51 Mechanized facilities use their final listed building models from the project’s 10.12 catalog. Garages and hangars hold vehicle records. The Motor journal displays fleet locations and condition.
+
+## A12 Digital settlement
+
+The 62 Digital facilities and upgrades use their final listed building models from the 10.12 catalog. Stable legacy identifiers remain in asset paths. Display names follow the Digital period overlay. Transport is represented by parked fleet records and dispatch controls.

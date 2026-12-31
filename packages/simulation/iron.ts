@@ -121,6 +121,17 @@ export const supplies: Record<string, Record<string, number>> = {
   register_office: { household_register: 1 },
   treasury_office: { budget_ledger: 1 },
   trade_office: { business_charter: 1 },
+  modern_hospital: { modern_clinical_supply: 1 },
+  outpatient_clinic: { modern_clinical_supply: 1 },
+  modern_water_reuse_plant: { advanced_water_filter: 1, water: 2 },
+  emergency_operations_center: { modern_emergency_supply: 1 },
+  district_service_center: { digital_service_record: 1 },
+  digital_administration_office: { digital_service_record: 1 },
+  university: { modern_research_reference: 1 },
+  vocational_campus: { advanced_training_kit: 1 },
+  urban_planning_office: { public_planning_register: 1 },
+  regional_administration_center: { regional_service_record: 1 },
+  community_planning_center: { community_consultation_register: 1 },
   municipal_treatment_works: { water: 2, municipal_filter_media: 1 },
   ambulance_station: { packaged_medical_supply: 1, refined_transport_fuel: 1 },
   recreation_grounds: { worker_amenity_supply: 1 },
@@ -145,7 +156,11 @@ export const wage = (r: (typeof services)[number]) =>
     (r.worker_minutes_per_unit * r.nominal_wage_cents_per_worker_hour) / 6000,
   );
 export const visitKey = (b: Building, role: string) =>
-  b.id === "civic_hall" && role === "administration" ? 16384 + b.i : b.i;
+  b.id === "modern_hospital" && role === "inpatient_bed"
+    ? 32768 + b.i
+    : b.id === "civic_hall" && role === "administration"
+      ? 16384 + b.i
+      : b.i;
 export function serve(
   s: Camp,
   b: Building | undefined,
@@ -161,6 +176,7 @@ export function serve(
       b &&
       b.hp > 4000 &&
       r &&
+      (r.age !== "Digital" || s.digital) &&
       (r.age !== "Mechanized" || s.mechanized) &&
       (r.age !== "Industrial" || s.industrial) &&
       (r.age !== "Renaissance" || s.renaissance) &&
@@ -206,8 +222,17 @@ export function serve(
   take(s, supplies[b.id]!);
   if (b.id === "pumping_station") draw(s, b, 3);
   time(s, minutes);
+  if (r.age === "Digital") {
+    draw(s, b, 3, true, true);
+    if (r.category === "education")
+      p.skills.research = (p.skills.research ?? 0) + 1;
+    if (r.category === "inpatient_bed")
+      s.health = Math.min(50000, s.health + 8000);
+  }
+  if (s.digital && r.category === "water")
+    b.waste = Math.min(40, (b.waste ?? 0) + 2);
   if (r.age === "Mechanized") servicePower(s, b);
-  if (r.age === "Industrial" || r.age === "Mechanized") {
+  if (r.age === "Digital" || r.age === "Industrial" || r.age === "Mechanized") {
     b.staff = p.id;
     b.servedUntil = s.minute + 1440;
     if (b.id === "sanitation_works")
