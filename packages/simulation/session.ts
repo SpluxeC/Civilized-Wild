@@ -12,7 +12,10 @@ export function session(
     revision = restore?.revision ?? 0;
   const bridge = (i: number) =>
     s.sites.some(
-      (b) => b.id === "bridge" && b.hp > 4000 && b.tiles.includes(i),
+      (b) =>
+        ["bridge", "stone_arch_bridge"].includes(b.id) &&
+        b.hp > 4000 &&
+        b.tiles.includes(i),
     );
   function snapshot(error = "") {
     const packet: Frame = {
@@ -29,6 +32,10 @@ export function session(
               "graded_road",
               "paved_road",
               "bridge",
+              "stone_arch_bridge",
+              "road_junction",
+              "protective_gate",
+              "public_square",
               "camp_work_area",
               "camp_site",
               "simple_gate",
@@ -57,6 +64,10 @@ export function session(
                 "graded_road",
                 "paved_road",
                 "bridge",
+                "stone_arch_bridge",
+                "road_junction",
+                "protective_gate",
+                "public_square",
                 "camp_work_area",
                 "camp_site",
                 "simple_gate",

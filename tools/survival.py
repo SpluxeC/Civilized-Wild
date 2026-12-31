@@ -1,4 +1,4 @@
-"""Project Prehistoric through Iron definitions into browser data after P6 validation."""
+"""Project Prehistoric through Medieval definitions into browser data after P6 validation."""
 from pathlib import Path
 import json
 out=Path('.generated')
@@ -9,8 +9,9 @@ slots={'primitive_hoe':'main_hand','polished_hoe':'main_hand','polished_pick':'m
 slots.update(dict.fromkeys(['bronze_axe','bronze_hoe','bronze_pick','bronze_knife','cultivation_tool'],'main_hand'))
 slots.update(dict.fromkeys(['iron_axe','iron_hoe','iron_pick','iron_sickle','iron_knife','reinforced_iron_pick'],'main_hand'))
 slots["iron_sickle"]="off_hand"
+slots.update(dict.fromkeys(['steel_axe','steel_pick','steel_utility_knife','improved_plow'],'main_hand'))
 def early(k):
- return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age'] in ('Neolithic','Bronze','Iron')]
+ return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age'] in ('Neolithic','Bronze','Iron','Medieval')]
 for r in early('items'):
  d=r['definition']
  if d['age']!='Prehistoric':
@@ -27,11 +28,11 @@ for kind in ['operations','recipes','facilities','technologies']:
   for opt in (row.get('materials',d).get('options') or d.get('cost_options') or [{}]):
    costs=opt.get('balanced_consumed',opt.get('materials',opt.get('consumable_samples',d.get('balanced_consumed_inputs',{}))))
    tools=set(d.get('required_items',[])+d.get('retained_inputs',[])+list(opt.get('retained_tools_and_reference_items',{})))-costs.keys()
-   assert not opt.get('virtual_references') and all(v==1 for v in opt.get('retained_tools_and_reference_items',{}).values())
-   jobs.append(dict(era=d['age'],id=d['id'],name=d.get('name',d['id'].removeprefix('r_').replace('_',' ')),kind=kind,option=opt.get('option_index',1),cost=costs,tools=sorted(tools),station=work.get('station','hand'),buildings=d.get('required_buildings',[]),requires=d.get('prerequisites',[])+([d['unlock']] if d.get('unlock','BASE')!='BASE' else []),minutes=work.get('base_min',work.get('construction_work_min')),output=d.get('outputs',{}),size=d.get('footprint',[1,1]),salvage=opt.get('max_salvage_mass_g_at_full_condition',0)))
+   assert set(opt.get('virtual_references',{})) <= {'observation_note'} and all(v==1 for v in opt.get('retained_tools_and_reference_items',{}).values())
+   jobs.append(dict(observation=bool(opt.get('virtual_references')),era=d['age'],id=d['id'],name=d.get('name',d['id'].removeprefix('r_').replace('_',' ')),kind=kind,option=opt.get('option_index',1),cost=costs,tools=sorted(tools),station=work.get('station','hand'),buildings=d.get('required_buildings',[]),requires=d.get('prerequisites',[])+([d['unlock']] if d.get('unlock','BASE')!='BASE' else []),minutes=work.get('base_min',work.get('construction_work_min')),output=d.get('outputs',{}),size=d.get('footprint',[1,1]),salvage=opt.get('max_salvage_mass_g_at_full_condition',0)))
 assert len({(j['id'],j['option']) for j in jobs})==len(jobs)
 assert all(isinstance(j['minutes'],int) for j in jobs)
 for j in jobs:
  assert set([*j['cost'],*j['output'],*j['tools']])<=items.keys(),j
 stores={r['definition']['id']:r['definition']['stock_capacity'] for r in early('facilities') if r['definition']['stock_capacity']}
-(out/'survival.json').write_text(json.dumps(dict(routes={r['id']:r for r in p['overlays']['trade_routes'] if r['age'] in ('Bronze','Iron')},items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:11]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],iron=p['gates'][2],medieval=p['gates'][3],services=[r for r in p['overlays']['services'] if r['age']=='Iron'],crop=survival['crop_profiles'][0])))
+(out/'survival.json').write_text(json.dumps(dict(routes={r['id']:r for r in p['overlays']['trade_routes'] if r['age'] in ('Bronze','Iron')},items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:16]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],iron=p['gates'][2],medieval=p['gates'][3],renaissance=p['gates'][4],services=[r for r in p['overlays']['services'] if r['age'] in ('Iron','Medieval')],crop=survival['crop_profiles'][0])))

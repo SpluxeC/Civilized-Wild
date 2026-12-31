@@ -38,8 +38,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 4,
-    content: "valley-a7",
+    version: 5,
+    content: "valley-a8",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -57,7 +57,11 @@ function iron() {
   const s = empty(21);
   s.iron = s.bronze = s.approved = true;
   s.known = [
-    ...new Set(jobs.filter((j) => j.kind === "technologies").map((j) => j.id)),
+    ...new Set(
+      jobs
+        .filter((j) => j.kind === "technologies" && j.era !== "Medieval")
+        .map((j) => j.id),
+    ),
   ];
   return s;
 }
@@ -75,6 +79,18 @@ function resident(s: Camp) {
     hungry: false,
   });
 }
+function medieval() {
+  const s = iron();
+  s.medieval = true;
+  s.known.push(
+    ...new Set(
+      jobs
+        .filter((j) => j.kind === "technologies" && j.era === "Medieval")
+        .map((j) => j.id),
+    ),
+  );
+  return s;
+}
 function materials(s: Camp, cost: Record<string, number>) {
   const total = Object.entries(cost).reduce(
     (n, [id, q]) => n + q * items[id]!.grams,
@@ -84,12 +100,17 @@ function materials(s: Camp, cost: Record<string, number>) {
     add(s, cost);
     return s;
   }
-  add(s, { handcart: 1 });
-  s = send(s, { type: "hitch" });
+  const vehicle = s.medieval ? "heavy_wagon" : "handcart";
+  add(s, { [vehicle]: 1 });
+  s = send(s, { type: "hitch", id: vehicle });
   for (const [id, q] of Object.entries(cost)) {
-    if (["stone_block", "stone_wall_section"].includes(id)) {
-      for (let n = 0; n < q; n += 5) {
-        add(s, { [id]: Math.min(5, q - n) });
+    if (
+      s.medieval
+        ? !items[id]!.wear
+        : ["stone_block", "stone_wall_section"].includes(id)
+    ) {
+      for (let n = 0; n < q; n += Math.min(5, items[id]!.stack)) {
+        add(s, { [id]: Math.min(5, items[id]!.stack, q - n) });
         s = send(s, { type: "load", id });
       }
     } else add(s, { [id]: q });
@@ -97,18 +118,25 @@ function materials(s: Camp, cost: Record<string, number>) {
   return s;
 }
 const ground = explore(21, 0, { at: 915, seen: [915] }).frame();
-test("Iron studies, recipes and buildings use physical inputs including heavy construction", async () => {
+test("Iron and Medieval studies, recipes and buildings use physical inputs including heavy construction", async () => {
   for (const j of jobs.filter(
-    (j) => j.era === "Iron" && j.kind !== "operations",
+    (j) => ["Iron", "Medieval"].includes(j.era) && j.kind !== "operations",
   )) {
-    let s = iron();
+    let s = j.era === "Iron" ? iron() : medieval();
+    if (j.observation) s.evidence.push("observed");
+    if (j.id === "r_windmill_flour") s.minute = 360;
     s.known = s.known.filter((k) => k !== j.id);
     if (j.station !== "hand" && j.station !== "field_or_hand")
-      site(s, j.station, i - 1);
+      site(
+        s,
+        j.station,
+        ["watermill", "dockyard"].includes(j.station) ? 3901 : i - 1,
+      );
     for (const t of j.tools) equip(s, t);
     s = materials(s, j.cost);
-    const frame =
-      j.id === "bridge"
+    const frame = ["watermill", "dockyard"].includes(j.station)
+      ? { ...f, at: 3901 }
+      : ["stone_arch_bridge", "bridge"].includes(j.id)
         ? { ...f, at: i + 516 }
         : j.kind === "facilities"
           ? ground
@@ -141,12 +169,19 @@ test("Iron studies, recipes and buildings use physical inputs including heavy co
     if (j.kind === "facilities") assert.equal(s.sites.at(-1)?.id, j.id);
     if (j.kind === "technologies") assert(s.known.includes(j.id));
     for (const [id, n] of Object.entries(j.output))
-      assert.equal(count(s, id), n, j.id);
+      assert.equal(
+        id === "commercial_cargo_vessel"
+          ? Number(!!s.sites[0]?.vessel)
+          : count(s, id),
+        n,
+        j.id,
+      );
   }
 });
 test("all eight services require actual staff, supplies, full wage and remaining daily capacity", () => {
-  assert.equal(services.length, 8);
-  for (const r of services) {
+  const earlier = services.filter((r) => r.age === "Iron");
+  assert.equal(earlier.length, 8);
+  for (const r of earlier) {
     let s = iron();
     site(s, r.facility_id, i + 1);
     const action = { type: "service", i: i + 1, person: 1 };
@@ -354,4 +389,166 @@ test("iron and sorted-seed farming support the hoe and sickle together", () => {
     s = send(s, { type: "harvest" });
     assert.equal(count(s, "crop_food"), 12);
   }
+});
+import { renaissanceProjects, renaissanceEvidence, pump } from "./medieval.ts";
+import { visitKey } from "./iron.ts";
+test("Medieval services require a reachable worker, supplies, money and a free slot", () => {
+  const profiles = services.filter((r) => r.age === "Medieval");
+  assert.equal(profiles.length, 10);
+  for (const r of profiles) {
+    let s = medieval();
+    site(s, r.facility_id, i + 1);
+    const a = { type: "service", role: r.category, person: 1, i: i + 1 };
+    assert.throws(() => send({ ...s, medieval: false }, a));
+    assert.throws(() => send(s, a), /adult/);
+    resident(s);
+    s.town.people[0]!.at = 0;
+    assert.throws(() => send(s, a), /unreachable/);
+    s.town.people[0]!.at = i;
+    assert.throws(() => send(s, a), /wage/);
+    s.civic.budget = wage(r);
+    assert.throws(() => send(s, a), /Need/);
+    add(s, supplies[r.facility_id]!);
+    const key = visitKey(s.sites[0]!, r.category);
+    s.civic.visits[key] = r.nominal_units_per_day;
+    assert.throws(() => send(s, a), /capacity/);
+    s.civic.visits[key]!--;
+    s = send(s, a);
+    assert.equal(s.civic.visits[key], r.nominal_units_per_day);
+    assert.equal(s.bag.length, 0);
+    assert.equal(s.civic.purses[1], wage(r));
+  }
+});
+test("104 Renaissance requirements and current evidence are independently enforced", async () => {
+  let s = medieval();
+  s.known = renaissanceProjects(empty(21));
+  assert.equal(s.known.length, 104);
+  site(s, "learning_hall", i + 1);
+  site(s, "administration_hall", i - 1);
+  site(s, "municipal_firebreak", i + 128);
+  site(s, "cellar", i + 129);
+  resident(s);
+  s.civic.budget = 5;
+  add(s, {
+    water: 4,
+    preserved_food: 5,
+    training_reference: 1,
+    policy_register: 2,
+  });
+  for (const id of ["water", "preserved_food"])
+    s = send(s, { type: "deposit", id, i: i + 129 });
+  for (const at of [i + 1, i - 1])
+    s = send(s, { type: "service", i: at, person: 1 });
+  assert.throws(() => send(s, { type: "renaissance" }));
+  s = send(s, { type: "service", i: i - 1, person: 1 });
+  assert.deepEqual(renaissanceEvidence(s), [false, false, true, true, true]);
+  for (const id of s.known)
+    assert.throws(() =>
+      send(
+        { ...s, known: s.known.filter((k) => k !== id) },
+        { type: "renaissance" },
+      ),
+    );
+  const next = send(s, { type: "renaissance" });
+  assert((await decode(await encode(checkpoint(next)))).camp.renaissance);
+  assert.throws(() => send(next, { type: "renaissance" }));
+  s = send(s, { type: "withdraw", id: "water", i: i + 129 });
+  assert.throws(() => send(s, { type: "renaissance" }));
+});
+test("wind and river power require fuel-free natural sources, real grain and recovery time", () => {
+  let s = medieval();
+  site(s, "windmill");
+  add(s, { grain: 8 });
+  assert.throws(() => run(s, "r_windmill_flour"), /windy/);
+  s.minute = 360;
+  s = run(s, "r_windmill_flour");
+  assert.equal(count(s, "grain"), 4);
+  assert.equal(count(s, "flour"), 4);
+  assert.throws(() => run(s, "r_windmill_flour"), /capacity/);
+  site(s, "watermill", i + 1);
+  assert.throws(() => run(s, "r_watermill_flour"), /flowing/);
+  site(s, "water_powered_irrigation", i + 2);
+  const world = {
+    ...f,
+    cells: [
+      { ...f.cells[0]!, i: i + 3, visible: true, water: true },
+      {
+        ...f.cells[0]!,
+        i: i + 4,
+        visible: true,
+        water: false,
+        feature: "spring" as const,
+      },
+    ],
+  };
+  assert(pump(s, world, s.sites[0]!));
+  assert(!pump(s, world, s.sites[0]!));
+  assert.equal(s.used[i + 4 + ":freshwater_access"], 1);
+});
+test("five new crops consume seed and water and mature before harvest", () => {
+  for (const id of [
+    "improved_implement_harvest",
+    "horticulture_nursery_growth",
+    "specialty_garden_harvest",
+    "woodland_nursery_growth",
+    "community_garden_harvest",
+  ]) {
+    let s = medieval();
+    const j = definition(id);
+    site(s, j.station);
+    for (const t of j.tools) equip(s, t);
+    add(s, j.cost);
+    add(s, { water: 3 });
+    s = run(s, id);
+    const start = s.minute;
+    assert.throws(() => send(s, { type: "harvest" }));
+    for (let d = 1; d <= 3; d++) {
+      s = send(s, { type: "tend" });
+      time(s, start + 1440 * d - s.minute, true);
+    }
+    s = send(s, { type: "harvest" });
+    for (const [k, n] of Object.entries(j.output))
+      assert.equal(count(s, k), n, id);
+  }
+});
+test("forest seed season and mature stands prevent repeated unbacked harvest", () => {
+  let s = medieval();
+  equip(s, "woven_basket");
+  const tree = f.cells.find(
+    (c) => c.feature === "oak" || c.feature === "pine",
+  )!;
+  const near = { ...f, at: tree.i };
+  const gather = (s: Camp) =>
+    act(
+      act(s, near, {
+        type: "begin",
+        id: "local_tree_seed_collection",
+        i: tree.i,
+      }),
+      near,
+      { type: "finish" },
+    );
+  assert.throws(() => gather({ ...s, minute: 90 * 1440 }), /winter/);
+  s = gather(s);
+  assert.equal(count(s, "tree_seed_lot"), 2);
+  site(s, "managed_woodland");
+  equip(s, "iron_axe");
+  add(s, { tree_nursery_stock: 2, water: 1 });
+  s = send(s, { type: "plantTrees" });
+  assert.throws(() => run(s, "managed_timber_harvest"), /mature/);
+  time(s, 43200, true);
+  s.health = s.energy = 40000;
+  s = run(s, "managed_timber_harvest");
+  assert.equal(count(s, "log"), 3);
+  assert.throws(() => run(s, "managed_timber_harvest"), /mature/);
+});
+test("A7 migration keeps payroll and the current era without granting Renaissance", async () => {
+  const v = checkpoint(medieval());
+  v.camp.civic.budget = 14;
+  const { renaissance, ...camp } = v.camp;
+  const body = JSON.stringify({ ...v, camp, version: 4, content: "valley-a7" });
+  const checksum = Buffer.from(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
+  ).toString("hex");
+  assert.deepEqual(await decode(JSON.stringify({ body, checksum })), v);
 });

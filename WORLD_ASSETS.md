@@ -35,3 +35,7 @@ The 36 Bronze facilities use the final listed building models from the project�
 ## A7 Iron settlement
 
 All 37 Iron facilities use the final listed model for the matching building in the project’s 10.12 catalog.
+
+## A8 Medieval settlement
+
+All 46 Medieval facilities use the final listed building model for each matching ID in the project’s 10.12 catalog.

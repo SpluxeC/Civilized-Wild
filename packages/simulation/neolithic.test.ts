@@ -30,7 +30,10 @@ function village() {
       jobs
         .filter(
           (j) =>
-            j.kind === "technologies" && j.era !== "Bronze" && j.era !== "Iron",
+            j.kind === "technologies" &&
+            j.era !== "Bronze" &&
+            j.era !== "Iron" &&
+            j.era !== "Medieval",
         )
         .map((j) => j.id),
     ),
@@ -47,8 +50,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 4,
-    content: "valley-a7",
+    version: 5,
+    content: "valley-a8",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -63,7 +66,7 @@ function checkpoint(s: Camp): Checkpoint {
   };
 }
 const era = jobs.filter((j) => j.era === "Neolithic");
-test("Neolithic through Iron dependencies close and all 104 facility meshes ship", () => {
+test("Neolithic through Medieval dependencies close and all 150 facility meshes ship", () => {
   const reachable = new Set(["hand", "field_site", "field_or_hand"]);
   for (let old = -1; old !== reachable.size;) {
     old = reachable.size;
@@ -81,19 +84,21 @@ test("Neolithic through Iron dependencies close and all 104 facility meshes ship
         for (const id of Object.keys(j.output)) reachable.add(id);
       }
   }
-  assert.equal(Object.keys(items).length, 286);
-  for (const period of ["Neolithic", "Bronze", "Iron"])
+  assert.equal(Object.keys(items).length, 357);
+  for (const period of ["Neolithic", "Bronze", "Iron", "Medieval"])
     for (const [kind, n] of Object.entries(
-      period === "Iron"
-        ? { recipes: 69, operations: 7, facilities: 37, technologies: 40 }
-        : period === "Bronze"
-          ? { recipes: 67, operations: 13, facilities: 36, technologies: 40 }
-          : {
-              recipes: 64,
-              operations: 14,
-              facilities: 31,
-              technologies: 40,
-            },
+      period === "Medieval"
+        ? { recipes: 70, operations: 7, facilities: 46, technologies: 40 }
+        : period === "Iron"
+          ? { recipes: 69, operations: 7, facilities: 37, technologies: 40 }
+          : period === "Bronze"
+            ? { recipes: 67, operations: 13, facilities: 36, technologies: 40 }
+            : {
+                recipes: 64,
+                operations: 14,
+                facilities: 31,
+                technologies: 40,
+              },
     )) {
       const ids = new Set(
         jobs

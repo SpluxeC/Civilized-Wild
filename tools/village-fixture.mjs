@@ -16,9 +16,12 @@ export async function villageFixture(
   bronze = false,
   seedValue = bronze ? 1 : 21,
   iron = false,
+  medieval = false,
 ) {
   const valley = explore(seedValue, 0),
-    world = valley.step(valley.frame().at - 1, 0),
+    world = medieval
+      ? explore(seedValue, 0, { at: 3377, seen: [3377] }).frame()
+      : valley.step(valley.frame().at - 1, 0),
     at = world.at;
   let s = empty(seedValue);
   s.approved = true;
@@ -28,6 +31,7 @@ export async function villageFixture(
         .filter(
           (j) =>
             j.kind === "technologies" &&
+            (medieval || j.era !== "Medieval") &&
             (iron || j.era !== "Iron") &&
             (bronze || j.era !== "Bronze"),
         )
@@ -37,10 +41,11 @@ export async function villageFixture(
   const choices = world.cells
     .filter((c) => c.i !== at && distance(c.i, at) <= 3)
     .sort((a, b) => distance(a.i, at) - distance(b.i, at));
-  function place(id) {
+  function place(id, anchor) {
     const j = definition(id);
     const c = choices.find(
       (c) =>
+        (anchor === undefined || anchor === c.i) &&
         suitable(s, world, c.i, j, false) &&
         !footprint(c.i, j, false).includes(at),
     );
@@ -56,7 +61,38 @@ export async function villageFixture(
     s.sites.push(b);
     return b;
   }
-  if (iron) {
+  if (medieval) {
+    s.bronze = s.iron = s.medieval = true;
+    marketOpen(s);
+    place("learning_hall", 3380);
+    place("administration_hall", 3760);
+    const home = place("lean_to", 2996),
+      store = place("cellar", 3506);
+    place("municipal_firebreak", 2990);
+    s.town.people.push({
+      name: "Mira",
+      id: 1,
+      family: 1,
+      born: -3000,
+      home: home.i,
+      at,
+      skills: {},
+      worked: 0,
+      trust: 15,
+      hungry: false,
+    });
+    s.town.next = 2;
+    s.town.arrivals = 1;
+    s.civic.budget = 10;
+    add(s, {
+      training_reference: 1,
+      policy_register: 2,
+      preserved_food: 5,
+      water: 4,
+    });
+    for (const id of ["water", "preserved_food"])
+      s = act(s, world, { type: "deposit", id, i: store.i });
+  } else if (iron) {
     s.bronze = s.iron = true;
     marketOpen(s);
     const home = place("stone_house");
@@ -119,8 +155,8 @@ export async function villageFixture(
       s = act(s, world, a);
   }
   return encode({
-    version: 4,
-    content: "valley-a7",
+    version: 5,
+    content: "valley-a8",
     guide: -1,
     at,
     seen: world.cells.map((c) => c.i),

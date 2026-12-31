@@ -96,6 +96,15 @@ export function salesTax(s: Camp, price: number, buy: boolean) {
   c.budget += n;
 }
 export const supplies: Record<string, Record<string, number>> = {
+  community_clinic: { clinic_supply_pack: 1, water: 1 },
+  recreation_hall: { prepared_meal_batch: 1 },
+  civic_hall: { written_tablet: 1 },
+  drainage_works: { water: 1 },
+  administration_hall: { policy_register: 1 },
+  guild_hall: { training_reference: 1 },
+  relief_distribution_point: { meal_service_crate: 1, prepared_meal_batch: 1 },
+  arbitration_room: { civic_mediation_register: 1 },
+  learning_hall: { training_reference: 1 },
   public_washhouse: { water: 1, hygiene_supply: 1 },
   clinic: { water: 1, treatment_kit: 1 },
   municipal_hall: { written_tablet: 1 },
@@ -109,14 +118,24 @@ export const wage = (r: (typeof services)[number]) =>
   Math.ceil(
     (r.worker_minutes_per_unit * r.nominal_wage_cents_per_worker_hour) / 6000,
   );
-export function serve(s: Camp, b: Building | undefined, person?: number) {
-  const r = services.find((r) => r.facility_id === b?.id);
+export const visitKey = (b: Building, role: string) =>
+  b.id === "civic_hall" && role === "administration" ? 16384 + b.i : b.i;
+export function serve(
+  s: Camp,
+  b: Building | undefined,
+  person?: number,
+  role?: string,
+) {
+  const r = services.find(
+    (r) => r.facility_id === b?.id && (!role || role === r.category),
+  );
   check(
     s.iron &&
       !s.work &&
       b &&
       b.hp > 4000 &&
       r &&
+      (r.age !== "Medieval" || s.medieval) &&
       s.known.includes(r.unlock) &&
       s.known.includes("B-V1"),
     "Select a working service near you with currency unlocked",
@@ -139,7 +158,8 @@ export function serve(s: Camp, b: Building | undefined, person?: number) {
     p.worked + minutes <= 600 && (s.minute % 1440) + minutes < 1440,
     "Insufficient shift time today",
   );
-  const used = c.visits[b.i] ?? 0;
+  const key = visitKey(b, r.category);
+  const used = c.visits[key] ?? 0;
   check(used < r.nominal_units_per_day, "Daily service capacity exhausted");
   const pay = wage(r);
   check(c.budget >= pay, "Fund the full wage first");
@@ -159,10 +179,19 @@ export function serve(s: Camp, b: Building | undefined, person?: number) {
   c.budget += tax;
   c.gross += pay;
   c.purses[p.id] = (c.purses[p.id] ?? 0) + pay - tax;
-  c.visits[b.i] = used + 1;
+  c.visits[key] = used + 1;
+  if (r.category === "administration") b.sessions = (b.sessions ?? 0) + 1;
+  if (r.category === "recreation" || r.category === "public_service")
+    p.trust = Math.min(100, p.trust + 1);
+  if (r.category === "training" || b.id === "learning_hall")
+    p.skills.haul = (p.skills.haul ?? 0) + 1;
+  if (r.category === "wastewater") s.health = Math.min(50000, s.health + 1000);
   b.operated = true;
-  if (b.id === "clinic" || b.id === "public_washhouse")
-    s.health = Math.min(50000, s.health + (b.id === "clinic" ? 12000 : 3000));
+  if (r.category === "healthcare" || b.id === "public_washhouse")
+    s.health = Math.min(
+      50000,
+      s.health + (r.category === "healthcare" ? 12000 : 3000),
+    );
   if (b.id === "school") p.skills.gather = (p.skills.gather ?? 0) + 1;
   if (r.category === "administration") p.trust = Math.min(100, p.trust + 1);
 }
@@ -198,7 +227,9 @@ export function returnFreight(s: Camp, freight: Lot[]) {
 export function travel(s: Camp, at: number) {
   const road = s.sites.find(
     (b) =>
-      ["paved_road", "bridge"].includes(b.id) &&
+      ["paved_road", "bridge", "stone_arch_bridge", "road_junction"].includes(
+        b.id,
+      ) &&
       b.hp > 4000 &&
       b.tiles.includes(at),
   );

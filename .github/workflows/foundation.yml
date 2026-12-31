@@ -32,6 +32,7 @@ jobs:
       - run: node tools/bronze.mjs
       - run: node tools/iron.mjs
       - run: node tools/medieval.mjs
+      - run: node tools/renaissance.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
