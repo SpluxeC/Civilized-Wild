@@ -119,6 +119,8 @@ function network(s: Camp) {
         "prepared_path",
         "graded_road",
         "paved_road",
+        "engineered_road",
+        "civic_square",
         "bridge",
         "stone_arch_bridge",
         "road_junction",
@@ -172,6 +174,7 @@ function housing(s: Camp, n: number) {
         "planned_housing_block",
         "heated_dwelling",
         "large_house",
+        "multi_story_dwelling",
         "multi_family_dwelling",
       ].includes(b.id) && b.hp > 4000,
   );
@@ -181,34 +184,37 @@ function housing(s: Camp, n: number) {
   );
   for (const [index, b] of homes.entries()) {
     const capacity =
-      b.id === "multi_family_dwelling"
-        ? 12
-        : b.id === "large_house"
-          ? 8
-          : b.id === "heated_dwelling"
-            ? 6
-            : b.id === "planned_housing_block"
-              ? 10
-              : ["stone_house", "multiroom_home"].includes(b.id)
-                ? 6
-                : b.id === "permanent_house"
-                  ? 4
-                  : Math.min(
-                      2,
-                      mats.filter(
-                        (m) =>
-                          homes
-                            .filter(
-                              (h) =>
-                                h.id === "lean_to" &&
-                                distance(h.i, m.i) <= 3 &&
-                                path(s, m.i, h.i),
-                            )
-                            .sort(
-                              (a, b) => distance(a.i, m.i) - distance(b.i, m.i),
-                            )[0] === b,
-                      ).length,
-                    );
+      b.id === "multi_story_dwelling"
+        ? 18
+        : b.id === "multi_family_dwelling"
+          ? 12
+          : b.id === "large_house"
+            ? 8
+            : b.id === "heated_dwelling"
+              ? 6
+              : b.id === "planned_housing_block"
+                ? 10
+                : ["stone_house", "multiroom_home"].includes(b.id)
+                  ? 6
+                  : b.id === "permanent_house"
+                    ? 4
+                    : Math.min(
+                        2,
+                        mats.filter(
+                          (m) =>
+                            homes
+                              .filter(
+                                (h) =>
+                                  h.id === "lean_to" &&
+                                  distance(h.i, m.i) <= 3 &&
+                                  path(s, m.i, h.i),
+                              )
+                              .sort(
+                                (a, b) =>
+                                  distance(a.i, m.i) - distance(b.i, m.i),
+                              )[0] === b,
+                        ).length,
+                      );
     const used =
       s.town.people.filter((p) => p.home === b.i).length +
       (index === 0 ? 1 : 0);
@@ -587,6 +593,7 @@ export function manage(s: Camp, f: Frame, a: Action) {
           !p.retired &&
           age(s, p) >= 18 &&
           age(s, p) < 65 &&
+          !s.studies.some((t) => t.worker === p.id && t.remaining) &&
           !p.order &&
           !p.hungry,
         "Choose an available adult",
@@ -706,6 +713,7 @@ export function manage(s: Camp, f: Frame, a: Action) {
         check(
           !p.retired &&
             age(s, p) >= 18 &&
+            !s.studies.some((t) => t.worker === p.id && t.remaining) &&
             !p.order &&
             p.trust >= 10 &&
             distance(f.at, p.at) <= 3,

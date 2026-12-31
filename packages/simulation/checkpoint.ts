@@ -22,6 +22,7 @@ const lot = z.strictObject({
   q: n,
   hp: n,
   uid: n,
+  road: tile.optional(),
 });
 const lots = z.array(lot);
 const counts = z.record(id, n);
@@ -91,6 +92,14 @@ const site = z
     ...task,
     tiles: tiles.min(1),
     hp: n,
+    upgrade: z
+      .enum([
+        "shipyard_upgrade",
+        "aqueduct_upgrade",
+        "ventilated_dwelling_upgrade",
+      ])
+      .optional(),
+    studied: z.boolean().optional(),
     operated: z.boolean().optional(),
     ready: n.optional(),
     matures: n.optional(),
@@ -136,6 +145,10 @@ const site = z
         "specialty_garden_harvest",
         "woodland_nursery_growth",
         "community_garden_harvest",
+        "selected_seed_field_cycle",
+        "mechanical_farm_cycle",
+        "protected_crop_cycle",
+        "certified_seed_crop_cycle",
       ])
       .optional(),
     planted: n.optional(),
@@ -166,6 +179,28 @@ const camp: z.ZodType<Camp> = z.strictObject({
   energy: n,
   health: n,
   approved: z.boolean(),
+  industrial: z.boolean(),
+  studies: z.array(
+    z
+      .strictObject({
+        id,
+        option: n,
+        site: tile,
+        worker: n,
+        remaining: n,
+        held: lots,
+        tools: lots,
+        walk: tiles,
+      })
+      .refine((t) => {
+        const j = definition(t.id, t.option);
+        return (
+          j?.kind === "technologies" &&
+          j.era === "Renaissance" &&
+          t.remaining <= j.minutes
+        );
+      }),
+  ),
   renaissance: z.boolean(),
   medieval: z.boolean(),
   civic: z.strictObject({
@@ -219,8 +254,8 @@ const camp: z.ZodType<Camp> = z.strictObject({
 });
 const schema = z
   .strictObject({
-    version: z.literal(5),
-    content: z.literal("valley-a8"),
+    version: z.literal(6),
+    content: z.literal("valley-a9"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -260,23 +295,37 @@ export async function decode(raw: string) {
   if (typeof body !== "string" || (await digest(body)) !== checksum)
     throw Error("Damaged save");
   const parsed = JSON.parse(body);
+  if (parsed?.version === 5 && parsed.content === "valley-a8")
+    return schema.parse({
+      ...parsed,
+      version: 6,
+      content: "valley-a9",
+      camp: { ...parsed.camp, industrial: false, studies: [] },
+    });
   const old = parsed?.version === 1 && parsed.content === "valley-a4";
   const a6 = parsed?.version === 3 && parsed.content === "valley-a6";
   if (parsed?.version === 4 && parsed.content === "valley-a7")
     return schema.parse({
       ...parsed,
-      version: 5,
-      content: "valley-a8",
-      camp: { ...parsed.camp, renaissance: false },
+      version: 6,
+      content: "valley-a9",
+      camp: {
+        ...parsed.camp,
+        industrial: false,
+        studies: [],
+        renaissance: false,
+      },
     });
   if (a6 || old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 5,
-      content: "valley-a8",
+      version: 6,
+      content: "valley-a9",
       camp: {
         ...parsed.camp,
         bronze: old ? false : parsed.camp.bronze,
+        industrial: false,
+        studies: [],
         renaissance: false,
         medieval: false,
         civic: civic(),

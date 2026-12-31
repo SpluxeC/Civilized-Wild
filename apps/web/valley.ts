@@ -232,8 +232,8 @@ export async function launch(save?: Load, guided = false) {
       inLesson = false,
       closing = false;
     const checkpoint = (): Checkpoint => ({
-      version: 5,
-      content: "valley-a8",
+      version: 6,
+      content: "valley-a9",
       saved: Date.now(),
       camp: state.camp,
       at: state.at,
@@ -414,8 +414,10 @@ export async function launch(save?: Load, guided = false) {
           buildings.delete(i);
         }
       for (const b of state.camp.sites) {
-        if (buildings.has(b.i)) continue;
-        const root = new TransformNode(b.id, scene);
+        const modelId = b.upgrade ?? b.id;
+        if (buildings.get(b.i)?.name === modelId) continue;
+        buildings.get(b.i)?.dispose();
+        const root = new TransformNode(modelId, scene);
         buildings.set(b.i, root);
         const points = b.tiles.map((k) => center(cells.get(k)!));
         root.position.copyFrom(
@@ -427,7 +429,7 @@ export async function launch(save?: Load, guided = false) {
           : "arch";
         try {
           const model = await ImportMeshAsync(
-            "./camp/" + folder + "/" + b.id + ".glb",
+            "./camp/" + folder + "/" + modelId + ".glb",
             scene,
           );
           if (root.isDisposed()) {
@@ -674,6 +676,7 @@ export async function launch(save?: Load, guided = false) {
           report("Free play started. Use Camp → Age to track your progress.");
         }
         if (
+          prior.camp.industrial !== f.camp.industrial ||
           prior.camp.renaissance !== f.camp.renaissance ||
           prior.camp.medieval !== f.camp.medieval ||
           prior.camp.iron !== f.camp.iron ||
@@ -716,17 +719,19 @@ export async function launch(save?: Load, guided = false) {
       if (selected >= 0) inspect(selected);
       if (f.error && !journal.active()) say(f.error);
       el("era").textContent =
-        (f.camp.renaissance
-          ? "Renaissance"
-          : f.camp.medieval
-            ? "Medieval"
-            : f.camp.iron
-              ? "Iron"
-              : f.camp.bronze
-                ? "Bronze"
-                : f.camp.approved
-                  ? "Neolithic"
-                  : "Prehistoric") +
+        (f.camp.industrial
+          ? "Industrial"
+          : f.camp.renaissance
+            ? "Renaissance"
+            : f.camp.medieval
+              ? "Medieval"
+              : f.camp.iron
+                ? "Iron"
+                : f.camp.bronze
+                  ? "Bronze"
+                  : f.camp.approved
+                    ? "Neolithic"
+                    : "Prehistoric") +
         " · " +
         seed;
       panel.dataset.at = String(f.at);
