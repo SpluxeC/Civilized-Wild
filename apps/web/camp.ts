@@ -1,4 +1,12 @@
 import {
+  ironGate,
+  ironProjects,
+  ironEvidence,
+  prices,
+  available,
+  routes,
+} from "../../packages/simulation/bronze.ts";
+import {
   bronzeProjects,
   bronzeEvidence,
   bronzeGate,
@@ -128,6 +136,7 @@ export function controls(
       "People",
       "Stores",
       ...(s.approved ? ["Village"] : []),
+      ...(s.bronze ? ["Trade"] : []),
       "Age",
       "Guide",
       "Save",
@@ -206,9 +215,11 @@ export function controls(
             : s.approved
               ? "Welcome to the Neolithic"
               : "Life in the valley",
-          s.approved
-            ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
-            : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
+          s.bronze
+            ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
+            : s.approved
+              ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
+              : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
         );
       html += row(
         "Controls",
@@ -251,6 +262,7 @@ export function controls(
               ? action("Track wildlife", { type: "observe", i: c.i })
               : "";
           const job = definition(id);
+          if (job.era === "Bronze" && !s.bronze) continue;
           if (job.era === "Neolithic" && !s.approved) continue;
           html +=
             project(
@@ -518,13 +530,16 @@ export function controls(
     } else if (page === "Village") {
       html += row(
         "Fields and workshops",
-        "Use Build to place facilities. Stand within three tiles to operate them. Plant in a field or nursery, water each growing day and harvest after three days. A field channel within two tiles halves manual tending time. Use Craft for workshop recipes.",
+        "Use Build to place facilities. Stand within three tiles to operate them. Plant in a field or nursery, water each growing day and harvest after three days (four for orchard fruit). A field channel within two tiles halves manual tending time. Use Craft for workshop recipes.",
         action("Wait 1 h", { type: "wait" }) +
           action("Sleep 8 h", { type: "sleep" }),
       );
       for (const b of s.sites.filter((v) => distance(at, v.i) <= 3)) {
         const operations = jobs.filter(
-          (j) => j.kind === "operations" && j.buildings.includes(b.id),
+          (j) =>
+            (j.era !== "Bronze" || s.bronze) &&
+            j.kind === "operations" &&
+            j.buildings.includes(b.id),
         );
         if (!operations.length) continue;
         html += row(
@@ -594,13 +609,92 @@ export function controls(
                   : ""),
             );
       }
+    } else if (page === "Trade") {
+      const e = s.exchange,
+        o = e.shipment;
+      const vendor = (id: string) =>
+        e.vendor.reduce((n, l) => n + (l.id === id ? l.n : 0), 0);
+      html += row(
+        "Market · " + count(s, "currency_token") + " coins",
+        "Study B-V1 and stand near a market. The visiting merchant has " +
+          vendor("currency_token") +
+          " coins. Each offer exchanges one item. Mint at a treasury using Craft and withdraw coins in Stores. Issued " +
+          e.issued +
+          " · remaining issue rights " +
+          e.allowance +
+          " · completed trades " +
+          e.trades,
+      );
+      if (s.known.includes("B-V1"))
+        for (const [id, bid] of Object.entries(prices))
+          html += row(
+            items[id]!.name,
+            "Merchant " + vendor(id) + " · Pack " + count(s, id),
+            action("Buy " + title(id) + " · " + (bid + 1), {
+              type: "buy",
+              id,
+            }) +
+              action("Sell " + title(id) + " · " + bid, { type: "sell", id }),
+          );
+      html += row(
+        "Caravan · " + e.deliveries + " received",
+        "Study B-V2. Dispatch from Village with two caravan loads and a barter record. Collect at the same stop after three days.<br>" +
+          Object.keys(routes)
+            .map(
+              (id) => title(id) + " · " + available(s, id) + " left this week",
+            )
+            .join("<br>"),
+        action("Sleep 8 h", { type: "sleep" }),
+      );
+      if (o)
+        html += row(
+          "Order #" + o.serial + " · " + title(o.id),
+          "Stop " +
+            x(o.stop) +
+            ", " +
+            z(o.stop) +
+            " · " +
+            Math.max(0, Math.ceil((o.due - s.minute) / 60)) +
+            " hours left",
+          action("Collect delivery", { type: "collect", i: o.stop }),
+        );
+      html += row(
+        "Handcart · " +
+          (
+            e.cargo.reduce((g, l) => g + items[l.id]!.grams * l.n, 0) / 1000
+          ).toFixed(1) +
+          " / 80 kg",
+        "Hitch a crafted handcart to carry supplies. Empty it before detaching.",
+        action(e.cart ? "Detach cart" : "Hitch cart", { type: "hitch" }),
+      );
+      if (e.cart) {
+        for (const id of new Set(
+          s.bag.filter((l) => !items[l.id]!.wear).map((l) => l.id),
+        ))
+          html += action("Load " + items[id]!.name, { type: "load", id });
+        for (const l of e.cargo)
+          html += action("Unload " + items[l.id]!.name + " × " + l.n, {
+            type: "unload",
+            id: l.id,
+          });
+      }
     } else if (page === "Age") {
-      const next = s.approved ? bronzeGate : gate,
-        missing = s.approved ? bronzeProjects(s) : projects(s),
-        met = s.approved ? bronzeEvidence(s) : evidence(s);
+      const next = s.bronze ? ironGate : s.approved ? bronzeGate : gate,
+        missing = s.bronze
+          ? ironProjects(s)
+          : s.approved
+            ? bronzeProjects(s)
+            : projects(s),
+        met = s.bronze
+          ? ironEvidence(s)
+          : s.approved
+            ? bronzeEvidence(s)
+            : evidence(s);
       html += row(
         s.bronze
-          ? "Bronze Age"
+          ? s.iron
+            ? "Iron Age"
+            : "Iron entry"
           : s.approved
             ? "Bronze entry"
             : "Neolithic entry",
@@ -614,11 +708,19 @@ export function controls(
             .map((m, k) => (met[k] ? "✓ " : "○ ") + m)
             .join("<br>"),
         s.bronze
-          ? "Bronze entry complete."
+          ? s.iron
+            ? "Iron entry complete."
+            : "Bronze entry complete." +
+              action("Enter the Iron Age", { type: "iron" })
           : s.approved
             ? action("Enter the Bronze Age", { type: "bronze" })
             : action("Enter the Neolithic", { type: "advance" }),
       );
+      if (s.bronze)
+        html += row(
+          "Iron evidence",
+          "Smelt bronze in a furnace. Store two days of food per person with over two days left in a food store, granary, communal store, preservation store or warehouse. Collect a caravan delivery. Have a resident deliver to storage. House everyone in permanent homes including a place for the founder. Keep buildings repaired.",
+        );
       if (s.approved && !s.bronze)
         html += row(
           "Evidence",
@@ -674,7 +776,11 @@ export function controls(
         html +=
           "<p>" +
           s.known.length +
-          (s.approved ? " / 80 studied · " : " / 40 studied · ") +
+          (s.bronze
+            ? " / 120 studied · "
+            : s.approved
+              ? " / 80 studied · "
+              : " / 40 studied · ") +
           s.known.join(", ") +
           "</p>";
       const available = (j: Project) =>
@@ -684,6 +790,7 @@ export function controls(
           (j) =>
             j.kind === kind &&
             (j.era === "Prehistoric" || s.approved) &&
+            (j.era !== "Bronze" || s.bronze) &&
             !s.known.includes(j.id),
         )
         .sort((a, b) => available(b) - available(a)))

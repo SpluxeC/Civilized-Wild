@@ -30,6 +30,7 @@ jobs:
       - run: node tools/valley.mjs
       - run: node tools/release.mjs
       - run: node tools/bronze.mjs
+      - run: node tools/iron.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

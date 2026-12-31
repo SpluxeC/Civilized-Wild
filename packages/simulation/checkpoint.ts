@@ -1,3 +1,4 @@
+import { exchange, routes } from "./bronze.ts";
 import { z } from "zod";
 import { definition, items, type Camp } from "./survival.ts";
 const int = z.int(),
@@ -120,6 +121,9 @@ const site = z
         "grain_harvest",
         "nursery_growth",
         "transplanted_field_harvest",
+        "improved_field_harvest",
+        "orchard_sapling_growth",
+        "orchard_harvest",
       ])
       .optional(),
     planted: n.optional(),
@@ -150,13 +154,34 @@ const camp: z.ZodType<Camp> = z.strictObject({
   energy: n,
   health: n,
   approved: z.boolean(),
+  iron: z.boolean(),
+  exchange: z
+    .strictObject({
+      issued: n,
+      allowance: n,
+      lastDay: int.min(-1),
+      trades: n,
+      deliveries: n,
+      vendor: lots,
+      cart: lot.refine((l) => l.id === "handcart" && l.n === 1).nullable(),
+      cargo: lots.max(24),
+      shipment: z
+        .strictObject({
+          id: id.refine((k) => Object.hasOwn(routes, k)),
+          stop: tile,
+          due: n,
+          serial: n,
+        })
+        .nullable(),
+    })
+    .refine((e) => e.cart || !e.cargo.length),
   bronze: z.boolean(),
   work: work.optional(),
 });
 const schema = z
   .strictObject({
-    version: z.literal(2),
-    content: z.literal("valley-a5"),
+    version: z.literal(3),
+    content: z.literal("valley-a6"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -196,12 +221,18 @@ export async function decode(raw: string) {
   if (typeof body !== "string" || (await digest(body)) !== checksum)
     throw Error("Damaged save");
   const parsed = JSON.parse(body);
-  if (parsed?.version === 1 && parsed.content === "valley-a4") {
+  const old = parsed?.version === 1 && parsed.content === "valley-a4";
+  if (old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 2,
-      content: "valley-a5",
-      camp: { ...parsed.camp, bronze: false },
+      version: 3,
+      content: "valley-a6",
+      camp: {
+        ...parsed.camp,
+        bronze: old ? false : parsed.camp.bronze,
+        iron: false,
+        exchange: exchange(),
+      },
     });
   }
   return schema.parse(parsed);

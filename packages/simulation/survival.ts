@@ -1,4 +1,17 @@
 import {
+  exchange,
+  trade,
+  cart,
+  mint,
+  collect,
+  marketOpen,
+  dispatch,
+  routes,
+  ironProjects,
+  ironGate,
+  ironEvidence,
+} from "./bronze.ts";
+import {
   bronzeProjects,
   bronzeEvidence,
   bronzeGate,
@@ -90,6 +103,8 @@ export type Camp = {
   energy: number;
   health: number;
   work?: Task;
+  iron: boolean;
+  exchange: ReturnType<typeof exchange>;
   bronze: boolean;
   approved: boolean;
 };
@@ -110,6 +125,8 @@ export function empty(seed: number): Camp {
     drink: 50000,
     energy: 48000,
     health: 50000,
+    iron: false,
+    exchange: exchange(),
     bronze: false,
     approved: false,
   };
@@ -127,6 +144,7 @@ function check(ok: unknown, why: string): asserts ok {
   if (!ok) throw Error(why);
 }
 export function clean(s: Camp) {
+  s.exchange.cargo = s.exchange.cargo.filter((l) => l.until > s.minute);
   s.bag = s.bag.filter((l) => l.n && l.until > s.minute);
   for (const [slot, id] of Object.entries(s.gear))
     if (!s.bag.some((l) => l.uid === id && l.hp > 0)) delete s.gear[slot];
@@ -199,6 +217,7 @@ function profile(id?: string) {
 export function time(s: Camp, minutes: number, sleep = false) {
   for (let m = 0; m < minutes; m++) {
     s.minute++;
+    if (s.minute % 1440 === 0 && s.known.includes("B-V1")) marketOpen(s);
     tick(s);
     const w = weather(s);
     s.food = Math.max(0, s.food - 35);
@@ -208,7 +227,9 @@ export function time(s: Camp, minutes: number, sleep = false) {
       w === "Rain" &&
       !s.gear.torso &&
       !s.sites.some(
-        (b) => ["lean_to", "permanent_house"].includes(b.id) && b.hp > 4000,
+        (b) =>
+          ["lean_to", "permanent_house", "multiroom_home"].includes(b.id) &&
+          b.hp > 4000,
       );
     s.health = Math.max(
       0,
@@ -252,11 +273,14 @@ export function sources(c: Cell) {
   if (c.water) return ["catch_fish", "clay_deposit"];
   switch (c.feature) {
     case "stone":
-      return ["loose_stone"];
+      return [
+        "loose_stone",
+        c.i % 2 ? "local_copper_extraction" : "local_tin_extraction",
+      ];
     case "wood":
       return ["loose_plant_wood"];
     case "fiber":
-      return ["local_fibers", "plant_observation"];
+      return ["local_fibers", "plant_observation", "pollinator_observation"];
     case "food":
       return ["forage", "collect_seed", "plant_observation"];
     case "spring":
@@ -271,6 +295,9 @@ export function sources(c: Cell) {
   }
 }
 const batches: Counts = {
+  local_copper_extraction: 4,
+  local_tin_extraction: 4,
+  pollinator_observation: 3,
   clay_deposit: 12,
   soil_excavation: 12,
   loose_stone: 6,
@@ -365,7 +392,15 @@ function tool(s: Camp, id: string) {
   const slot = items[id]!.slot;
   const l = s.bag.find(
     (l) =>
-      (l.id === id || l.id === replacement) &&
+      (l.id === id ||
+        l.id === replacement ||
+        (l.id === "bronze_pick" &&
+          ["polished_pick", "digging_stick"].includes(id)) ||
+        (l.id === "bronze_axe" && ["stone_axe", "polished_axe"].includes(id)) ||
+        (l.id === "bronze_hoe" &&
+          ["primitive_hoe", "polished_hoe", "cultivation_tool"].includes(
+            id,
+          ))) &&
       l.hp > 4000 &&
       (!slot || s.gear[slot] === l.uid),
   );
@@ -374,6 +409,7 @@ function tool(s: Camp, id: string) {
 }
 function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
   check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
+  check(j.era !== "Bronze" || s.bronze, "Enter the Bronze Age first");
   check(!s.known.includes(j.id), "Already researched");
   for (const id of j.requires)
     check(s.known.includes(id), "Research " + id + " first");
@@ -402,6 +438,25 @@ function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
         (b) => b.i === i && j.buildings.includes(b.id) && b.hp > 4000,
       );
       check(b && b.planted === undefined, "Select a vacant working plot");
+      if (routes[j.id]) dispatch(s, j.id, b, false);
+      if (j.id.startsWith("barn_"))
+        check(
+          s.sites.some(
+            (p) =>
+              p.id === "animal_pen" &&
+              p.hp > 4000 &&
+              distance(b.i, p.i) <= 4 &&
+              p.herd &&
+              p.herd.fedUntil >= s.minute &&
+              p.herd.animals.some((a) => a.age >= 40 && a.health >= 60),
+          ),
+          "Feed an adult grazer near the barn",
+        );
+      if (["barn_eggs", "barn_milk", "apiary_products"].includes(j.id))
+        check(
+          (s.used[b.i + ":" + j.id] ?? 0) <= s.minute,
+          "Allow a day for replenishment",
+        );
       operation(s, f, b, j, false);
     } else
       check(
@@ -438,6 +493,30 @@ export function act(previous: Camp, f: Frame, a: Action) {
     if (!s.evidence.includes(key)) s.evidence.push(key);
   }
   switch (a.type) {
+    case "buy":
+    case "sell":
+      trade(s, f.at, id, a.type === "buy");
+      break;
+    case "load":
+    case "unload":
+    case "hitch":
+      cart(s, a.type, id);
+      break;
+    case "collect":
+      collect(s, site);
+      break;
+    case "iron":
+      check(
+        s.bronze &&
+          !s.iron &&
+          !s.work &&
+          !ironProjects(s).length &&
+          ironEvidence(s).filter(Boolean).length >=
+            ironGate.milestones_required,
+        "Complete Iron research and three milestones",
+      );
+      s.iron = true;
+      break;
     case "observe": {
       const c = f.cells.find((c) => c.i === i && c.visible);
       check(c && distance(i, f.at) <= 3, "Move closer");
@@ -454,7 +533,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "sleep":
       for (const b of s.sites)
         if (
-          b.id === "permanent_house" &&
+          ["permanent_house", "multiroom_home"].includes(b.id) &&
           b.hp > 4000 &&
           distance(b.i, f.at) <= 3
         )
@@ -568,8 +647,18 @@ export function act(previous: Camp, f: Frame, a: Action) {
           (b) => b.id === j.station && b.hp > 4000 && distance(f.at, b.i) <= 3,
         )!.operated = true;
       delete s.work;
-      if (j.kind === "technologies") s.known.push(j.id);
-      else if (j.kind === "facilities")
+      if (j.id === "r_mint_currency_token") mint(s, f.at);
+      else if (routes[j.id])
+        dispatch(
+          s,
+          j.id,
+          s.sites.find((b) => b.i === w.i)!,
+          true,
+        );
+      else if (j.kind === "technologies") {
+        s.known.push(j.id);
+        if (j.id === "B-V1") marketOpen(s);
+      } else if (j.kind === "facilities")
         s.sites.push({
           id: j.id,
           option: j.option,
@@ -589,6 +678,15 @@ export function act(previous: Camp, f: Frame, a: Action) {
           s.used[key] = (s.used[key] ?? 0) + 1;
           if (j.id === "forage" || j.id === "freshwater_access") record(j.id);
         }
+        if (j.id === "r_bronze_ingot")
+          s.sites.find(
+            (b) =>
+              b.id === "bronze_furnace" &&
+              b.hp > 4000 &&
+              distance(f.at, b.i) <= 3,
+          )!.operated = true;
+        if (["barn_eggs", "barn_milk", "apiary_products"].includes(j.id))
+          s.used[w.i + ":" + j.id] = s.minute + 1440;
         const q = w.held.length
           ? Math.min(...w.held.map((l) => l.q))
           : 1 + ((w.i + s.seed) % 5);
@@ -596,7 +694,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
           s,
           j.output,
           q,
-          j.era === "Neolithic"
+          j.era !== "Prehistoric"
             ? Number.MAX_SAFE_INTEGER
             : Math.min(Number.MAX_SAFE_INTEGER, ...w.held.map((l) => l.until)),
         );
@@ -615,7 +713,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
         site.hp = Math.min(10000, site.hp + 2500);
       } else {
         check(
-          !site.herd?.animals.length &&
+          s.exchange.shipment?.stop !== site.i &&
+            !site.herd?.animals.length &&
             !s.town.stock[site.i]?.length &&
             !s.town.people.some(
               (p) =>
@@ -676,7 +775,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
             s.minute - site.planted >= profile(site.crop).reference_days * 1440,
           "Tend the crop each day until mature",
         );
-        tool(s, site.crop === "trial_crop" ? "digging_stick" : "primitive_hoe");
+        for (const id of definition(site.crop ?? "trial_crop").tools)
+          tool(s, id);
         time(s, profile(site.crop).harvest_active_minutes);
         check(site.planted !== undefined, "Crop expired");
         add(s, profile(site.crop).outputs);

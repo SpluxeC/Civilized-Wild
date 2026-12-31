@@ -117,6 +117,7 @@ function network(s: Camp) {
         "camp_site",
         "marked_footpath",
         "prepared_path",
+        "graded_road",
         "simple_gate",
       ].includes(b.id)
     )
@@ -153,7 +154,9 @@ function access(s: Camp, root: number, key: string) {
 }
 function housing(s: Camp, n: number) {
   const homes = s.sites.filter(
-    (b) => ["lean_to", "permanent_house"].includes(b.id) && b.hp > 4000,
+    (b) =>
+      ["lean_to", "permanent_house", "multiroom_home"].includes(b.id) &&
+      b.hp > 4000,
   );
   // One sleeping mat per place. Assign each mat to just one home.
   const mats = s.sites.filter(
@@ -161,24 +164,26 @@ function housing(s: Camp, n: number) {
   );
   for (const [index, b] of homes.entries()) {
     const capacity =
-      b.id === "permanent_house"
-        ? 4
-        : Math.min(
-            2,
-            mats.filter(
-              (m) =>
-                homes
-                  .filter(
-                    (h) =>
-                      h.id === "lean_to" &&
-                      distance(h.i, m.i) <= 3 &&
-                      path(s, m.i, h.i),
-                  )
-                  .sort(
-                    (a, b) => distance(a.i, m.i) - distance(b.i, m.i),
-                  )[0] === b,
-            ).length,
-          );
+      b.id === "multiroom_home"
+        ? 6
+        : b.id === "permanent_house"
+          ? 4
+          : Math.min(
+              2,
+              mats.filter(
+                (m) =>
+                  homes
+                    .filter(
+                      (h) =>
+                        h.id === "lean_to" &&
+                        distance(h.i, m.i) <= 3 &&
+                        path(s, m.i, h.i),
+                    )
+                    .sort(
+                      (a, b) => distance(a.i, m.i) - distance(b.i, m.i),
+                    )[0] === b,
+              ).length,
+            );
     const used =
       s.town.people.filter((p) => p.home === b.i).length +
       (index === 0 ? 1 : 0);
@@ -230,7 +235,7 @@ function canFit(b: Building, lots: Lot[]) {
     lots.reduce((v, l) => v + items[l.id]!.ml * l.n, 0) <= cap.bulk_ml
   );
 }
-function put(s: Camp, b: Building, lots: Lot[]) {
+export function put(s: Camp, b: Building, lots: Lot[]) {
   const next = structuredClone(s.town.stock[b.i] ?? []);
   for (const lot of lots) {
     let n = lot.n;
@@ -445,6 +450,7 @@ function labor(s: Camp, p: Person) {
     return;
   }
   if (put(s, dest, o.cargo)) {
+    if (s.bronze) dest.operated = true;
     if (dest.id === "communal_ration_point")
       t.served += o.cargo.reduce((n, l) => n + l.n, 0);
     p.skills[o.role] = (p.skills[o.role] ?? 0) + 1;
