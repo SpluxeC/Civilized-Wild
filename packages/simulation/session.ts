@@ -1,3 +1,4 @@
+import { travel } from "./iron.ts";
 import { explore, type Frame } from "./world.ts";
 import { empty, act, mass, time, type Action } from "./survival.ts";
 export function session(
@@ -9,6 +10,10 @@ export function session(
   let s = restore?.camp ?? empty(seed),
     frame = world.frame(),
     revision = restore?.revision ?? 0;
+  const bridge = (i: number) =>
+    s.sites.some(
+      (b) => b.id === "bridge" && b.hp > 4000 && b.tiles.includes(i),
+    );
   function snapshot(error = "") {
     const packet: Frame = {
       ...frame,
@@ -22,13 +27,17 @@ export function session(
               "marked_footpath",
               "prepared_path",
               "graded_road",
+              "paved_road",
+              "bridge",
               "camp_work_area",
               "camp_site",
               "simple_gate",
             ].includes(b.id),
         )
           ? { ...c, occupied: true }
-          : c,
+          : c.visible && c.water && bridge(c.i)
+            ? { ...c, water: false }
+            : c,
       ),
     };
     return { ...packet, camp: s, error };
@@ -46,6 +55,8 @@ export function session(
                 "marked_footpath",
                 "prepared_path",
                 "graded_road",
+                "paved_road",
+                "bridge",
                 "camp_work_area",
                 "camp_site",
                 "simple_gate",
@@ -53,10 +64,11 @@ export function session(
           )
         )
           return snapshot("Occupied");
-        const next = world.step(data.next!, frame.revision);
+        const next = world.step(data.next!, frame.revision, bridge(data.next!));
         if (frame.at === next.at) return snapshot("Blocked");
         frame = next;
-        time(s, mass(s) > 30000 ? 2 : 1);
+        const fast = travel(s, frame.at);
+        time(s, !fast && (mass(s) > 30000 || s.exchange.cargo.length) ? 2 : 1);
         if (
           s.evidence.includes("forage") &&
           s.evidence.includes("freshwater_access") &&

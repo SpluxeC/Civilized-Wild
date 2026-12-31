@@ -1,4 +1,4 @@
-"""Project Prehistoric through Bronze definitions into browser data after P6 validation."""
+"""Project Prehistoric through Iron definitions into browser data after P6 validation."""
 from pathlib import Path
 import json
 out=Path('.generated')
@@ -7,8 +7,10 @@ items=json.loads((out/'slice.json').read_text())['items']
 survival=p['overlays']['survival']
 slots={'primitive_hoe':'main_hand','polished_hoe':'main_hand','polished_pick':'main_hand','polished_axe':'main_hand','woven_clothing':'torso','woven_legwear':'legs','leather_footwear':'feet','fiber_headwrap':'head','carrying_bag':'accessory'}
 slots.update(dict.fromkeys(['bronze_axe','bronze_hoe','bronze_pick','bronze_knife','cultivation_tool'],'main_hand'))
+slots.update(dict.fromkeys(['iron_axe','iron_hoe','iron_pick','iron_sickle','iron_knife','reinforced_iron_pick'],'main_hand'))
+slots["iron_sickle"]="off_hand"
 def early(k):
- return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age'] in ('Neolithic','Bronze')]
+ return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age'] in ('Neolithic','Bronze','Iron')]
 for r in early('items'):
  d=r['definition']
  if d['age']!='Prehistoric':
@@ -32,4 +34,4 @@ assert all(isinstance(j['minutes'],int) for j in jobs)
 for j in jobs:
  assert set([*j['cost'],*j['output'],*j['tools']])<=items.keys(),j
 stores={r['definition']['id']:r['definition']['stock_capacity'] for r in early('facilities') if r['definition']['stock_capacity']}
-(out/'survival.json').write_text(json.dumps(dict(routes={r['id']:r for r in p['overlays']['trade_routes'] if r['age']=='Bronze'},items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:9]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],iron=p['gates'][2],crop=survival['crop_profiles'][0])))
+(out/'survival.json').write_text(json.dumps(dict(routes={r['id']:r for r in p['overlays']['trade_routes'] if r['age'] in ('Bronze','Iron')},items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:11]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],iron=p['gates'][2],medieval=p['gates'][3],services=[r for r in p['overlays']['services'] if r['age']=='Iron'],crop=survival['crop_profiles'][0])))

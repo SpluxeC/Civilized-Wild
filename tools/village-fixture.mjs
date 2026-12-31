@@ -15,6 +15,7 @@ import {
 export async function villageFixture(
   bronze = false,
   seedValue = bronze ? 1 : 21,
+  iron = false,
 ) {
   const valley = explore(seedValue, 0),
     world = valley.step(valley.frame().at - 1, 0),
@@ -25,7 +26,10 @@ export async function villageFixture(
     ...new Set(
       jobs
         .filter(
-          (j) => j.kind === "technologies" && (bronze || j.era !== "Bronze"),
+          (j) =>
+            j.kind === "technologies" &&
+            (iron || j.era !== "Iron") &&
+            (bronze || j.era !== "Bronze"),
         )
         .map((j) => j.id),
     ),
@@ -52,7 +56,37 @@ export async function villageFixture(
     s.sites.push(b);
     return b;
   }
-  if (bronze) {
+  if (iron) {
+    s.bronze = s.iron = true;
+    marketOpen(s);
+    const home = place("stone_house");
+    place("clinic");
+    place("treasury");
+    place("register_office");
+    place("smokehouse");
+    s.town.people.push({
+      name: "Mira",
+      id: 1,
+      family: 1,
+      born: -3000,
+      home: home.i,
+      at,
+      skills: {},
+      worked: 0,
+      trust: 15,
+      hungry: false,
+    });
+    s.town.next = 2;
+    s.town.arrivals = 1;
+    add(s, {
+      currency_token: 10,
+      water: 4,
+      treatment_kit: 2,
+      household_register: 1,
+      crop_food: 10,
+      branch: 4,
+    });
+  } else if (bronze) {
     s.bronze = true;
     marketOpen(s);
     place("permanent_house");
@@ -85,8 +119,8 @@ export async function villageFixture(
       s = act(s, world, a);
   }
   return encode({
-    version: 3,
-    content: "valley-a6",
+    version: 4,
+    content: "valley-a7",
     guide: -1,
     at,
     seen: world.cells.map((c) => c.i),

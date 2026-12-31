@@ -1,3 +1,4 @@
+import { salesTax } from "./iron.ts";
 import data from "../../.generated/survival.json" with { type: "json" };
 import {
   add,
@@ -131,6 +132,7 @@ export function trade(s: Camp, at: number, id: string, buy: boolean) {
     if (existing) existing.n += l.n;
     else e.vendor.push({ ...l, uid: ++s.serial });
   }
+  salesTax(s, price, buy);
   e.trades++;
   time(s, 10);
 }
@@ -140,11 +142,13 @@ export function cart(s: Camp, type: string, id: string) {
   if (type === "hitch") {
     if (e.cart) {
       check(!e.cargo.length, "Unload first");
-      add(s, { handcart: 1 }, e.cart.q);
+      add(s, { [e.cart.id]: 1 }, e.cart.q);
       s.bag.at(-1)!.hp = e.cart.hp;
       e.cart = null;
     } else {
-      e.cart = take(s, { handcart: 1 })[0]!;
+      const vehicle =
+        id === "heavy_wagon" && s.iron ? "heavy_wagon" : "handcart";
+      e.cart = take(s, { [vehicle]: 1 })[0]!;
       check(e.cart.hp > 4000, "Cart damaged");
     }
   } else {
@@ -161,7 +165,8 @@ export function cart(s: Camp, type: string, id: string) {
       e.cargo.push(...loaded.map((l) => ({ ...l, uid: ++s.serial })));
       check(
         e.cargo.length <= 24 &&
-          e.cargo.reduce((g, l) => g + l.n * items[l.id]!.grams, 0) <= 80000,
+          e.cargo.reduce((g, l) => g + l.n * items[l.id]!.grams, 0) <=
+            (e.cart.id === "heavy_wagon" ? 160000 : 80000),
         "Cart full",
       );
     } else {

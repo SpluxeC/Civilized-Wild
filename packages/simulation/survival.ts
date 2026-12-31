@@ -1,4 +1,16 @@
 import {
+  civic,
+  administration,
+  closeSeason,
+  medievalProjects,
+  medievalGate,
+  medievalEvidence,
+  serve,
+  production,
+  reserve,
+  returnFreight,
+} from "./iron.ts";
+import {
   exchange,
   trade,
   cart,
@@ -84,6 +96,7 @@ type Task = {
   i: number;
   remaining: number;
   held: Lot[];
+  freight?: Lot[];
   turned: boolean;
 };
 export type Camp = {
@@ -103,6 +116,8 @@ export type Camp = {
   energy: number;
   health: number;
   work?: Task;
+  medieval: boolean;
+  civic: ReturnType<typeof civic>;
   iron: boolean;
   exchange: ReturnType<typeof exchange>;
   bronze: boolean;
@@ -125,6 +140,8 @@ export function empty(seed: number): Camp {
     drink: 50000,
     energy: 48000,
     health: 50000,
+    medieval: false,
+    civic: civic(),
     iron: false,
     exchange: exchange(),
     bronze: false,
@@ -217,6 +234,11 @@ function profile(id?: string) {
 export function time(s: Camp, minutes: number, sleep = false) {
   for (let m = 0; m < minutes; m++) {
     s.minute++;
+    if (s.minute % 1440 === 0) {
+      s.civic.day = s.minute / 1440;
+      s.civic.visits = {};
+      if (s.minute % 43200 === 0) closeSeason(s);
+    }
     if (s.minute % 1440 === 0 && s.known.includes("B-V1")) marketOpen(s);
     tick(s);
     const w = weather(s);
@@ -270,11 +292,12 @@ export function time(s: Camp, minutes: number, sleep = false) {
   clean(s);
 }
 export function sources(c: Cell) {
-  if (c.water) return ["catch_fish", "clay_deposit"];
+  if (c.water) return ["catch_fish", "clay_deposit", "local_glass_feedstock"];
   switch (c.feature) {
     case "stone":
       return [
         "loose_stone",
+        c.i % 3 ? "local_iron_extraction" : "local_limestone_extraction",
         c.i % 2 ? "local_copper_extraction" : "local_tin_extraction",
       ];
     case "wood":
@@ -295,6 +318,9 @@ export function sources(c: Cell) {
   }
 }
 const batches: Counts = {
+  local_iron_extraction: 5,
+  local_limestone_extraction: 5,
+  local_glass_feedstock: 5,
   local_copper_extraction: 4,
   local_tin_extraction: 4,
   pollinator_observation: 3,
@@ -338,14 +364,14 @@ export function suitable(
           p.at === t || p.order?.via.includes(t) || p.order?.back.includes(t),
       ) ||
       !c ||
-      blocked(c) ||
+      (j.id === "bridge" ? !c.water : blocked(c)) ||
       (c.feature && c.feature !== "grass") ||
       s.sites.some((b) => b.tiles.includes(t))
     )
       return false;
     h.push(...c.heights);
   }
-  return Math.max(...h) - Math.min(...h) <= 50;
+  return j.id === "bridge" || Math.max(...h) - Math.min(...h) <= 50;
 }
 export function evidence(s: Camp) {
   const built = (id: string) => s.sites.some((b) => b.id === id && b.hp > 4000);
@@ -394,6 +420,22 @@ function tool(s: Camp, id: string) {
     (l) =>
       (l.id === id ||
         l.id === replacement ||
+        (["iron_pick", "reinforced_iron_pick"].includes(l.id) &&
+          [
+            "digging_stick",
+            "polished_pick",
+            "bronze_pick",
+            "iron_pick",
+          ].includes(id)) ||
+        (l.id === "iron_axe" &&
+          ["stone_axe", "polished_axe", "bronze_axe"].includes(id)) ||
+        (l.id === "iron_hoe" &&
+          [
+            "primitive_hoe",
+            "polished_hoe",
+            "bronze_hoe",
+            "cultivation_tool",
+          ].includes(id)) ||
         (l.id === "bronze_pick" &&
           ["polished_pick", "digging_stick"].includes(id)) ||
         (l.id === "bronze_axe" && ["stone_axe", "polished_axe"].includes(id)) ||
@@ -410,6 +452,7 @@ function tool(s: Camp, id: string) {
 function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
   check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
   check(j.era !== "Bronze" || s.bronze, "Enter the Bronze Age first");
+  check(j.era !== "Iron" || s.iron, "Enter the Iron Age first");
   check(!s.known.includes(j.id), "Already researched");
   for (const id of j.requires)
     check(s.known.includes(id), "Research " + id + " first");
@@ -493,6 +536,53 @@ export function act(previous: Camp, f: Frame, a: Action) {
     if (!s.evidence.includes(key)) s.evidence.push(key);
   }
   switch (a.type) {
+    case "medieval":
+      check(
+        s.iron &&
+          !s.medieval &&
+          !s.work &&
+          !medievalProjects(s).length &&
+          medievalEvidence(s).filter(Boolean).length >=
+            medievalGate.milestones_required,
+        "Complete Medieval research and three milestones",
+      );
+      s.medieval = true;
+      break;
+    case "charter":
+    case "settle":
+    case "rate":
+      administration(s, site, a.type, id);
+      break;
+    case "fund":
+      check(
+        s.iron &&
+          !s.work &&
+          s.known.includes("B-V1") &&
+          site &&
+          ["treasury", "treasury_office"].includes(site.id) &&
+          site.hp > 4000,
+        "Stand near an active treasury",
+      );
+      take(s, { currency_token: 5 });
+      s.civic.budget += 5;
+      break;
+    case "service":
+      serve(s, site, a.person);
+      break;
+    case "register":
+      check(
+        s.iron &&
+          !s.work &&
+          s.known.includes("I-V1") &&
+          site?.id === "register_office" &&
+          site.hp > 4000 &&
+          !s.evidence.includes("registered"),
+        "Open a new register at a working register office",
+      );
+      take(s, { household_register: 1 });
+      time(s, 60);
+      record("registered");
+      break;
     case "buy":
     case "sell":
       trade(s, f.at, id, a.type === "buy");
@@ -593,7 +683,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
         option: j.option,
         i,
         turned,
-        held: take(s, j.cost),
+        ...reserve(s, j.cost, j.kind === "facilities"),
         remaining: plots.includes(id)
           ? profile(id).plant_active_minutes
           : j.minutes,
@@ -603,6 +693,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "cancel": {
       check(s.work, "No work");
       const held = s.work.held;
+      returnFreight(s, s.work.freight ?? []);
       delete s.work;
       for (const l of held)
         if (l.until > s.minute) {
@@ -626,7 +717,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
       w.remaining -= duration;
       if (w.remaining) break;
       check(
-        w.held.every((l) => l.until > s.minute),
+        [...w.held, ...(w.freight ?? [])].every((l) => l.until > s.minute),
         "Spoiled inputs • cancel project",
       );
       for (const t of j.tools)
@@ -646,6 +737,15 @@ export function act(previous: Camp, f: Frame, a: Action) {
         s.sites.find(
           (b) => b.id === j.station && b.hp > 4000 && distance(f.at, b.i) <= 3,
         )!.operated = true;
+      if (j.era === "Iron" && j.kind === "recipes")
+        production(
+          s,
+          j.id,
+          s.sites.find(
+            (b) =>
+              b.id === j.station && b.hp > 4000 && distance(b.i, f.at) <= 3,
+          ),
+        );
       delete s.work;
       if (j.id === "r_mint_currency_token") mint(s, f.at);
       else if (routes[j.id])
@@ -713,7 +813,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
         site.hp = Math.min(10000, site.hp + 2500);
       } else {
         check(
-          s.exchange.shipment?.stop !== site.i &&
+          !(site.id === "bridge" && site.tiles.includes(f.at)) &&
+            s.exchange.shipment?.stop !== site.i &&
             !site.herd?.animals.length &&
             !s.town.stock[site.i]?.length &&
             !s.town.people.some(

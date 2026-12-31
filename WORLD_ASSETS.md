@@ -31,3 +31,7 @@ The 27 additional facilities use the final listed model for each matching buildi
 ## A6 Bronze settlement
 
 The 36 Bronze facilities use the final listed building models from the project’s 10.12 catalog.
+
+## A7 Iron settlement
+
+All 37 Iron facilities use the final listed model for the matching building in the project’s 10.12 catalog.
