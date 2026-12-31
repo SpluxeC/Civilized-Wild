@@ -87,7 +87,7 @@ export function draw(
     if (
       !live(src) ||
       !src.charge ||
-      src === b ||
+      (src === b && src.id === "stationary_storage_station") ||
       (!boilers.includes(src.id) &&
         !(
           s.digital &&

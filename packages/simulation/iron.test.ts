@@ -1539,3 +1539,21 @@ test("a severed exchange blocks transfers, reconnection moves five actual coins"
   assert.equal(count(s, "currency_token"), 0);
   assert.throws(() => send(s, a));
 });
+test("workshops can use their own boilers but battery banks cannot charge themselves", () => {
+  let s = industry();
+  site(s, "steam_workshop");
+  equip(s, "precision_gauge");
+  add(s, {
+    ...definition("r_standardized_machine_part").cost,
+    fuel_bundle: 2,
+    water: 2,
+  });
+  s = run(send(s, { type: "fire" }), "r_standardized_machine_part");
+  assert.equal(s.sites[0]!.charge, 18);
+  s = digital();
+  site(s, "stationary_storage_station");
+  Object.assign(s.sites[0]!, { charge: 10, untilPower: 1440 });
+  site(s, "grid_substation", i + 1);
+  assert.throws(() => send(s, { type: "operateDigital" }), /Fire/);
+  assert.equal(s.sites[0]!.charge, 10);
+});
