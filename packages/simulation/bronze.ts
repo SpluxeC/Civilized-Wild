@@ -19,6 +19,10 @@ export const routes = data.routes as Record<
   string,
   { lead_days: number; vendor_batches_per_7_days: number }
 >;
+export const wholesale: Record<string, number> = {
+  industrial_steel: 9,
+  standardized_machine_part: 12,
+};
 export const contracts: Record<string, number> = {
   machine_part: 8,
   precision_steel_stock: 10,
@@ -107,10 +111,23 @@ export function trade(s: Camp, at: number, id: string, buy: boolean) {
     !s.work &&
       s.bronze &&
       s.known.includes("B-V1") &&
-      (Object.hasOwn(prices, id) || Object.hasOwn(contracts, id)),
+      (Object.hasOwn(wholesale, id) ||
+        Object.hasOwn(prices, id) ||
+        Object.hasOwn(contracts, id)),
     "Study B-V1 and finish work first",
   );
-  if (Object.hasOwn(contracts, id)) exchangeSite(s, at).operated = true;
+  if (Object.hasOwn(wholesale, id)) {
+    const market = s.sites.find(
+      (b) =>
+        b.id === "wholesale_market" && b.hp > 4000 && distance(b.i, at) <= 3,
+    );
+    check(
+      s.industrial && market && s.known.includes("D-V2"),
+      "Need wholesale market and D-V2",
+    );
+    take(s, { commercial_order_record: 1 });
+    market.operated = true;
+  } else if (Object.hasOwn(contracts, id)) exchangeSite(s, at).operated = true;
   else
     check(
       s.sites.some(
@@ -119,7 +136,7 @@ export function trade(s: Camp, at: number, id: string, buy: boolean) {
       "Stand near a working market",
     );
   const e = s.exchange,
-    price = (prices[id] ?? contracts[id]!) + Number(buy);
+    price = (prices[id] ?? wholesale[id] ?? contracts[id]!) + Number(buy);
   const give = buy ? "currency_token" : id,
     receive = buy ? id : "currency_token";
   const outgoing = take(s, { [give]: buy ? price : 1 });

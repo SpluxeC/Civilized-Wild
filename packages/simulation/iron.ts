@@ -95,6 +95,7 @@ export function salesTax(s: Camp, price: number, buy: boolean) {
   c.sales += n;
   c.budget += n;
 }
+import { draw, route } from "./industrial.ts";
 export const supplies: Record<string, Record<string, number>> = {
   community_clinic: { clinic_supply_pack: 1, water: 1 },
   recreation_hall: { prepared_meal_batch: 1 },
@@ -119,6 +120,15 @@ export const supplies: Record<string, Record<string, number>> = {
   register_office: { household_register: 1 },
   treasury_office: { budget_ledger: 1 },
   trade_office: { business_charter: 1 },
+  pumping_station: { water: 2 },
+  sanitation_works: { sanitation_service_record: 1 },
+  hospital: { hospital_medical_kit: 1 },
+  fire_service_station: { water: 2 },
+  labor_office: { employment_ledger: 1 },
+  utility_office: { utility_plan: 1 },
+  safety_service_station: { inspection_register: 1 },
+  worker_recreation_center: { worker_amenity_supply: 1 },
+  industrial_research_institute: { research_journal: 1 },
   community_reserve_office: { mutual_aid_register: 1 },
   school: { learning_text: 1 },
 };
@@ -143,6 +153,7 @@ export function serve(
       b &&
       b.hp > 4000 &&
       r &&
+      (r.age !== "Industrial" || s.industrial) &&
       (r.age !== "Renaissance" || s.renaissance) &&
       (r.age !== "Medieval" || s.medieval) &&
       s.known.includes(r.unlock) &&
@@ -175,7 +186,26 @@ export function serve(
   check(c.budget >= pay, "Fund the full wage first");
   c.budget -= pay;
   take(s, supplies[b.id]!);
+  if (b.id === "pumping_station") draw(s, b, 3);
   time(s, minutes);
+  if (r.age === "Industrial") {
+    b.staff = p.id;
+    b.servedUntil = s.minute + 1440;
+    if (b.id === "sanitation_works")
+      s.pollution = Math.max(
+        0,
+        s.pollution -
+          (s.sites.some(
+            (x) =>
+              x.id === "pumping_station" &&
+              route(s, b, x, "sewer_network") < Infinity,
+          )
+            ? 16
+            : 8),
+      );
+    if (b.id === "industrial_research_institute")
+      p.skills.research = (p.skills.research ?? 0) + 1;
+  }
   check(b.hp > 4000, "Repair this facility");
   p.worked += minutes;
   p.at = walk.at(-1) ?? p.at;

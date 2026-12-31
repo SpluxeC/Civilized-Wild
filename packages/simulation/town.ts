@@ -120,6 +120,11 @@ function network(s: Camp) {
         "graded_road",
         "paved_road",
         "engineered_road",
+        "railway_track",
+        "power_line",
+        "industrial_water_main",
+        "sewer_network",
+        "utility_corridor",
         "civic_square",
         "bridge",
         "stone_arch_bridge",
@@ -176,6 +181,7 @@ function housing(s: Camp, n: number) {
         "large_house",
         "multi_story_dwelling",
         "multi_family_dwelling",
+        "industrial_housing_block",
       ].includes(b.id) && b.hp > 4000,
   );
   // One sleeping mat per place. Assign each mat to just one home.
@@ -184,37 +190,39 @@ function housing(s: Camp, n: number) {
   );
   for (const [index, b] of homes.entries()) {
     const capacity =
-      b.id === "multi_story_dwelling"
-        ? 18
-        : b.id === "multi_family_dwelling"
-          ? 12
-          : b.id === "large_house"
-            ? 8
-            : b.id === "heated_dwelling"
-              ? 6
-              : b.id === "planned_housing_block"
-                ? 10
-                : ["stone_house", "multiroom_home"].includes(b.id)
-                  ? 6
-                  : b.id === "permanent_house"
-                    ? 4
-                    : Math.min(
-                        2,
-                        mats.filter(
-                          (m) =>
-                            homes
-                              .filter(
-                                (h) =>
-                                  h.id === "lean_to" &&
-                                  distance(h.i, m.i) <= 3 &&
-                                  path(s, m.i, h.i),
-                              )
-                              .sort(
-                                (a, b) =>
-                                  distance(a.i, m.i) - distance(b.i, m.i),
-                              )[0] === b,
-                        ).length,
-                      );
+      b.id === "industrial_housing_block"
+        ? 24
+        : b.id === "multi_story_dwelling"
+          ? 18
+          : b.id === "multi_family_dwelling"
+            ? 12
+            : b.id === "large_house"
+              ? 8
+              : b.id === "heated_dwelling"
+                ? 6
+                : b.id === "planned_housing_block"
+                  ? 10
+                  : ["stone_house", "multiroom_home"].includes(b.id)
+                    ? 6
+                    : b.id === "permanent_house"
+                      ? 4
+                      : Math.min(
+                          2,
+                          mats.filter(
+                            (m) =>
+                              homes
+                                .filter(
+                                  (h) =>
+                                    h.id === "lean_to" &&
+                                    distance(h.i, m.i) <= 3 &&
+                                    path(s, m.i, h.i),
+                                )
+                                .sort(
+                                  (a, b) =>
+                                    distance(a.i, m.i) - distance(b.i, m.i),
+                                )[0] === b,
+                          ).length,
+                        );
     const used =
       s.town.people.filter((p) => p.home === b.i).length +
       (index === 0 ? 1 : 0);

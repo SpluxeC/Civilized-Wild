@@ -18,13 +18,16 @@ export async function villageFixture(
   iron = false,
   medieval = false,
   renaissance = false,
+  industrial = false,
 ) {
   const valley = explore(seedValue, 0),
-    world = renaissance
-      ? explore(seedValue, 0, { at: 5705, seen: [5705] }).frame()
-      : medieval
-        ? explore(seedValue, 0, { at: 3377, seen: [3377] }).frame()
-        : valley.step(valley.frame().at - 1, 0),
+    world = industrial
+      ? explore(seedValue, 0, { at: 7074, seen: [7074] }).frame()
+      : renaissance
+        ? explore(seedValue, 0, { at: 5705, seen: [5705] }).frame()
+        : medieval
+          ? explore(seedValue, 0, { at: 3377, seen: [3377] }).frame()
+          : valley.step(valley.frame().at - 1, 0),
     at = world.at;
   let s = empty(seedValue);
   s.approved = true;
@@ -34,6 +37,7 @@ export async function villageFixture(
         .filter(
           (j) =>
             j.kind === "technologies" &&
+            (industrial || j.era !== "Industrial") &&
             (renaissance || j.era !== "Renaissance") &&
             (medieval || j.era !== "Medieval") &&
             (iron || j.era !== "Iron") &&
@@ -67,18 +71,28 @@ export async function villageFixture(
   }
   if (renaissance) {
     s.bronze = s.iron = s.medieval = s.renaissance = true;
-    s.known = s.known.filter((k) => !["R-A2", "R-M2"].includes(k));
+    if (!industrial)
+      s.known = s.known.filter((k) => !["R-A2", "R-M2"].includes(k));
     marketOpen(s);
-    place("academy", 5579);
-    place("exchange_office", 5319);
-    const store = place("cellar", 5959),
-      home = place("permanent_house", 6218);
-    for (const [id, anchor] of [
-      ["engineering_workshop", 4940],
-      ["precision_metal_shop", 5956],
-      ["instrument_workshop", 6340],
-    ])
-      place(id, anchor).operated = true;
+    if (industrial) {
+      s.industrial = true;
+      place("industrial_research_institute", 6820);
+      place("pumping_station", 7331);
+      place("steam_workshop", 7455);
+      place("steelworks", 6302).operated = true;
+    } else {
+      place("academy", 5579);
+      place("exchange_office", 5319);
+    }
+    const store = place("cellar", industrial ? 6816 : 5959),
+      home = place("permanent_house", industrial ? 7071 : 6218);
+    if (!industrial)
+      for (const [id, anchor] of [
+        ["engineering_workshop", 4940],
+        ["precision_metal_shop", 5956],
+        ["instrument_workshop", 6340],
+      ])
+        place(id, anchor).operated = true;
     s.evidence.push("assembly");
     for (const [id, name] of [
       [1, "Mira"],
@@ -104,17 +118,28 @@ export async function villageFixture(
       for (let k = 0; k < 6; k++)
         s = act(s, world, { type: "deposit", id, i: store.i });
     }
-    add(s, {
-      standard_contract: 1,
-      machine_part: 2,
-      seed_stock: 3,
-      agronomy_ledger: 1,
-      lime: 2,
-      window_glass: 1,
-      stone_block: 2,
-      water: 4,
-      preserved_food: 4,
-    });
+    if (industrial)
+      add(s, {
+        fuel_bundle: 2,
+        water: 6,
+        precision_gauge: 1,
+        precision_steel_stock: 3,
+        machine_part: 2,
+        research_journal: 1,
+        preserved_food: 2,
+      });
+    else
+      add(s, {
+        standard_contract: 1,
+        machine_part: 2,
+        seed_stock: 3,
+        agronomy_ledger: 1,
+        lime: 2,
+        window_glass: 1,
+        stone_block: 2,
+        water: 4,
+        preserved_food: 4,
+      });
   } else if (medieval) {
     s.bronze = s.iron = s.medieval = true;
     marketOpen(s);
@@ -209,8 +234,8 @@ export async function villageFixture(
       s = act(s, world, a);
   }
   return encode({
-    version: 6,
-    content: "valley-a9",
+    version: 7,
+    content: "valley-a10",
     guide: -1,
     at,
     seen: world.cells.map((c) => c.i),

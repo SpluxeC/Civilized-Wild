@@ -34,6 +34,7 @@ jobs:
       - run: node tools/medieval.mjs
       - run: node tools/renaissance.mjs
       - run: node tools/industrial.mjs
+      - run: node tools/mechanized.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
