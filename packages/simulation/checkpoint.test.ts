@@ -5,8 +5,8 @@ import { lessons } from "./guide.ts";
 import { encode, decode, type Checkpoint } from "./checkpoint.ts";
 function snapshot(f: ReturnType<ReturnType<typeof session>>): Checkpoint {
   return {
-    content: "valley-a10",
-    version: 7,
+    content: "valley-a11",
+    version: 8,
     guide: f.revision,
     at: f.at,
     revision: f.revision,

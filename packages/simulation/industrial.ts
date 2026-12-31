@@ -35,12 +35,26 @@ export function route(s: Camp, a: Building, b: Building, link: string) {
   if (!live(a) || !live(b)) return Infinity;
   if (a === b) return 0;
   const links = new Set(
-    s.sites.filter((x) => x.id === link && live(x)).flatMap((x) => x.tiles),
+    s.sites
+      .filter(
+        (x) =>
+          (x.id === link ||
+            (link === "motor_road" &&
+              ["motor_road_bridge", "signalized_intersection"].includes(
+                x.id,
+              ))) &&
+          live(x),
+      )
+      .flatMap((x) => x.tiles),
   );
   const queue = a.tiles.map((i) => ({ i, n: 0 }));
   for (const { i, n } of queue)
     for (const t of adjacent(i)) {
-      if (b.tiles.includes(t) && (n || link !== "railway_track")) return n;
+      if (
+        b.tiles.includes(t) &&
+        (n || !["railway_track", "motor_road"].includes(link))
+      )
+        return n;
       if (links.delete(t)) queue.push({ i: t, n: n + 1 });
     }
   return Infinity;
@@ -60,7 +74,13 @@ export const powered = [
   "materials_factory",
   "recycling_works",
 ];
-export function draw(s: Camp, b: Building, units: number, commit = true) {
+export function draw(
+  s: Camp,
+  b: Building,
+  units: number,
+  commit = true,
+  electricOnly = false,
+) {
   for (const src of s.sites) {
     if (
       !live(src) ||
@@ -69,15 +89,26 @@ export function draw(s: Camp, b: Building, units: number, commit = true) {
       (src.untilPower ?? 0) <= s.minute
     )
       continue;
-    let length = Infinity;
+    let length = Infinity,
+      relay: Building | undefined;
     if (src.id === "power_station") {
       for (const hub of s.sites)
-        if (hub.id === "distribution_station" && live(hub))
-          length = Math.min(
-            length,
-            route(s, src, hub, "power_line") + route(s, hub, b, "power_line"),
-          );
+        if (
+          ["distribution_station", "grid_substation"].includes(hub.id) &&
+          live(hub)
+        ) {
+          const cost =
+            route(s, src, hub, "power_line") + route(s, hub, b, "power_line");
+          if (
+            cost < length ||
+            (cost === length && hub.id === "grid_substation")
+          ) {
+            length = cost;
+            relay = hub;
+          }
+        }
     } else if (
+      !electricOnly &&
       !["electrical_workshop", "street_light_network"].includes(b.id)
     ) {
       length = route(s, src, b, "utility_corridor");
@@ -85,7 +116,10 @@ export function draw(s: Camp, b: Building, units: number, commit = true) {
     }
     const demand = units + Math.ceil(length / 4);
     if (src.charge >= demand) {
-      if (commit) src.charge -= demand;
+      if (commit) {
+        src.charge -= demand;
+        if (relay) relay.operated = true;
+      }
       return;
     }
   }
@@ -171,11 +205,18 @@ function burn(s: Camp, coal: boolean, extra: Record<string, number> = {}) {
 }
 export function operate(s: Camp, b: Building | undefined, a: Action) {
   check(
-    s.industrial && b && live(b) && !s.work && s.energy && s.health,
+    s.industrial &&
+      b &&
+      live(b) &&
+      (!s.work || a.type === "fire") &&
+      s.energy &&
+      s.health,
     "Approach a working Industrial facility and finish other work first",
   );
   if (a.type === "overhaul") {
-    const v = s.fleet.find((v) => v.at === b.i && v.uid === a.slot);
+    const v = s.fleet.find(
+      (v) => v.at === b.i && v.uid === a.slot && rolling.includes(v.id),
+    );
     check(v && v.hp < 10000, "Select a damaged rail vehicle here");
     take(s, { standardized_machine_part: 1 });
     time(s, 60);

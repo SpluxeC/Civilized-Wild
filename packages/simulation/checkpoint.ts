@@ -157,6 +157,8 @@ const site = z
         "protected_crop_cycle",
         "certified_seed_crop_cycle",
         "powered_farm_cycle",
+        "tractor_farm_cycle",
+        "mechanized_harvest_cycle",
       ])
       .optional(),
     planted: n.optional(),
@@ -168,7 +170,14 @@ const site = z
       b.tiles.includes(b.i),
   );
 const work = z
-  .strictObject({ ...task, held: lots, freight: lots.optional(), remaining: n })
+  .strictObject({
+    ...task,
+    held: lots,
+    freight: lots.optional(),
+    yard: tile.optional(),
+    staged: lots.optional(),
+    remaining: n,
+  })
   .refine((w) => !!definition(w.id, w.option));
 const camp: z.ZodType<Camp> = z.strictObject({
   town,
@@ -189,6 +198,7 @@ const camp: z.ZodType<Camp> = z.strictObject({
   approved: z.boolean(),
   industrial: z.boolean(),
   mechanized: z.boolean(),
+  digital: z.boolean(),
   pollution: n,
   fleet: z.array(
     z.strictObject({
@@ -196,6 +206,13 @@ const camp: z.ZodType<Camp> = z.strictObject({
         "steam_locomotive",
         "rail_freight_wagon",
         "passenger_rail_carriage",
+        "civilian_car",
+        "civilian_truck",
+        "civilian_bus",
+        "civilian_ambulance",
+        "civilian_propeller_aircraft",
+        "tractor",
+        "agricultural_harvester",
       ]),
       uid: n,
       hp: n.max(10000),
@@ -218,7 +235,7 @@ const camp: z.ZodType<Camp> = z.strictObject({
         const j = definition(t.id, t.option);
         return (
           j?.kind === "technologies" &&
-          ["Renaissance", "Industrial"].includes(j.era) &&
+          ["Renaissance", "Industrial", "Mechanized"].includes(j.era) &&
           t.remaining <= j.minutes
         );
       }),
@@ -276,8 +293,8 @@ const camp: z.ZodType<Camp> = z.strictObject({
 });
 const schema = z
   .strictObject({
-    version: z.literal(7),
-    content: z.literal("valley-a10"),
+    version: z.literal(8),
+    content: z.literal("valley-a11"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -317,15 +334,18 @@ export async function decode(raw: string) {
   if (typeof body !== "string" || (await digest(body)) !== checksum)
     throw Error("Damaged save");
   const parsed = JSON.parse(body);
+  if (parsed?.version >= 1 && parsed.version <= 7) parsed.camp.digital = false;
+  if (parsed?.version === 7 && parsed.content === "valley-a10")
+    return schema.parse({ ...parsed, version: 8, content: "valley-a11" });
   if (parsed?.version >= 1 && parsed.version <= 6)
     Object.assign(parsed.camp, { mechanized: false, pollution: 0, fleet: [] });
   if (parsed?.version === 6 && parsed.content === "valley-a9")
-    return schema.parse({ ...parsed, version: 7, content: "valley-a10" });
+    return schema.parse({ ...parsed, version: 8, content: "valley-a11" });
   if (parsed?.version === 5 && parsed.content === "valley-a8")
     return schema.parse({
       ...parsed,
-      version: 7,
-      content: "valley-a10",
+      version: 8,
+      content: "valley-a11",
       camp: { ...parsed.camp, industrial: false, studies: [] },
     });
   const old = parsed?.version === 1 && parsed.content === "valley-a4";
@@ -333,8 +353,8 @@ export async function decode(raw: string) {
   if (parsed?.version === 4 && parsed.content === "valley-a7")
     return schema.parse({
       ...parsed,
-      version: 7,
-      content: "valley-a10",
+      version: 8,
+      content: "valley-a11",
       camp: {
         ...parsed.camp,
         industrial: false,
@@ -345,8 +365,8 @@ export async function decode(raw: string) {
   if (a6 || old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 7,
-      content: "valley-a10",
+      version: 8,
+      content: "valley-a11",
       camp: {
         ...parsed.camp,
         bronze: old ? false : parsed.camp.bronze,

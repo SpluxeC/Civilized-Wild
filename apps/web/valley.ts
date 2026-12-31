@@ -233,8 +233,8 @@ export async function launch(save?: Load, guided = false) {
       inLesson = false,
       closing = false;
     const checkpoint = (): Checkpoint => ({
-      version: 7,
-      content: "valley-a10",
+      version: 8,
+      content: "valley-a11",
       saved: Date.now(),
       camp: state.camp,
       at: state.at,
@@ -678,6 +678,7 @@ export async function launch(save?: Load, guided = false) {
           report("Free play started. Use Camp → Age to track your progress.");
         }
         if (
+          prior.camp.digital !== f.camp.digital ||
           prior.camp.mechanized !== f.camp.mechanized ||
           prior.camp.industrial !== f.camp.industrial ||
           prior.camp.renaissance !== f.camp.renaissance ||
@@ -750,21 +751,23 @@ export async function launch(save?: Load, guided = false) {
       if (selected >= 0) inspect(selected);
       if (f.error && !journal.active()) say(f.error);
       el("era").textContent =
-        (f.camp.mechanized
-          ? "Mechanized"
-          : f.camp.industrial
-            ? "Industrial"
-            : f.camp.renaissance
-              ? "Renaissance"
-              : f.camp.medieval
-                ? "Medieval"
-                : f.camp.iron
-                  ? "Iron"
-                  : f.camp.bronze
-                    ? "Bronze"
-                    : f.camp.approved
-                      ? "Neolithic"
-                      : "Prehistoric") +
+        (f.camp.digital
+          ? "Digital"
+          : f.camp.mechanized
+            ? "Mechanized"
+            : f.camp.industrial
+              ? "Industrial"
+              : f.camp.renaissance
+                ? "Renaissance"
+                : f.camp.medieval
+                  ? "Medieval"
+                  : f.camp.iron
+                    ? "Iron"
+                    : f.camp.bronze
+                      ? "Bronze"
+                      : f.camp.approved
+                        ? "Neolithic"
+                        : "Prehistoric") +
         " · " +
         seed;
       panel.dataset.at = String(f.at);

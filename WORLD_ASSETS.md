@@ -47,3 +47,7 @@ All 37 facilities and upgrades use their final listed building models from the p
 ## A10 Industrial settlement
 
 All 44 Industrial facilities use their final listed 10.12 models. Track, lines, mains and utility corridors use the same terrain placement checks as other built tiles. The Industry journal shows train locations and condition.
+
+## A11 Mechanized settlement
+
+The 51 Mechanized facilities use their final listed building models from the project’s 10.12 catalog. Garages and hangars hold vehicle records. The Motor journal displays fleet locations and condition.

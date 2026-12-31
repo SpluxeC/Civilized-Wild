@@ -134,6 +134,8 @@ type Task = {
   remaining: number;
   held: Lot[];
   freight?: Lot[];
+  yard?: number;
+  staged?: Lot[];
   turned: boolean;
 };
 export type Camp = {
@@ -155,6 +157,7 @@ export type Camp = {
   work?: Task;
   industrial: boolean;
   mechanized: boolean;
+  digital: boolean;
   pollution: number;
   fleet: { id: string; at: number; uid: number; hp: number }[];
   studies: Study[];
@@ -185,6 +188,7 @@ export function empty(seed: number): Camp {
     health: 50000,
     industrial: false,
     mechanized: false,
+    digital: false,
     pollution: 0,
     fleet: [],
     studies: [],
@@ -305,7 +309,24 @@ export function time(s: Camp, minutes: number, sleep = false) {
     const w = weather(s);
     s.food = Math.max(0, s.food - 35);
     s.drink = Math.max(0, s.drink - (w === "Heat" ? 45 : 35));
-    s.energy = Math.min(48000, Math.max(0, s.energy + (sleep ? 100 : -50)));
+    s.energy = Math.min(
+      48000,
+      Math.max(
+        0,
+        s.energy +
+          (sleep
+            ? s.mechanized &&
+              s.sites.some(
+                (b) =>
+                  b.id === "heating_service" &&
+                  b.hp > 4000 &&
+                  (b.servedUntil ?? 0) > s.minute,
+              )
+              ? 120
+              : 100
+            : -50),
+      ),
+    );
     const exposed =
       w === "Rain" &&
       !s.gear.torso &&
@@ -319,6 +340,8 @@ export function time(s: Camp, minutes: number, sleep = false) {
             "large_house",
             "multi_family_dwelling",
             "industrial_housing_block",
+            "apartment_building",
+            "suburban_house",
           ].includes(b.id) && b.hp > 4000,
       );
     s.health = Math.max(
@@ -365,6 +388,9 @@ export function sources(c: Cell) {
     case "stone":
       return [
         "loose_stone",
+        ...(c.i % 3
+          ? ["local_light_alloy_feedstock"]
+          : ["local_industrial_salt"]),
         ...(c.i % 2 ? [] : ["local_coal_extraction"]),
         c.i % 3 ? "local_iron_extraction" : "local_limestone_extraction",
         c.i % 2 ? "local_copper_extraction" : "local_tin_extraction",
@@ -372,7 +398,12 @@ export function sources(c: Cell) {
     case "wood":
       return ["loose_plant_wood"];
     case "fiber":
-      return ["local_fibers", "plant_observation", "pollinator_observation"];
+      return [
+        "local_elastomer_feedstock",
+        "local_fibers",
+        "plant_observation",
+        "pollinator_observation",
+      ];
     case "food":
       return ["forage", "collect_seed", "plant_observation"];
     case "spring":
@@ -387,6 +418,9 @@ export function sources(c: Cell) {
   }
 }
 const batches: Counts = {
+  local_light_alloy_feedstock: 5,
+  local_industrial_salt: 5,
+  local_elastomer_feedstock: 5,
   local_coal_extraction: 5,
   local_iron_extraction: 5,
   local_limestone_extraction: 5,
@@ -440,7 +474,7 @@ export function suitable(
           p.at === t || p.order?.via.includes(t) || p.order?.back.includes(t),
       ) ||
       !c ||
-      (["bridge", "stone_arch_bridge"].includes(j.id)
+      (["bridge", "stone_arch_bridge", "motor_road_bridge"].includes(j.id)
         ? !c.water
         : blocked(c)) ||
       (c.feature && c.feature !== "grass") ||
@@ -450,7 +484,7 @@ export function suitable(
     h.push(...c.heights);
   }
   return (
-    ["bridge", "stone_arch_bridge"].includes(j.id) ||
+    ["bridge", "stone_arch_bridge", "motor_road_bridge"].includes(j.id) ||
     Math.max(...h) - Math.min(...h) <= 50
   );
 }
@@ -549,9 +583,21 @@ import {
   mechanizedGate,
   mechanizedEvidence,
 } from "./industrial.ts";
+import {
+  digitalGate,
+  digitalProjects,
+  digitalEvidence,
+  stage,
+  returnStage,
+  mounted,
+  motorJob,
+  drive,
+  harvestMotor,
+} from "./mechanized.ts";
 function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
   check(j.era === "Prehistoric" || s.approved, "Enter the Neolithic first");
   check(j.era !== "Bronze" || s.bronze, "Enter the Bronze Age first");
+  if (j.era === "Mechanized") motorJob(s, f, j, i);
   if (j.era === "Industrial") industrialJob(s, f, j);
   if (j.era === "Medieval") verifyMedieval(s, f, j, i);
   if (j.era === "Renaissance") verifyRenaissance(s, f, j);
@@ -567,7 +613,7 @@ function verify(s: Camp, f: Frame, j: Project, i: number, turned: boolean) {
     check(s.evidence.includes("observed"), "Observe a nearby resource first");
   if (j.id === "P-A3")
     check(s.evidence.includes("tracks"), "Observe wildlife tracks at a tree");
-  for (const t of j.tools) if (!staged(t)) tool(s, t);
+  for (const t of j.tools) if (!staged(t) && !mounted(t)) tool(s, t);
   for (const id of [j.station, ...j.buildings])
     if (!["hand", "field_or_hand", "field_site"].includes(id))
       check(
@@ -663,6 +709,23 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "utility":
     case "train":
       operate(s, site, a);
+      break;
+    case "drive":
+    case "maintain":
+    case "runUtility":
+      drive(s, site, a);
+      break;
+    case "digital":
+      check(
+        s.mechanized &&
+          !s.digital &&
+          !s.work &&
+          !digitalProjects(s).length &&
+          digitalEvidence(s).filter(Boolean).length >=
+            digitalGate.milestones_required,
+        "Complete Mechanized studies and three milestones",
+      );
+      s.digital = true;
       break;
     case "mechanized":
       check(
@@ -847,18 +910,22 @@ export function act(previous: Camp, f: Frame, a: Action) {
         option: j.option,
         i,
         turned,
-        ...reserve(
-          s,
-          j.cost.merchant_ship
-            ? Object.fromEntries(
-                Object.entries(j.cost).filter(([k]) => k !== "merchant_ship"),
-              )
-            : j.cost,
-          j.era === "Industrial" ||
-            j.kind === "facilities" ||
-            j.id === "r_merchant_ship" ||
-            j.id === "r_commercial_cargo_vessel",
-        ),
+        ...(j.era === "Mechanized"
+          ? stage(s, j, i)
+          : reserve(
+              s,
+              j.cost.merchant_ship
+                ? Object.fromEntries(
+                    Object.entries(j.cost).filter(
+                      ([k]) => k !== "merchant_ship",
+                    ),
+                  )
+                : j.cost,
+              j.era === "Industrial" ||
+                j.kind === "facilities" ||
+                j.id === "r_merchant_ship" ||
+                j.id === "r_commercial_cargo_vessel",
+            )),
         remaining: plots.includes(id)
           ? profile(id).plant_active_minutes
           : j.minutes,
@@ -868,6 +935,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
     case "cancel": {
       check(s.work, "No work");
       const held = s.work.held;
+      returnStage(s);
       returnFreight(s, s.work.freight ?? []);
       delete s.work;
       for (const l of held)
@@ -892,11 +960,13 @@ export function act(previous: Camp, f: Frame, a: Action) {
       w.remaining -= duration;
       if (w.remaining) break;
       check(
-        [...w.held, ...(w.freight ?? [])].every((l) => l.until > s.minute),
+        [...w.held, ...(w.staged ?? []), ...(w.freight ?? [])].every(
+          (l) => l.until > s.minute,
+        ),
         "Spoiled inputs • cancel project",
       );
       for (const t of j.tools)
-        if (!staged(t))
+        if (!staged(t) && !mounted(t))
           tool(s, t).hp -= Math.ceil((items[t]!.wear * j.minutes) / 60);
       if (j.kind === "operations" && j.buildings.length)
         operation(
@@ -925,6 +995,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
         );
       if (j.era === "Renaissance") recordProduction(s, f, j, w.i);
       delete s.work;
+      if (j.era === "Mechanized" && motorJob(s, f, j, w.i, true)) break;
       if (j.era === "Industrial" && industrialJob(s, f, j, true)) break;
       if (parents[j.id]) {
         s.sites.find((b) => b.i === w.i)!.upgrade = j.id;
@@ -954,6 +1025,7 @@ export function act(previous: Camp, f: Frame, a: Action) {
         });
       else if (plots.includes(j.id)) {
         const b = s.sites.find((b) => b.i === w.i)!;
+        b.harvested = false;
         b.crop = j.id;
         b.planted = s.minute;
         b.tended = 0;
@@ -999,8 +1071,9 @@ export function act(previous: Camp, f: Frame, a: Action) {
       } else {
         check(
           !(
-            ["bridge", "stone_arch_bridge"].includes(site.id) &&
-            site.tiles.includes(f.at)
+            ["bridge", "stone_arch_bridge", "motor_road_bridge"].includes(
+              site.id,
+            ) && site.tiles.includes(f.at)
           ) &&
             !s.studies.some((t) => t.site === site.i) &&
             !s.fleet.some((v) => v.at === site.i) &&
@@ -1068,7 +1141,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
           "Tend the crop each day until mature",
         );
         for (const id of definition(site.crop ?? "trial_crop").tools)
-          tool(s, id);
+          if (!mounted(id)) tool(s, id);
+        harvestMotor(s, site, definition(site.crop ?? "trial_crop"));
         time(s, profile(site.crop).harvest_active_minutes);
         check(site.planted !== undefined, "Crop expired");
         add(s, profile(site.crop).outputs);

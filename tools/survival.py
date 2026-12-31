@@ -1,4 +1,4 @@
-"""Project Prehistoric through Industrial definitions into browser data after P6 validation."""
+"""Project Prehistoric through Mechanized definitions into browser data after P6 validation."""
 from pathlib import Path
 import json
 out=Path('.generated')
@@ -11,7 +11,7 @@ slots.update(dict.fromkeys(['iron_axe','iron_hoe','iron_pick','iron_sickle','iro
 slots["iron_sickle"]="off_hand"
 slots.update(dict.fromkeys(['steel_axe','steel_pick','steel_utility_knife','improved_plow'],'main_hand'))
 def early(k):
- return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age'] in ('Neolithic','Bronze','Iron','Medieval','Renaissance','Industrial')]
+ return [r for r in p[k] if (d:=r['definition'])['age']=='Prehistoric' or d['age'] in ('Neolithic','Bronze','Iron','Medieval','Renaissance','Industrial','Mechanized')]
 for r in early('items'):
  d=r['definition']
  if d['age']!='Prehistoric':
@@ -35,4 +35,6 @@ assert all(isinstance(j['minutes'],int) for j in jobs)
 for j in jobs:
  assert set([*j['cost'],*j['output'],*j['tools']])<=items.keys(),j
 stores={r['definition']['id']:r['definition']['stock_capacity'] for r in early('facilities') if r['definition']['stock_capacity']}
-(out/'survival.json').write_text(json.dumps(dict(routes={r['id']:r for r in p['overlays']['trade_routes'] if r['age'] in ('Bronze','Iron','Renaissance','Industrial')},items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:21]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],iron=p['gates'][2],medieval=p['gates'][3],renaissance=p['gates'][4],industrial=p['gates'][5],mechanized=p['gates'][6],services=[r for r in p['overlays']['services'] if r['age'] in ('Iron','Medieval','Renaissance','Industrial')],crop=survival['crop_profiles'][0])))
+# Provisional cargo bays use the existing loading-area storage policy.
+for bay in ('vehicle_garage','hangar'):stores[bay]=dict(stores['factory_loading_area'],mass_g=240000,bulk_ml=480000,slot_limit=24)
+(out/'survival.json').write_text(json.dumps(dict(routes={r['id']:r for r in p['overlays']['trade_routes'] if r['age'] in ('Bronze','Iron','Renaissance','Industrial','Mechanized')},items=items,stores=stores,profiles={c["id"]:c for c in survival["crop_profiles"][:23]},jobs=jobs,gate=p['gates'][0],bronze=p['gates'][1],iron=p['gates'][2],medieval=p['gates'][3],renaissance=p['gates'][4],industrial=p['gates'][5],mechanized=p['gates'][6],digital=p['gates'][7],services=[r for r in p['overlays']['services'] if r['age'] in ('Iron','Medieval','Renaissance','Industrial','Mechanized')],crop=survival['crop_profiles'][0])))
