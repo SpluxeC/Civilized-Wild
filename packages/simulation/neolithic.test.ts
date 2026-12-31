@@ -28,7 +28,10 @@ function village() {
   s.known = [
     ...new Set(
       jobs
-        .filter((j) => j.kind === "technologies" && j.era !== "Bronze")
+        .filter(
+          (j) =>
+            j.kind === "technologies" && j.era !== "Bronze" && j.era !== "Iron",
+        )
         .map((j) => j.id),
     ),
   ];
@@ -44,8 +47,8 @@ function equip(s: Camp, id: string) {
 }
 function checkpoint(s: Camp): Checkpoint {
   return {
-    version: 3,
-    content: "valley-a6",
+    version: 4,
+    content: "valley-a7",
     guide: -1,
     at: i,
     seen: f.cells.map((c) => c.i),
@@ -60,7 +63,7 @@ function checkpoint(s: Camp): Checkpoint {
   };
 }
 const era = jobs.filter((j) => j.era === "Neolithic");
-test("Neolithic and Bronze dependencies close and all 67 facility meshes ship", () => {
+test("Neolithic through Iron dependencies close and all 104 facility meshes ship", () => {
   const reachable = new Set(["hand", "field_site", "field_or_hand"]);
   for (let old = -1; old !== reachable.size;) {
     old = reachable.size;
@@ -78,17 +81,19 @@ test("Neolithic and Bronze dependencies close and all 67 facility meshes ship", 
         for (const id of Object.keys(j.output)) reachable.add(id);
       }
   }
-  assert.equal(Object.keys(items).length, 216);
-  for (const period of ["Neolithic", "Bronze"])
+  assert.equal(Object.keys(items).length, 286);
+  for (const period of ["Neolithic", "Bronze", "Iron"])
     for (const [kind, n] of Object.entries(
-      period === "Bronze"
-        ? { recipes: 67, operations: 13, facilities: 36, technologies: 40 }
-        : {
-            recipes: 64,
-            operations: 14,
-            facilities: 31,
-            technologies: 40,
-          },
+      period === "Iron"
+        ? { recipes: 69, operations: 7, facilities: 37, technologies: 40 }
+        : period === "Bronze"
+          ? { recipes: 67, operations: 13, facilities: 36, technologies: 40 }
+          : {
+              recipes: 64,
+              operations: 14,
+              facilities: 31,
+              technologies: 40,
+            },
     )) {
       const ids = new Set(
         jobs

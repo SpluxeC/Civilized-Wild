@@ -2,9 +2,23 @@
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
+## A7 · Iron expansion
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
+
+The verified importer upgrades A4 through A6 saves in memory. The next save writes version 4. The first four ages contain 286 items, 257 recipes, 129 facilities, 48 operations and 160 studies.
+
+- **Gather and Craft**. Mine finite iron or limestone at stone outcrops and collect glass feedstock at the river. Caravan imports provide alternatives. Study in the Bronze workshop. Smelt four ore with three fuel bundles at an iron furnace. Use shaped poles for early farm tools. Equip a hoe and sickle together for iron fields.
+- **Trade and Build**. Hitch a handcart (80 kg) or heavy wagon (160 kg) and load building materials. Construction reserves cargo first and returns it to the same vehicle if cancelled. Paved roads and working bridges remove the loaded travel penalty. Place bridges over two water tiles.
+- **Town**. Fund the service budget five coins at a time from your pack near a treasury. Select a free, fed adult near a reachable service. The journal shows supplies, wage and daily capacity. Travel and service share the adult's 600-minute daily limit. Each assignment completes one visit and pays into the resident's purse. The clinic and washhouse improve health, education improves gathering, and administration improves trust.
+- **Tax policy**. I-V2 enables rates at a treasury office. Defaults are 10% on service wages and 5% on completed merchant trades. Fractions accumulate until a whole coin is payable. I-V3 allows one business charter at a trade office. With taxes enabled, 30-day assessments use 15% of positive net market receipts plus 1% of operating commercial property valued at 100 coins per market, covered stall or trading post. Outstanding tax becomes spendable only upon payment.
+- **Age**. Review 70 required studies and five milestones. Earn three and confirm Medieval entry manually. A currency-free route uses an operating iron furnace and crafted iron tool, a household register filed at a register office, and two batches of smoked food or dry rations. Other choices are a staffed clinic or washhouse visit and a loaded crossing on paved road or bridge.
+
+Balance values are provisional. The public budget uses whole coins, one visit per command and eight service profiles. Business accounts use cash receipts and purchases. Medieval production belongs to A8. Run `node tools/medieval.mjs` after building to exercise the Iron settlement, payroll, records, preservation, advancement and reload.
+
 ## A6 · Bronze expansion
 
-Resume A4 or A5 saves through the verified importer. The next save uses version 3. The first three eras now offer 216 items, 188 recipes, 92 facilities, 41 operations and 120 studies.
+Resume A4 or A5 saves through the verified importer. The next save uses version 4. The first three eras now offer 216 items, 188 recipes, 92 facilities, 41 operations and 120 studies.
 
 - Gather copper and tin at stone outcrops with a polished pick or keep using Neolithic barter. Smelt copper first, then research B-M2 and combine two copper ingots and one tin ingot with fuel at a bronze furnace.
 - Study B-V1. Mint batches of 12 coins at a treasury, then withdraw them through Stores. Issue rights start at 50 per adult and accrue by one per adult daily. The merchant brings 36 coins and finite stock. Trade near a market. Quotes are provisional whole-coin bids with a one-coin spread.
@@ -18,7 +32,7 @@ Balance values are provisional. The merchant uses fixed quotes, and the caravan 
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/)
 
-Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 3 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
+Start with the guide or resume a world from A4. Version 1 checkpoints are verified before conversion in memory. Your next successful save writes version 4 and keeps a verified fallback. Export a backup before changing browsers. Bronze entry always requires a manual action.
 
 - **Study** now includes 40 Neolithic studies after Neolithic entry. The two eras together have 143 items, 121 recipes, 56 facilities, 28 operations and 80 studies.
 - **Build** a craft bench, pottery kiln and woodworking area. Find clay at the river with an equipped digging stick. Craft boards, joints and roof sections for permanent houses. Each house provides four places. Sleep nearby to demonstrate occupancy.

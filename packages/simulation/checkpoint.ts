@@ -1,3 +1,4 @@
+import { civic } from "./iron.ts";
 import { exchange, routes } from "./bronze.ts";
 import { z } from "zod";
 import { definition, items, type Camp } from "./survival.ts";
@@ -124,6 +125,8 @@ const site = z
         "improved_field_harvest",
         "orchard_sapling_growth",
         "orchard_harvest",
+        "iron_field_harvest",
+        "graded_seed_harvest",
       ])
       .optional(),
     planted: n.optional(),
@@ -135,7 +138,7 @@ const site = z
       b.tiles.includes(b.i),
   );
 const work = z
-  .strictObject({ ...task, held: lots, remaining: n })
+  .strictObject({ ...task, held: lots, freight: lots.optional(), remaining: n })
   .refine((w) => !!definition(w.id, w.option));
 const camp: z.ZodType<Camp> = z.strictObject({
   town,
@@ -154,6 +157,30 @@ const camp: z.ZodType<Camp> = z.strictObject({
   energy: n,
   health: n,
   approved: z.boolean(),
+  medieval: z.boolean(),
+  civic: z.strictObject({
+    rates: z.strictObject({
+      income: n.max(35),
+      sales: n.max(20),
+      profit: n.max(35),
+      property: n.max(3),
+    }),
+    chartered: z.boolean(),
+    receipts: n,
+    expenses: n,
+    arrears: n,
+    fraction: n.max(99),
+    collected: n,
+    budget: n,
+    gross: n,
+    income: n,
+    sales: n,
+    salesRemainder: n.max(99),
+    purses: counts,
+    withholding: counts,
+    visits: counts,
+    day: n,
+  }),
   iron: z.boolean(),
   exchange: z
     .strictObject({
@@ -163,7 +190,9 @@ const camp: z.ZodType<Camp> = z.strictObject({
       trades: n,
       deliveries: n,
       vendor: lots,
-      cart: lot.refine((l) => l.id === "handcart" && l.n === 1).nullable(),
+      cart: lot
+        .refine((l) => ["handcart", "heavy_wagon"].includes(l.id) && l.n === 1)
+        .nullable(),
       cargo: lots.max(24),
       shipment: z
         .strictObject({
@@ -180,8 +209,8 @@ const camp: z.ZodType<Camp> = z.strictObject({
 });
 const schema = z
   .strictObject({
-    version: z.literal(3),
-    content: z.literal("valley-a6"),
+    version: z.literal(4),
+    content: z.literal("valley-a7"),
     at: tile,
     seen: tiles,
     revision: n,
@@ -222,16 +251,19 @@ export async function decode(raw: string) {
     throw Error("Damaged save");
   const parsed = JSON.parse(body);
   const old = parsed?.version === 1 && parsed.content === "valley-a4";
-  if (old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
+  const a6 = parsed?.version === 3 && parsed.content === "valley-a6";
+  if (a6 || old || (parsed?.version === 2 && parsed.content === "valley-a5")) {
     return schema.parse({
       ...parsed,
-      version: 3,
-      content: "valley-a6",
+      version: 4,
+      content: "valley-a7",
       camp: {
         ...parsed.camp,
         bronze: old ? false : parsed.camp.bronze,
-        iron: false,
-        exchange: exchange(),
+        medieval: false,
+        civic: civic(),
+        iron: a6 ? parsed.camp.iron : false,
+        exchange: a6 ? parsed.camp.exchange : exchange(),
       },
     });
   }

@@ -189,7 +189,11 @@ export function generate(seed: number) {
 export function explore(
   seed: number,
   start: number,
-  restore?: { at: number; seen: number[] },
+  restore?: {
+    at: number;
+    seen: number[];
+    camp?: { sites: { id: string; tiles: number[] }[] };
+  },
 ) {
   const world = generate(seed);
   let at = restore?.at ?? world.origins[start]!,
@@ -197,7 +201,16 @@ export function explore(
   if (!Number.isInteger(at)) throw Error("Invalid start");
   const seen = new Map<number, Cell>();
   if (restore) {
-    if (blocked(world.cells.get(at)!)) throw Error("Invalid location");
+    if (
+      blocked(world.cells.get(at)!) &&
+      !(
+        world.cells.get(at)?.water &&
+        restore.camp?.sites.some(
+          (b) => b.id === "bridge" && b.tiles.includes(at),
+        )
+      )
+    )
+      throw Error("Invalid location");
     for (const i of restore.seen) seen.set(i, world.cells.get(i)!);
   }
   function frame(): Frame {
@@ -214,11 +227,12 @@ export function explore(
   }
   return {
     frame,
-    step(next: number, expected: number) {
+    step(next: number, expected: number, bridge = false) {
       if (
         expected === revision &&
         adjacent(at).includes(next) &&
-        !blocked(world.cells.get(next)!)
+        (!blocked(world.cells.get(next)!) ||
+          (bridge && world.cells.get(next)?.water))
       ) {
         at = next;
         revision++;

@@ -34,6 +34,8 @@ export const plots = [
   "improved_field_harvest",
   "orchard_sapling_growth",
   "orchard_harvest",
+  "iron_field_harvest",
+  "graded_seed_harvest",
 ];
 export const mature = (a: Animal) => a.age >= 40 && a.health >= 60;
 export function pasture(s: Camp, pen: Building) {

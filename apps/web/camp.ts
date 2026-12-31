@@ -1,4 +1,12 @@
 import {
+  medievalGate,
+  medievalProjects,
+  medievalEvidence,
+  services,
+  supplies,
+  wage,
+} from "../../packages/simulation/iron.ts";
+import {
   ironGate,
   ironProjects,
   ironEvidence,
@@ -137,6 +145,7 @@ export function controls(
       "Stores",
       ...(s.approved ? ["Village"] : []),
       ...(s.bronze ? ["Trade"] : []),
+      ...(s.iron ? ["Town"] : []),
       "Age",
       "Guide",
       "Save",
@@ -210,16 +219,22 @@ export function controls(
         );
       else
         html += row(
-          s.bronze
-            ? "Welcome to the Bronze Age"
-            : s.approved
-              ? "Welcome to the Neolithic"
-              : "Life in the valley",
-          s.bronze
-            ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
-            : s.approved
-              ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
-              : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
+          s.medieval
+            ? "Welcome to the Medieval Age"
+            : s.iron
+              ? "Welcome to the Iron Age"
+              : s.bronze
+                ? "Welcome to the Bronze Age"
+                : s.approved
+                  ? "Welcome to the Neolithic"
+                  : "Life in the valley",
+          s.iron
+            ? "Gather iron and limestone at outcrops or glass feedstock at the river. Load heavy building materials into a cart in Trade. Construction draws from cargo first. Use Town to fund services."
+            : s.bronze
+              ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
+              : s.approved
+                ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
+                : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
         );
       html += row(
         "Controls",
@@ -262,6 +277,7 @@ export function controls(
               ? action("Track wildlife", { type: "observe", i: c.i })
               : "";
           const job = definition(id);
+          if (job.era === "Iron" && !s.iron) continue;
           if (job.era === "Bronze" && !s.bronze) continue;
           if (job.era === "Neolithic" && !s.approved) continue;
           html +=
@@ -537,6 +553,7 @@ export function controls(
       for (const b of s.sites.filter((v) => distance(at, v.i) <= 3)) {
         const operations = jobs.filter(
           (j) =>
+            (j.era !== "Iron" || s.iron) &&
             (j.era !== "Bronze" || s.bronze) &&
             j.kind === "operations" &&
             j.buildings.includes(b.id),
@@ -640,6 +657,7 @@ export function controls(
         "Caravan · " + e.deliveries + " received",
         "Study B-V2. Dispatch from Village with two caravan loads and a barter record. Collect at the same stop after three days.<br>" +
           Object.keys(routes)
+            .filter((id) => s.iron || definition(id).era !== "Iron")
             .map(
               (id) => title(id) + " · " + available(s, id) + " left this week",
             )
@@ -659,13 +677,16 @@ export function controls(
           action("Collect delivery", { type: "collect", i: o.stop }),
         );
       html += row(
-        "Handcart · " +
+        (e.cart?.id === "heavy_wagon" ? "Wagon · " : "Handcart · ") +
           (
             e.cargo.reduce((g, l) => g + items[l.id]!.grams * l.n, 0) / 1000
           ).toFixed(1) +
-          " / 80 kg",
+          (e.cart?.id === "heavy_wagon" ? " / 160 kg" : " / 80 kg"),
         "Hitch a crafted handcart to carry supplies. Empty it before detaching.",
-        action(e.cart ? "Detach cart" : "Hitch cart", { type: "hitch" }),
+        action(e.cart ? "Detach cart" : "Hitch cart", { type: "hitch" }) +
+          (s.iron && !e.cart
+            ? action("Hitch wagon", { type: "hitch", id: "heavy_wagon" })
+            : ""),
       );
       if (e.cart) {
         for (const id of new Set(
@@ -678,22 +699,111 @@ export function controls(
             id: l.id,
           });
       }
+    } else if (page === "Town") {
+      const c = s.civic;
+      html += row(
+        "Public budget · " + c.budget + " coins",
+        "Fund services at a treasury. I-V2 collects " +
+          c.rates.sales +
+          "% on market sales and " +
+          c.rates.income +
+          "% on wages. Fractions carry forward until a full coin is due. Gross wages " +
+          c.gross +
+          " · Income tax " +
+          c.income +
+          " · Sales tax " +
+          c.sales,
+      );
+      html += row(
+        "Public services",
+        "Stand within three tiles. Choose a free, fed adult with a route and enough shift time. Bring the listed supplies. Each action serves one visit. B-V1 enables payment. Capacity resets at midnight.",
+        action("Sleep 8 h", { type: "sleep" }),
+      );
+      for (const b of s.sites.filter((b) => distance(at, b.i) <= 3)) {
+        if (b.id === "trade_office" && !c.chartered)
+          html += row(
+            "Business charter",
+            "Register your market business using one charter. I-V3 required.",
+            action("Register business", { type: "charter", i: b.i }),
+          );
+        if (b.id === "treasury_office")
+          html += row(
+            "Tax policy · " + c.arrears + " due",
+            "I-V2 enables tax collection. Tap a rate to raise it or wrap to zero. Chartered firms owe seasonal tax on positive net market receipts and on each working market, covered stall or trading post valued at 100 coins. Every 30 days, unpaid tax becomes due. Collected " +
+              c.collected +
+              " coins.",
+            Object.entries(c.rates)
+              .map(([id, n]) =>
+                action(title(id) + " " + n + "%", { type: "rate", id, i: b.i }),
+              )
+              .join("") +
+              action("Pay outstanding tax", { type: "settle", i: b.i }),
+          );
+        if (["treasury", "treasury_office"].includes(b.id))
+          html += row(
+            title(b.id),
+            "Pack · " + count(s, "currency_token") + " coins",
+            action("Fund 5 coins", { type: "fund", i: b.i }),
+          );
+        if (b.id === "register_office" && !s.evidence.includes("registered"))
+          html += row(
+            "Household records",
+            "File one household register yourself in 60 minutes.",
+            action("File register", { type: "register", i: b.i }),
+          );
+        const r = services.find((r) => r.facility_id === b.id);
+        if (!r) continue;
+        html += row(
+          title(b.id) +
+            " · " +
+            (c.visits[b.i] ?? 0) +
+            " / " +
+            r.nominal_units_per_day +
+            " visits",
+          list(supplies[b.id]!) +
+            " · " +
+            wage(r) +
+            " coins · " +
+            r.worker_minutes_per_unit +
+            " min plus travel",
+          s.town.people
+            .map((p) =>
+              action(
+                "Assign " + p.name + " · " + (c.purses[p.id] ?? 0) + " coins",
+                { type: "service", person: p.id, i: b.i },
+              ),
+            )
+            .join(""),
+        );
+      }
     } else if (page === "Age") {
-      const next = s.bronze ? ironGate : s.approved ? bronzeGate : gate,
-        missing = s.bronze
-          ? ironProjects(s)
-          : s.approved
-            ? bronzeProjects(s)
-            : projects(s),
-        met = s.bronze
-          ? ironEvidence(s)
-          : s.approved
-            ? bronzeEvidence(s)
-            : evidence(s);
+      const next = s.iron
+          ? medievalGate
+          : s.bronze
+            ? ironGate
+            : s.approved
+              ? bronzeGate
+              : gate,
+        missing = s.iron
+          ? medievalProjects(s)
+          : s.bronze
+            ? ironProjects(s)
+            : s.approved
+              ? bronzeProjects(s)
+              : projects(s),
+        met = s.iron
+          ? medievalEvidence(s)
+          : s.bronze
+            ? ironEvidence(s)
+            : s.approved
+              ? bronzeEvidence(s)
+              : evidence(s);
       html += row(
         s.bronze
           ? s.iron
-            ? "Iron Age"
+            ? s.medieval
+              ? "Medieval Age"
+              : "Medieval entry"
             : "Iron entry"
           : s.approved
             ? "Bronze entry"
@@ -709,14 +819,22 @@ export function controls(
             .join("<br>"),
         s.bronze
           ? s.iron
-            ? "Iron entry complete."
+            ? s.medieval
+              ? "Medieval entry complete."
+              : "Iron entry complete." +
+                action("Enter the Medieval Age", { type: "medieval" })
             : "Bronze entry complete." +
               action("Enter the Iron Age", { type: "iron" })
           : s.approved
             ? action("Enter the Bronze Age", { type: "bronze" })
             : action("Enter the Neolithic", { type: "advance" }),
       );
-      if (s.bronze)
+      if (s.iron)
+        html += row(
+          "Medieval evidence",
+          "Smelt iron and make an iron hand tool. Provide clinic or washhouse care. Cross a paved road or bridge carrying cart cargo. File a household register or operate an administrative service. Smoke food or make dry rations twice. Keep facilities repaired.",
+        );
+      if (s.bronze && !s.iron)
         html += row(
           "Iron evidence",
           "Smelt bronze in a furnace. Store two days of food per person with over two days left in a food store, granary, communal store, preservation store or warehouse. Collect a caravan delivery. Have a resident deliver to storage. House everyone in permanent homes including a place for the founder. Keep buildings repaired.",
@@ -776,11 +894,13 @@ export function controls(
         html +=
           "<p>" +
           s.known.length +
-          (s.bronze
-            ? " / 120 studied · "
-            : s.approved
-              ? " / 80 studied · "
-              : " / 40 studied · ") +
+          (s.iron
+            ? " / 160 studied · "
+            : s.bronze
+              ? " / 120 studied · "
+              : s.approved
+                ? " / 80 studied · "
+                : " / 40 studied · ") +
           s.known.join(", ") +
           "</p>";
       const available = (j: Project) =>
@@ -790,6 +910,7 @@ export function controls(
           (j) =>
             j.kind === kind &&
             (j.era === "Prehistoric" || s.approved) &&
+            (j.era !== "Iron" || s.iron) &&
             (j.era !== "Bronze" || s.bronze) &&
             !s.known.includes(j.id),
         )

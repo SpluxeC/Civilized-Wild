@@ -1,0 +1,272 @@
+import data from "../../.generated/survival.json" with { type: "json" };
+import {
+  type Camp,
+  type Building,
+  type Lot,
+  definition,
+  take,
+  time,
+  items,
+} from "./survival.ts";
+import { age, path } from "./town.ts";
+
+export const medievalGate = data.medieval,
+  services = data.services;
+export function civic() {
+  return {
+    rates: { income: 10, sales: 5, profit: 15, property: 1 },
+    chartered: false,
+    receipts: 0,
+    expenses: 0,
+    arrears: 0,
+    fraction: 0,
+    collected: 0,
+    budget: 0,
+    gross: 0,
+    income: 0,
+    sales: 0,
+    salesRemainder: 0,
+    purses: {} as Record<number, number>,
+    withholding: {} as Record<number, number>,
+    visits: {} as Record<number, number>,
+    day: 0,
+  };
+}
+function check(ok: unknown, msg: string): asserts ok {
+  if (!ok) throw Error(msg);
+}
+export function medievalProjects(s: Camp) {
+  const needed = new Set<string>();
+  function visit(id: string) {
+    if (!needed.has(id)) {
+      needed.add(id);
+      definition(id).requires.forEach(visit);
+    }
+  }
+  medievalGate.direct_technology_ids.forEach(visit);
+  return [...needed].filter((id) => !s.known.includes(id));
+}
+export function medievalEvidence(s: Camp) {
+  const active = (...ids: string[]) =>
+    s.sites.some((b) => ids.includes(b.id) && b.hp > 4000 && b.operated);
+  return [
+    active("iron_furnace") && s.evidence.includes("ironTool"),
+    active("clinic", "public_washhouse"),
+    active("paved_road", "bridge"),
+    active(
+      "register_office",
+      "municipal_hall",
+      "treasury_office",
+      "trade_office",
+      "community_reserve_office",
+    ) || s.evidence.includes("registered"),
+    (s.used.processed ?? 0) >= 2 && active("smokehouse", "communal_kitchen"),
+  ];
+}
+export function production(s: Camp, id: string, b: Building | undefined) {
+  if (
+    [
+      "r_iron_axe",
+      "r_iron_pick",
+      "r_iron_knife",
+      "r_iron_hoe",
+      "r_iron_sickle",
+    ].includes(id) &&
+    !s.evidence.includes("ironTool")
+  )
+    s.evidence.push("ironTool");
+  if (["r_smoked_food", "r_dry_ration"].includes(id))
+    s.used.processed = (s.used.processed ?? 0) + 1;
+  if (b && ["r_iron_ingot", "r_smoked_food", "r_dry_ration"].includes(id))
+    b.operated = true;
+}
+// Whole tokens settle only after the accumulated fraction reaches one coin.
+export function salesTax(s: Camp, price: number, buy: boolean) {
+  if (!s.iron || !s.known.includes("I-V2")) return;
+  const c = s.civic;
+  if (c.chartered) {
+    if (buy) c.expenses += price;
+    else c.receipts += price;
+  }
+  const due = c.salesRemainder + price * c.rates.sales,
+    n = Math.floor(due / 100);
+  if (n) take(s, { currency_token: n });
+  c.salesRemainder = due % 100;
+  c.sales += n;
+  c.budget += n;
+}
+export const supplies: Record<string, Record<string, number>> = {
+  public_washhouse: { water: 1, hygiene_supply: 1 },
+  clinic: { water: 1, treatment_kit: 1 },
+  municipal_hall: { written_tablet: 1 },
+  register_office: { household_register: 1 },
+  treasury_office: { budget_ledger: 1 },
+  trade_office: { business_charter: 1 },
+  community_reserve_office: { mutual_aid_register: 1 },
+  school: { learning_text: 1 },
+};
+export const wage = (r: (typeof services)[number]) =>
+  Math.ceil(
+    (r.worker_minutes_per_unit * r.nominal_wage_cents_per_worker_hour) / 6000,
+  );
+export function serve(s: Camp, b: Building | undefined, person?: number) {
+  const r = services.find((r) => r.facility_id === b?.id);
+  check(
+    s.iron &&
+      !s.work &&
+      b &&
+      b.hp > 4000 &&
+      r &&
+      s.known.includes(r.unlock) &&
+      s.known.includes("B-V1"),
+    "Select a working service near you with currency unlocked",
+  );
+  const p = s.town.people.find((p) => p.id === person),
+    c = s.civic;
+  check(
+    p &&
+      !p.retired &&
+      !p.hungry &&
+      !p.order &&
+      age(s, p) >= 18 &&
+      age(s, p) < 65,
+    "Choose a fed, free adult",
+  );
+  const walk = path(s, p.at, b.i);
+  check(walk, "Facility unreachable");
+  const minutes = walk.length + r.worker_minutes_per_unit;
+  check(
+    p.worked + minutes <= 600 && (s.minute % 1440) + minutes < 1440,
+    "Insufficient shift time today",
+  );
+  const used = c.visits[b.i] ?? 0;
+  check(used < r.nominal_units_per_day, "Daily service capacity exhausted");
+  const pay = wage(r);
+  check(c.budget >= pay, "Fund the full wage first");
+  c.budget -= pay;
+  take(s, supplies[b.id]!);
+  time(s, minutes);
+  check(b.hp > 4000, "Repair this facility");
+  p.worked += minutes;
+  p.at = walk.at(-1) ?? p.at;
+  p.skills[b.id] = (p.skills[b.id] ?? 0) + 1;
+  const due =
+      (c.withholding[p.id] ?? 0) +
+      (s.known.includes("I-V2") ? pay * c.rates.income : 0),
+    tax = Math.floor(due / 100);
+  c.withholding[p.id] = due % 100;
+  c.income += tax;
+  c.budget += tax;
+  c.gross += pay;
+  c.purses[p.id] = (c.purses[p.id] ?? 0) + pay - tax;
+  c.visits[b.i] = used + 1;
+  b.operated = true;
+  if (b.id === "clinic" || b.id === "public_washhouse")
+    s.health = Math.min(50000, s.health + (b.id === "clinic" ? 12000 : 3000));
+  if (b.id === "school") p.skills.gather = (p.skills.gather ?? 0) + 1;
+  if (r.category === "administration") p.trust = Math.min(100, p.trust + 1);
+}
+// Keep the two reservations separate so cancellation can return each lot to its source.
+export function reserve(
+  s: Camp,
+  cost: Record<string, number>,
+  construction: boolean,
+) {
+  const freight: Lot[] = [],
+    remaining = { ...cost };
+  if (construction && s.iron && s.exchange.cart) {
+    for (const l of s.exchange.cargo) {
+      const n = Math.min(l.n, remaining[l.id] ?? 0);
+      if (!n) continue;
+      freight.push({ ...l, n });
+      l.n -= n;
+      remaining[l.id]! -= n;
+      if (!remaining[l.id]) delete remaining[l.id];
+    }
+    s.exchange.cargo = s.exchange.cargo.filter((l) => l.n);
+  }
+  return { held: take(s, remaining), freight };
+}
+export function returnFreight(s: Camp, freight: Lot[]) {
+  for (const l of freight)
+    if (l.until > s.minute) {
+      const original = s.exchange.cargo.find((o) => o.uid === l.uid);
+      if (original) original.n += l.n;
+      else s.exchange.cargo.push(l);
+    }
+}
+export function travel(s: Camp, at: number) {
+  const road = s.sites.find(
+    (b) =>
+      ["paved_road", "bridge"].includes(b.id) &&
+      b.hp > 4000 &&
+      b.tiles.includes(at),
+  );
+  if (
+    road &&
+    s.exchange.cargo.some(
+      (l) => l.until > s.minute && l.n * items[l.id]!.grams > 0,
+    )
+  )
+    road.operated = true;
+  return !!road;
+}
+
+// Chartered market stalls use cash accounting. Unpaid assessments never fund wages.
+export const ceilings = { income: 35, sales: 20, profit: 35, property: 3 };
+export function administration(
+  s: Camp,
+  b: Building | undefined,
+  type: string,
+  id: string,
+) {
+  const c = s.civic;
+  check(s.iron && !s.work && b && b.hp > 4000, "Stand near a working office");
+  if (type === "charter") {
+    check(
+      s.known.includes("I-V3") && b.id === "trade_office" && !c.chartered,
+      "Register one business at a trade office",
+    );
+    take(s, { business_charter: 1 });
+    c.chartered = true;
+    return;
+  }
+  check(
+    s.known.includes("I-V2") && b.id === "treasury_office",
+    "Research I-V2 and visit a treasury office",
+  );
+  if (type === "settle") {
+    const n = Math.min(
+      c.arrears,
+      s.bag.reduce((v, l) => v + (l.id === "currency_token" ? l.n : 0), 0),
+    );
+    check(n > 0, "No outstanding tax or no coins in pack");
+    take(s, { currency_token: n });
+    c.arrears -= n;
+    c.budget += n;
+    c.collected += n;
+    return;
+  }
+  check(Object.hasOwn(ceilings, id), "Unknown tax");
+  const k = id as keyof typeof ceilings;
+  const next = c.rates[k] + (k === "property" ? 1 : 5);
+  c.rates[k] = next > ceilings[k] ? 0 : next;
+}
+export function closeSeason(s: Camp) {
+  const c = s.civic;
+  if (!c.chartered || !s.known.includes("I-V2")) return;
+  const property =
+    s.sites.filter(
+      (b) =>
+        b.hp > 4000 &&
+        ["market", "covered_market_stall", "trading_post"].includes(b.id),
+    ).length * 100;
+  const due =
+    c.fraction +
+    Math.max(0, c.receipts - c.expenses) * c.rates.profit +
+    property * c.rates.property;
+  c.arrears += Math.floor(due / 100);
+  c.fraction = due % 100;
+  c.receipts = 0;
+  c.expenses = 0;
+}
