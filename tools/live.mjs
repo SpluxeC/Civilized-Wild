@@ -14,11 +14,23 @@ try {
   page.on("pageerror", (error) => errors.push(error));
   const response = await page.goto(url.href);
   assert(response?.ok(), String(response?.status()));
-  await page.getByText("Digital expansion • A12").waitFor();
+  await page.getByText("Release candidate • A13").waitFor();
   await page.click("#learn");
   await page.getByText("Lesson 1 of 146", { exact: true }).waitFor();
   await page.locator("#camp article button.primary").first().click();
   await page.getByText("Lesson 2 of 146", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.click("#campOpen");
+  await page
+    .locator("#camp")
+    .getByRole("button", { name: "Index", exact: true })
+    .click();
+  await page.getByText("32 of 1218 entries").waitFor();
+  await page.evaluate(async () => {
+    const img = new Image();
+    img.src = "./icons/page0.webp";
+    await img.decode();
+  });
   await page.keyboard.press("Escape");
   await page.click("#exit");
   await page.click("#resume");

@@ -194,7 +194,7 @@ export async function launch(save?: Load, guided = false) {
     spring.setEnabled(false);
     spring.isPickable = false;
     templates.set("spring", spring);
-    const terrain: Mesh[] = [];
+    const terrain = new Map<string, { mesh: Mesh; signature: string }>();
     const shade = material("shade", "#102018");
     shade.alpha = 0.26;
     const disk = MeshBuilder.CreateCylinder(
@@ -289,6 +289,7 @@ export async function launch(save?: Load, guided = false) {
       });
       return queue;
     }
+    const samples: number[][] = [];
     let stats = "Close the journal to measure rendering.";
     const journal = controls(
       (a) => {
@@ -446,8 +447,6 @@ export async function launch(save?: Load, guided = false) {
       }
     }
     function rebuild() {
-      for (const mesh of terrain) mesh.dispose();
-      terrain.length = 0;
       for (const [i, m] of objects)
         if (!cells.get(i)?.visible || cells.get(i)?.occupied) {
           m?.dispose();
@@ -474,7 +473,8 @@ export async function launch(save?: Load, guided = false) {
             ? "#234652"
             : "#445042";
         map.fillRect(a, 127 - b, 1, 1);
-        if (c.occupied || !c.feature || objects.has(c.i)) continue;
+        if (!c.visible || c.occupied || !c.feature || objects.has(c.i))
+          continue;
         if (detail === 2 && c.feature === "grass" && c.i % 2) continue;
         const m = templates.get(c.feature)!.clone("prop", null)!;
         m.setEnabled(true);
@@ -518,7 +518,17 @@ export async function launch(save?: Load, guided = false) {
       map.beginPath();
       map.arc(x(state.at), 127 - z(state.at), 2.4, 0, 7);
       map.fill();
+      for (const [key, old] of terrain)
+        if (!groups.has(key)) {
+          old.mesh.dispose();
+          terrain.delete(key);
+        }
       for (const [key, list] of groups) {
+        // Seeded elevations are immutable. Rebuild only chunks with changed fog or membership.
+        const signature = list.map((c) => (c.visible ? c.i : ~c.i)).join(",");
+        const old = terrain.get(key);
+        if (old?.signature === signature) continue;
+        old?.mesh.dispose();
         const mesh = new Mesh(key, scene),
           v = new VertexData();
         const positions: number[] = [],
@@ -554,7 +564,8 @@ export async function launch(save?: Load, guided = false) {
         v.colors = colors;
         v.applyToMesh(mesh);
         mesh.material = list[0]!.water ? water : turf;
-        terrain.push(mesh);
+        mesh.freezeWorldMatrix();
+        terrain.set(key, { mesh, signature });
       }
     }
     function inspect(i: number) {
@@ -786,6 +797,7 @@ export async function launch(save?: Load, guided = false) {
     apply(first);
     worker.onmessage = (e) => apply(e.data);
     delete panel.dataset.profile;
+    delete panel.dataset.metrics;
     el("setup").hidden = true;
     panel.hidden = false;
 
@@ -876,7 +888,7 @@ export async function launch(save?: Load, guided = false) {
       const p = scene.pick(
         e.clientX,
         e.clientY,
-        (m) => m instanceof Mesh && terrain.includes(m),
+        (m) => m instanceof Mesh && terrain.get(m.name)?.mesh === m,
       )?.pickedPoint;
       if (!p) return;
       const i = tile(Math.floor(p.x / 3), Math.floor(p.z / 3));
@@ -1023,13 +1035,70 @@ export async function launch(save?: Load, guided = false) {
       else frames++;
       if (now - started >= 1000) {
         const fps = Math.round((frames * 1000) / (now - started));
+        const textures = new Set(
+          scene.textures.map((t) => t.getInternalTexture()),
+        );
+        const bytes = [...textures].reduce(
+          (n, t) =>
+            n +
+            (t ? t.width * t.height * 4 * (t.generateMipMaps ? 4 / 3 : 1) : 0),
+          0,
+        );
+        // Conservative RGBA8 estimate including all five journal sprite pages.
+        const mib = Math.ceil((bytes + 5 * 768 * 768 * 4) / 1048576);
+        samples.push([
+          fps,
+          Math.round(scene.getActiveIndices() / 3),
+          engine._drawCalls.current,
+          mib,
+        ]);
+        if (samples.length > 30) samples.shift();
+        const [rate, tris, draws, memory] = touch
+          ? ([30, 300000, 180, 96] as const)
+          : ([60, 1000000, 350, 256] as const);
+        const peak = (i: number) => Math.max(...samples.map((s) => s[i]!));
+        const median = samples.map((s) => s[0]!).sort((a, b) => a - b)[
+          Math.floor((samples.length - 1) / 2)
+        ]!;
+        const report = {
+          samples: samples.length,
+          median,
+          triangles: peak(1),
+          draws: peak(2),
+          mib: peak(3),
+          rate,
+          tris,
+          drawLimit: draws,
+          memory,
+        };
+        panel.dataset.metrics = JSON.stringify(report);
         stats =
           fps +
           " FPS · " +
           Math.round(scene.getActiveIndices() / 3) +
           " active triangles · " +
           engine._drawCalls.current +
-          " draw calls";
+          " draw calls · " +
+          mib +
+          " MiB estimated textures. Last " +
+          samples.length +
+          " samples · median " +
+          median +
+          "/" +
+          rate +
+          " FPS · peaks " +
+          peak(1) +
+          "/" +
+          tris +
+          " triangles, " +
+          peak(2) +
+          "/" +
+          draws +
+          " draws, " +
+          peak(3) +
+          "/" +
+          memory +
+          " MiB.";
         panel.dataset.profile = stats;
         frames = 0;
         started = now;

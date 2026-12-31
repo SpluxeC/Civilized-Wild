@@ -1,6 +1,16 @@
 # Civilized Wild
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
+## A13 · Release candidate
+
+[Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/) · [Release evidence and recovery](RELEASE.md) · [Report a problem](https://github.com/SpluxeC/Civilized-Wild/issues/new?template=game-bug.md)
+
+Open **Camp → Index** to browse all nine eras. Search by name, era, internal ID or study and filter by Items, Buildings or Workforce. The index includes future discoveries. Browsing leaves unlocks and inventory unchanged. Pack and project cards now show matching icons.
+
+**Camp → Save** shows recent rendering results. The renderer reuses terrain chunks while their visible tiles stay unchanged. Save format 9 is unchanged. Back up your game with Export copy before switching browsers or sites. Import the A13 sample in Saved worlds to try the Digital settlement described below.
+
+All eight gates have regression coverage. Physical desktop and phone performance checks and final project art clearance are open. See RELEASE.md for the measured limits and rollback procedure.
+
 
 ## A12 · Digital expansion
 

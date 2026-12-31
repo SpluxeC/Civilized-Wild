@@ -37,6 +37,13 @@ jobs:
       - run: node tools/mechanized.mjs
       - run: node tools/digital.mjs
       - run: node tools/sandbox.mjs
+      - run: node tools/qualification.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-metrics
+          path: .generated/metrics.json
+          include-hidden-files: true
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

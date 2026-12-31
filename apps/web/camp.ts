@@ -1,3 +1,4 @@
+import { badge, fieldPanel, bindField } from "./field.ts";
 import {
   controls as services12,
   online,
@@ -196,6 +197,7 @@ export function controls(
       ...(s.bronze ? ["Trade"] : []),
       ...(s.iron ? ["Town"] : []),
       "Age",
+      "Index",
       "Guide",
       "Save",
     ])
@@ -282,9 +284,16 @@ export function controls(
             "Upgrade " + title(b.id) + " · " + x(b.i) + ", " + z(b.i),
             { type: "begin", id: j.id, i: b.i, option: j.option },
           );
-      return row(name, notes, buttons);
+      return row(
+        (j.kind === "facilities"
+          ? badge("Buildings", j.id)
+          : badge("Items", Object.keys(j.output)[0] ?? "")) + name,
+        notes,
+        buttons,
+      );
     };
-    if (page === "Guide") {
+    if (page === "Index") html += fieldPanel;
+    else if (page === "Guide") {
       const g = book.progress();
       if (g)
         html += row(
@@ -452,7 +461,7 @@ export function controls(
           )
           .join("<br>");
         html += row(
-          item.name + " × " + count(s, id),
+          badge("Items", id) + item.name + " × " + count(s, id),
           detail,
           (use ? action(use, { type: "use", id }, true) : "") +
             action("Pin", { type: "pin", id, slot: pin }) +
@@ -1599,6 +1608,7 @@ export function controls(
       ? (document.activeElement as HTMLElement).dataset.c
       : undefined;
     root.innerHTML = html;
+    bindField(root);
     if (focused !== undefined)
       root
         .querySelector<HTMLElement>('[data-c="' + focused + '"]')
@@ -1625,7 +1635,7 @@ export function controls(
       if (e.repeat || !frame) return;
       if (e.key === "Tab" && !root.hidden) {
         const focusable = root.querySelectorAll<HTMLElement>(
-          "button:enabled,select",
+          "button:enabled,select,input",
         );
         const first = focusable[0],
           last = focusable[focusable.length - 1];
@@ -1642,6 +1652,7 @@ export function controls(
         document.getElementById("campOpen")!.focus();
         return;
       }
+      if (e.target instanceof HTMLInputElement) return;
       if (e.code === "KeyC") open();
       if (e.code === "KeyI") {
         page = "Pack";
