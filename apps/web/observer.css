@@ -111,3 +111,51 @@
     bottom: calc(var(--foot) + 112px);
   }
 }
+#observer #clock {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#observer #pace {
+  display: flex;
+  top: var(--gap);
+  right: 68px;
+}
+#pace button {
+  padding: 0;
+  min-width: 45px;
+  background: none;
+  border: 0;
+  color: #ffdf9b;
+  font-size: 17px;
+}
+#observer #carried {
+  font-size: 13px;
+  top: calc(var(--gap) + 55px);
+  right: 14px;
+  padding: 6px 12px;
+  white-space: pre;
+}
+#observer #population {
+  top: calc(var(--gap) + 101px);
+  min-height: 42px;
+}
+#observer #roster {
+  top: calc(var(--gap) + 148px);
+  max-height: calc(100dvh - 238px);
+  z-index: 2;
+}
+#roster button {
+  text-align: left;
+}
+#observer #info {
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 360px) {
+  #lookoutTitle {
+    padding: 9px;
+  }
+  #lookoutTitle strong {
+    font-size: 21px;
+  }
+}

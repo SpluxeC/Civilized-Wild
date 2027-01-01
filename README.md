@@ -1,8 +1,10 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R1
+## Civilized Wild 2.0 · R2
 
-Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents use idle animations. Selecting a resident only moves the camera. NPC survival and work are future phases.
+Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3× and 6× to watch a day unfold.
+
+Residents search up to 24 steps for supplies and can take a spare portion. An empty spring refills after three game hours and picked bushes return after three game days. Prolonged shortages can kill residents. You observe their choices without assigning jobs. Reloading starts the preview over.
 
 Drag the landscape, pinch or scroll to zoom, and tap the minimap to jump. Tap a person or tile to inspect it. Choose **5 residents** to focus on an individual. On desktop, use WASD or arrows to pan, Q/E or right drag to turn, and Home or R to return to Alder Bend. The camera stays within the valley. Add `&seed=42` to explore a different layout.
 

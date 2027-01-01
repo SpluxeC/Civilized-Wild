@@ -53,13 +53,41 @@ try {
             .join() !== v,
         before.join(),
       );
-    await p.waitForTimeout(1200);
+    await p.waitForFunction(() =>
+      [...document.querySelectorAll("#roster button")].some(
+        (row, i) =>
+          Number(row.dataset.at) !== [2877, 2878, 2876, 3005, 2749][i],
+      ),
+    );
+    await p.waitForFunction(() =>
+      /Water [1-9]/.test(document.querySelector("#carried").textContent),
+    );
+    await p.click("#pause");
+    const minute = await p.getAttribute("#clock", "data-minute");
+    await p.waitForTimeout(450);
+    assert.equal(await p.getAttribute("#clock", "data-minute"), minute);
+    await p.click("#speed");
+    assert.equal(await p.innerText("#speed"), "3×");
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/observer" + width + ".png" });
     console.log("Loaded", width, start);
+    await p.click("#population");
+    await p.getByRole("button", { name: "Aren" }).click();
+    await changed(start);
     await p.mouse.click(width / 2, height / 2);
     console.log("Inspect", await p.innerText("#info"));
     await p.getByText(/Aren · Resident/).waitFor();
+    assert.match(await p.innerText("#info"), /Food .*Water .*Rest .*HP/);
+    await p.click("#home");
+    await p.waitForFunction(
+      (v) =>
+        document
+          .querySelector("#valley")
+          .dataset.camera.split(",")
+          .map(Number)
+          .join() === v,
+      start.join(),
+    );
     if (mobile) {
       const client = await p.context().newCDPSession(p);
       const touch = (type, ...points) =>
@@ -90,6 +118,7 @@ try {
       await p.keyboard.down("w");
       await changed(start);
       await p.keyboard.up("w");
+      await p.mouse.move(width / 2, height / 2);
       await p.mouse.wheel(0, -260);
       await p.waitForFunction(
         (n) =>
@@ -140,10 +169,17 @@ try {
     );
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/focus" + width + ".png" });
+    await p.click("#pause");
+    await p.waitForFunction(
+      (n) =>
+        Number(document.querySelector("#clock").dataset.minute) >
+        Number(n) + 10,
+      minute,
+    );
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R1 observer", width);
+    console.log("PASS R2 autonomous residents and camera", width);
     await p.close();
   }
 } finally {
