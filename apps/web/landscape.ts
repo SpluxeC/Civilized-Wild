@@ -9,6 +9,7 @@ import "@babylonjs/core/Meshes/thinInstanceMesh";
 import { ImportMeshAsync } from "@babylonjs/core/Loading/sceneLoader";
 import "@babylonjs/loaders/glTF/2.0";
 import "@babylonjs/core/Animations/animatable";
+import { stride, type Person } from "../../packages/simulation/tribe.ts";
 import type { Scene } from "@babylonjs/core/scene";
 import { type Cell, x, z } from "../../packages/simulation/world.ts";
 
@@ -35,6 +36,8 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
     if (!chunks.has(key)) chunks.set(key, []);
     chunks.get(key)!.push(c);
   }
+  const harvestable = new Map<Matrix, Cell>();
+  const visibility: (() => void)[] = [];
   const props = new Map<string, Map<string, Matrix[]>>();
   for (const [key, list] of chunks) {
     const mesh = new Mesh("ground", scene),
@@ -75,6 +78,8 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
               p,
             ),
           );
+        if (f === "food" || f === "spring")
+          harvestable.set(batches.get(key)!.at(-1)!, c);
       };
       const point = center(c);
       const tree = f === "oak" || f === "pine";
@@ -148,12 +153,29 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
         group.makeGeometryUnique();
         const buffer = new Float32Array(16 * matrices.length);
         matrices.forEach((m, i) => m.copyToArray(buffer, i * 16));
-        group.thinInstanceSetBuffer("matrix", buffer, 16, true);
+        const dynamic = matrices.some((m) => harvestable.has(m));
+        group.thinInstanceSetBuffer("matrix", buffer, 16, !dynamic);
+        if (dynamic)
+          matrices.forEach((matrix, index) => {
+            const cell = harvestable.get(matrix);
+            if (!cell) return;
+            let hidden = false;
+            visibility.push(() => {
+              if (hidden === !!cell.depleted) return;
+              hidden = !!cell.depleted;
+              group.thinInstanceSetMatrixAt(
+                index,
+                hidden ? Matrix.Translation(0, -1000, 0) : matrix,
+                true,
+              );
+            });
+          });
         group.freezeWorldMatrix();
       }
       source.setEnabled(false);
     }),
   );
+  return () => visibility.forEach((update) => update());
 }
 export async function resident(scene: Scene, cell: Cell, index: number) {
   const body = await ImportMeshAsync("./world/founder2.glb", scene);
@@ -197,5 +219,46 @@ export async function resident(scene: Scene, cell: Cell, index: number) {
   );
   mesh.setVerticesData("color", colors, false, stride);
   for (const group of body.animationGroups) group.stop();
-  body.animationGroups[0]?.start(true, 0.8 + 0.08 * index);
+  const [idle, walk] = body.animationGroups;
+  let walking = false;
+  idle!.start(true, 0.8 + 0.08 * index);
+  return {
+    position: root.position,
+    update(
+      p: Person,
+      cells: Map<number, Cell>,
+      fraction: number,
+      speed: number,
+    ) {
+      root.setEnabled(p.health > 0);
+      shade.setEnabled(p.health > 0);
+      if (!p.health) return;
+      const from = center(cells.get(p.at)!);
+      const next = p.path[0];
+      const moving = next !== undefined;
+      if (moving !== walking) {
+        (walking ? walk : idle)!.stop();
+        (moving ? walk : idle)!.start(true);
+        walking = moving;
+      }
+      walk!.speedRatio = speed;
+      idle!.speedRatio = speed ? 0.8 + 0.08 * index : 0;
+      if (next !== undefined) {
+        const end = center(cells.get(next)!);
+        Vector3.LerpToRef(
+          from,
+          end,
+          (p.progress + fraction) / stride,
+          root.position,
+        );
+      } else root.position.copyFrom(from);
+      const face = next ?? p.source;
+      if (face !== undefined) {
+        const angle = Math.atan2(x(face) - x(p.at), z(face) - z(p.at));
+        root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), angle);
+      }
+      shade.position.copyFrom(root.position);
+      shade.position.y += 0.035;
+    },
+  };
 }

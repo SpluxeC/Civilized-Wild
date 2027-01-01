@@ -1,4 +1,5 @@
 import "./observer.css";
+import { tribe, day, type Person } from "../../packages/simulation/tribe.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { Vector3, Matrix } from "@babylonjs/core/Maths/math.vector";
@@ -15,14 +16,19 @@ export async function openValley(seed: number) {
   const { cells, origins } = generate(seed);
   const start = origins[0]!,
     origin = center(cells.get(start)!);
-  const people = ["Aren", "Mira", "Tala", "Oren", "Sela"].map((name, i) => ({
-    name,
-    cell: cells.get(start + [0, 1, -1, size, -size][i]!)!,
-  }));
+  const sim = tribe(cells, start),
+    people = sim.people;
+  let models: Awaited<ReturnType<typeof resident>>[];
+  let refreshSources: () => void;
+  let selected: Person | undefined,
+    follow = false;
+  const positions = (p: Person) => models[people.indexOf(p)]!.position;
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R1</small><strong>Alder Bend</strong></div>
+ <div id="lookoutTitle"><small>Prehistoric · R2</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="pace"><button id="pause" aria-label="Pause simulation">Ⅱ</button><button id="speed" aria-label="Change speed">1×</button></div>
+ <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
  <canvas id="overview" width="128" height="128" aria-label="Jump across the valley"></canvas>
  <nav aria-label="Camera"><button id="left" aria-label="Rotate left">↶</button>
@@ -63,6 +69,8 @@ export async function openValley(seed: number) {
     timer = window.setTimeout(() => (info.hidden = true), 4600);
   }
   function list(open: boolean) {
+    selected = undefined;
+    follow = false;
     roster.hidden = !open;
     pop.setAttribute("aria-expanded", String(open));
     info.hidden = true;
@@ -86,7 +94,7 @@ export async function openValley(seed: number) {
     );
     const nearest = people
       .map((p) => {
-        const pos = center(p.cell);
+        const pos = positions(p).clone();
         pos.y += 0.9;
         const q = Vector3.Project(
           pos,
@@ -94,11 +102,11 @@ export async function openValley(seed: number) {
           scene.getTransformMatrix(),
           viewport,
         );
-        return { name: p.name, d: Math.hypot(q.x - px, q.y - py) };
+        return { p, d: !p.health ? Infinity : Math.hypot(q.x - px, q.y - py) };
       })
       .sort((a, b) => a.d - b.d)[0]!;
     if (nearest.d < Math.max(18, (canvas.clientHeight / view.span) * 0.85)) {
-      message(nearest.name + " · Resident · At rest");
+      select(nearest.p, false);
       return;
     }
     const point = scene.pick(px, py, (m) => m.name === "ground")?.pickedPoint;
@@ -122,7 +130,17 @@ export async function openValley(seed: number) {
             grass: "Grassland",
           }[cell.feature]
         : "Meadow";
-    message(name + " · " + x(cell.i) + ", " + z(cell.i));
+    const node = sim.sources.get(cell.i);
+    message(
+      name +
+        " · " +
+        (node
+          ? (node.stock ? node.stock + " portions" : "Replenishing") + " · "
+          : "") +
+        x(cell.i) +
+        ", " +
+        z(cell.i),
+    );
   }
   const chart = document.createElement("canvas");
   chart.width = chart.height = size;
@@ -142,6 +160,9 @@ export async function openValley(seed: number) {
     ctx.beginPath();
     ctx.arc(origin.x / 3, size - origin.z / 3, 4, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "#fff1bc";
+    for (const p of people)
+      if (p.health) ctx.fillRect(x(p.at) - 0.5, size - z(p.at) - 1.5, 2, 2);
     ctx.strokeStyle = "#fff7db";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -162,9 +183,9 @@ export async function openValley(seed: number) {
     ctx.stroke();
   }
   try {
-    await Promise.all([
+    [refreshSources, models] = await Promise.all([
       landscape(scene, cells),
-      ...people.map((p, i) => resident(scene, p.cell, i)),
+      Promise.all(people.map((p, i) => resident(scene, cells.get(p.at)!, i))),
     ]);
     await scene.whenReadyAsync();
   } catch (e) {
@@ -176,18 +197,96 @@ export async function openValley(seed: number) {
   el("right").onclick = () => turn(1);
   el("home").onclick = reset;
   pop.onclick = () => list(roster.hidden);
-  for (const person of people) {
-    const button = document.createElement("button");
-    button.textContent = person.name;
-    button.onclick = () => {
-      list(false);
-      const pos = center(person.cell);
-      view.move(pos.x, pos.z);
-      view.span = 12;
-      message(person.name + " · Resident · At rest");
-    };
-    roster.append(button);
+  let speed = 1,
+    paused = false;
+  const pause = el("pause");
+  pause.onclick = () => {
+    paused = !paused;
+    pause.textContent = paused ? "▶" : "Ⅱ";
+    pause.setAttribute(
+      "aria-label",
+      paused ? "Resume simulation" : "Pause simulation",
+    );
+  };
+  el("speed").onclick = () => {
+    speed = speed === 1 ? 3 : speed === 3 ? 6 : 1;
+    el("speed").textContent = speed + "×";
+  };
+  function select(person: Person, track: boolean) {
+    list(false);
+    clearTimeout(timer);
+    selected = person;
+    follow = track;
+    if (track) view.span = 12;
+    info.hidden = false;
+    display();
   }
+  const rows = people.map((person) => {
+    const button = document.createElement("button");
+    button.setAttribute("aria-label", person.name);
+    button.onclick = () => select(person, true);
+    roster.append(button);
+    return button;
+  });
+  function display() {
+    const living = people.filter((p) => p.health > 0);
+    const hhmm = (n: number) => String(Math.floor(n)).padStart(2, "0");
+    const t = sim.minute % day;
+    el("clock").textContent =
+      "Day " +
+      (1 + Math.floor(sim.minute / day)) +
+      " · " +
+      hhmm(t / 60) +
+      ":" +
+      hhmm(t % 60);
+    el("clock").dataset.minute = String(sim.minute);
+    const food = living.reduce((sum, p) => sum + p.bag.food, 0),
+      water = living.reduce((sum, p) => sum + p.bag.water, 0);
+    el("carried").textContent = "Food " + food + "  ·  Water " + water;
+    pop.textContent = living.length + " residents";
+    people.forEach((p, i) => {
+      const row = rows[i]!;
+      row.textContent = p.name + " · " + p.action;
+      row.dataset.at = String(p.at);
+      row.disabled = !p.health;
+    });
+    if (selected) {
+      const p = selected;
+      info.textContent =
+        p.name +
+        " · Resident · " +
+        p.action +
+        (p.health
+          ? "\nFood " +
+            Math.ceil(p.food) +
+            "   Water " +
+            Math.ceil(p.water) +
+            "   Rest " +
+            Math.ceil(p.energy) +
+            "   HP " +
+            Math.ceil(p.health) +
+            "\nCarrying " +
+            p.bag.food +
+            " food and " +
+            p.bag.water +
+            " water"
+          : "");
+    }
+    const phase = Math.cos(((t - 720) * 2 * Math.PI) / day);
+    light.intensity = 1.22 + 0.47 * phase;
+    if (!living.length) {
+      paused = true;
+      message("The last resident has died.");
+    }
+  }
+  display();
+  const release = () => {
+    follow = false;
+  };
+  canvas.addEventListener("pointerdown", release);
+  window.addEventListener("keydown", (e) => {
+    if (/^(Key[WASD]|Arrow)/.test(e.code)) release();
+  });
   overview.onclick = (e) => {
     list(false);
     view.move(
@@ -213,9 +312,29 @@ export async function openValley(seed: number) {
       ? "Drag to pan · Pinch to zoom · Tap to inspect"
       : "Drag to pan · Scroll to zoom · Q / E to rotate",
   );
+  let elapsed = 0;
+  const interval = 120;
   engine.runRenderLoop(() => {
     if (document.hidden) return;
-    input(Math.min(0.1, engine.getDeltaTime() / 1000));
+    const delta = Math.min(250, engine.getDeltaTime());
+    input(Math.min(0.1, delta / 1000));
+    if (!paused) elapsed += delta * speed;
+    const advanced = elapsed >= interval;
+    while (elapsed >= interval) {
+      sim.tick();
+      elapsed -= interval;
+    }
+    models.forEach((model, i) =>
+      model.update(people[i]!, cells, elapsed / interval, paused ? 0 : speed),
+    );
+    if (advanced) {
+      display();
+      refreshSources();
+    }
+    if (follow && selected?.health) {
+      const pos = positions(selected);
+      view.move(pos.x, pos.z);
+    }
     const cell = cells.get(
       tile(Math.floor(view.x / 3), Math.floor(view.z / 3)),
     )!;
@@ -241,7 +360,7 @@ export async function openValley(seed: number) {
     const state = [view.x, view.z, view.span, view.angle]
       .map((v) => v.toFixed(3))
       .join(",");
-    if (state !== canvas.dataset.camera) {
+    if (advanced || state !== canvas.dataset.camera) {
       canvas.dataset.camera = state;
       drawOverview();
     }
