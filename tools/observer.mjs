@@ -196,10 +196,31 @@ try {
     assert.match(await p.innerText("#chronicle"), /shared|story|argued/);
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/camp" + width + ".png" });
+    await p.click("#population");
+    if (await p.locator("#decision").isHidden()) {
+      await p.click("#pause");
+      await p.locator("#decision").waitFor();
+      await p.click("#pause");
+    }
+    await p.click("#decision");
+    await p.locator("#vote[open]").waitFor();
+    assert.match(await p.innerText("#proposal"), /Council|Chief|Assembly/);
+    const nominee = (await p.innerText("#proposal")).split(" · ")[0];
+    await p.click("#vote summary");
+    assert.equal((await p.innerText("#ballots")).split("\n").length, 5);
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/lead" + width + ".png" });
+    await p.click(mobile ? "#intervene" : "#accept");
+    await p.locator("#decision").waitFor({ state: "hidden" });
+    await p.click("#population");
+    const outcome = await p.innerText("#government");
+    assert.match(outcome, /Council|Chief|Assembly/);
+    assert.equal(outcome.includes(nominee), !mobile);
+    console.log("R5 leadership", outcome);
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R4 autonomous residents and camera", width);
+    console.log("PASS R5 autonomous residents and camera", width);
     await p.close();
   }
 } finally {

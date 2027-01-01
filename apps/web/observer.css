@@ -249,3 +249,86 @@
   color: #ffdc98;
   margin-top: 5px;
 }
+#observer #decision {
+  right: 14px;
+  top: calc(var(--gap) + 101px);
+  min-height: 42px;
+  background: #ffdb94;
+  color: #142c21;
+  padding: 8px 12px;
+  font-size: 14px;
+  z-index: 3;
+}
+#leadership {
+  margin: 8px 10px;
+  padding-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-bottom: 1px solid #f3dba64d;
+  white-space: pre-line;
+}
+#leadership strong {
+  font: 21px Georgia;
+}
+#law {
+  margin: 6px 0;
+}
+#outcome {
+  color: #ffdc98;
+}
+#observer #vote {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 22px;
+  width: min(370px, calc(100vw - 32px));
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: #142c23;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#vote::backdrop {
+  background: #071d19a8;
+}
+#vote small,
+#vote summary {
+  color: #ffdc98;
+}
+#vote summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+#vote h2 {
+  font: 28px Georgia;
+  margin: 10px 0;
+}
+#vote p {
+  margin: 8px 0;
+}
+#ballots {
+  white-space: pre-line;
+  font-size: 14px;
+  color: #cde3d7;
+}
+#response {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+#response button {
+  font-size: 14px;
+  flex: 1;
+  padding: 8px;
+}
+#vote #accept {
+  background: #ffdb94;
+  color: #142c21;
+}
+#vote #later {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #cde3d7;
+}

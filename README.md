@@ -1,8 +1,22 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R4
+## Civilized Wild 2.0 · R5
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3× and 6× to watch a day unfold.
+
+### Leadership and camp decisions
+
+The first **Leadership vote** appears at 09:00 on day one. Tap the gold notice to pause and review the proposal, including each resident’s vote. **Let it stand** adopts the result immediately. **Elect someone else** sends residents back to vote with the leading nominee excluded from the leadership race. **Block plan** keeps the current supply policy. **Keep watching** closes the review. If you leave the decision alone, it takes effect after six game hours. The resident list shows the current leadership and priorities. **Camp life** records outcomes.
+
+With at least three residents, the camp nominates a leader based on trust, experience and personality. Each person votes on a form of government. Strong loyalty and poor health or shortages favor a chief. The most votes win, with the existing form favored in a tie and a council favored initially. Leadership comes up for review three days after each election. A death cancels pending ballots and triggers a fresh vote if enough residents remain.
+
+- In an **Assembly**, all living residents vote on priorities and choose their own work.
+- In a **Council**, the three highest ranked candidates vote on priorities. Everyone chooses their own work.
+- A **Chief** decides priorities and assigns others to available work based on shortages and experience. Personal survival still comes first.
+
+The **Reserves** plan raises the food and water targets by two each. **Tools** raises the cord and tool targets by one each. **Balanced** restores the usual targets. These decisions affect future work. They never create supplies on their own.
+
+### Work and supplies
 
 From 08:00 until 18:40, rested and fed residents can choose work. Tap **5 residents** to see their professions, activities and **Camp supplies**. Residents take personal supplies or gifts before drawing from camp. Gatherers travel up to 12 steps, remove real resources and deposit their loads on return. Wood and stone deposits run out permanently. Fiber grows back in three days.
 

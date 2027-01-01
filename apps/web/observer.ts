@@ -1,3 +1,8 @@
+import {
+  describe,
+  rules,
+  effects,
+} from "../../packages/simulation/governance.ts";
 import { jobs } from "../../packages/simulation/work.ts";
 import { relation, trust } from "../../packages/simulation/social.ts";
 import "./observer.css";
@@ -28,7 +33,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R4</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R5</small><strong>Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -37,7 +42,16 @@ export async function openValley(seed: number) {
  <button id="home" title="Return to Alder Bend">⌖ &nbsp; Home</button>
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
- <aside id="roster" hidden><small>Focus camera</small></aside>
+ <button id="decision" hidden></button>
+ <dialog id="vote" aria-labelledby="proposal">
+ <small id="subject"></small>
+ <h2 id="proposal"></h2>
+ <p id="tally"></p><p id="consequence"></p>
+ <details><summary>Resident votes</summary><div id="ballots"></div></details>
+ <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
+ <button id="later">Keep watching</button>
+ </dialog>
+ <aside id="roster" hidden><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -257,6 +271,43 @@ export async function openValley(seed: number) {
   function activity(p: Person) {
     return p.action + (p.social.partner ? " with " + p.social.partner : "");
   }
+  const decision = el("decision"),
+    vote = el("vote") as HTMLDialogElement;
+  const council = sim.council;
+  decision.onclick = () => {
+    const proposal = council.pending;
+    if (!proposal) return;
+    const { title, tally, detail } = describe(proposal);
+    el("subject").textContent = proposal.kind + " · Paused";
+    el("proposal").textContent = title;
+    el("tally").textContent = tally;
+    el("consequence").textContent = detail;
+    el("ballots").textContent = proposal.votes
+      .map(
+        (v) =>
+          v.voter +
+          " · " +
+          (proposal.kind === "Leadership"
+            ? proposal.nominations.find((n) => n.voter === v.voter)!.choice +
+              " / "
+            : "") +
+          v.choice,
+      )
+      .join("\n");
+    vote.querySelector("details")!.open = false;
+    const finish = (challenge: boolean) => {
+      council.resolve(proposal, challenge);
+      vote.close();
+      display();
+      if (roster.hidden && !selected) message(council.last);
+    };
+    el("intervene").textContent =
+      proposal.kind === "Leadership" ? "Elect someone else" : "Block plan";
+    el("intervene").onclick = () => finish(true);
+    el("accept").onclick = () => finish(false);
+    el("later").onclick = () => vote.close();
+    vote.showModal();
+  };
   function display() {
     const living = people.filter((p) => p.health > 0);
     const hhmm = (n: number) => String(Math.floor(n)).padStart(2, "0");
@@ -273,6 +324,30 @@ export async function openValley(seed: number) {
       water = living.reduce((sum, p) => sum + p.bag.water, 0);
     el("carried").textContent = "Food " + food + "  ·  Water " + water;
     pop.textContent = living.length + " residents";
+    const { pending, office, policy } = council;
+    decision.hidden = !pending;
+    if (pending) {
+      const left = pending.deadline - sim.minute;
+      decision.textContent =
+        (pending.kind === "Leadership" ? "Leadership vote" : "Camp plan") +
+        " · " +
+        Math.floor(left / 60) +
+        ":" +
+        hhmm(left % 60) +
+        " ›";
+    }
+    el("government").textContent = office
+      ? office.form + " · " + office.leader
+      : "No leader yet";
+    el("law").textContent = office
+      ? (office.form === "Council" ? office.members.join(", ") + "\n" : "") +
+        rules[office.form] +
+        "\n" +
+        policy +
+        " · " +
+        effects[policy]
+      : "";
+    el("outcome").textContent = council.last;
     const bank = sim.camp.stock;
     el("stock").textContent =
       "Food " +
@@ -295,6 +370,7 @@ export async function openValley(seed: number) {
       row.textContent =
         p.name +
         " · " +
+        (p.name === office?.leader ? "Leader · " : "") +
         (p.work.role && p.health ? jobs[p.work.role] + "\n" : "") +
         activity(p);
       row.dataset.role = p.work.role ?? "";
@@ -334,7 +410,10 @@ export async function openValley(seed: number) {
             jobs[p.work.role] +
             " · " +
             p.work.experience[p.work.role] +
-            " trips" +
+            " completed" +
+            (p.work.task && p.work.assignedBy
+              ? "\nAssigned by " + p.work.assignedBy
+              : "") +
             (p.work.cargo
               ? " · Carrying " + p.work.cargo + " " + p.work.role
               : "")
@@ -420,15 +499,20 @@ export async function openValley(seed: number) {
   engine.runRenderLoop(() => {
     if (document.hidden) return;
     const delta = Math.min(250, engine.getDeltaTime());
-    input(Math.min(0.1, delta / 1000));
-    if (!paused) elapsed += delta * speed;
+    if (!vote.open) input(Math.min(0.1, delta / 1000));
+    if (!paused && !vote.open) elapsed += delta * speed;
     const advanced = elapsed >= interval;
     while (elapsed >= interval) {
       sim.tick();
       elapsed -= interval;
     }
     models.forEach((model, i) =>
-      model.update(people[i]!, cells, elapsed / interval, paused ? 0 : speed),
+      model.update(
+        people[i]!,
+        cells,
+        elapsed / interval,
+        paused || vote.open ? 0 : speed,
+      ),
     );
     if (advanced) {
       display();

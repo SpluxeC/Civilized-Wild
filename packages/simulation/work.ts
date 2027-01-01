@@ -1,3 +1,4 @@
+import type { Policy } from "./governance.ts";
 import { specialties } from "../content/specialties.ts";
 import type { Person } from "./tribe.ts";
 
@@ -28,6 +29,7 @@ function empty() {
 }
 export function worker() {
   return {
+    assignedBy: undefined as string | undefined,
     role: undefined as Good | undefined,
     task: undefined as Good | undefined,
     cargo: 0,
@@ -55,14 +57,25 @@ export function economy(people: Person[]) {
     used[kind] += n;
     return true;
   }
-  function choices(p: Person) {
+  function choices(
+    p: Person,
+    policy: Policy = "Balanced",
+    supervisor?: string,
+  ) {
     const scores = new Map<Good, number>();
     for (const kind of goods) {
       const reserved = people.filter(
         (q) => q.health && q.work.task === kind,
       ).length;
+      const target =
+        targets[kind] +
+        (policy === "Reserves" && (kind === "food" || kind === "water")
+          ? 2
+          : policy === "Tools" && (kind === "cord" || kind === "tool")
+            ? 1
+            : 0);
       const gap =
-        targets[kind] -
+        target -
         stock[kind] -
         reserved * (kind === "cord" || kind === "tool" ? 1 : 2);
       if (gap <= 0) continue;
@@ -72,14 +85,15 @@ export function economy(people: Person[]) {
       const urgency = kind === "food" || kind === "water" ? 1.3 : 1;
       scores.set(
         kind,
-        (urgency * gap) / targets[kind] +
-          (preferences[p.social.trait] === kind ? 0.4 : 0) +
+        (urgency * gap) / target +
+          (supervisor ? 0 : preferences[p.social.trait] === kind ? 0.4 : 0) +
           Math.min(0.22, p.work.experience[kind] * 0.04),
       );
     }
     return [...scores.keys()].sort((a, b) => scores.get(b)! - scores.get(a)!);
   }
-  function start(p: Person, kind: Good) {
+  function start(p: Person, kind: Good, supervisor?: string) {
+    p.work.assignedBy = supervisor;
     const craft = kind === "tool" || kind === "cord";
     if (kind === "tool") {
       spend("wood");

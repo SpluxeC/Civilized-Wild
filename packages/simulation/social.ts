@@ -167,6 +167,7 @@ export function community(people: Person[]) {
     }
   }
   return {
+    record,
     request,
     talk,
     events,
