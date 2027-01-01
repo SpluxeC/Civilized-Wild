@@ -604,6 +604,7 @@ footer button:first-child {
   }
 }
 
+#tileActions .badge,
 #camp .badge {
   display: inline-block;
   vertical-align: middle;
@@ -630,4 +631,80 @@ footer button:first-child {
 }
 #field article b {
   text-transform: capitalize;
+}
+#tileActions {
+  position: absolute;
+  z-index: 2;
+  bottom: 84px;
+  right: 16px;
+  width: min(336px, calc(100% - 24px));
+  background: #102720f7;
+  border: 1px solid #bb975e;
+  border-radius: 16px;
+  box-shadow: 0 10px 36px #08171466;
+  padding: 14px;
+  max-height: 60svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#tileActions h2 {
+  font: 22px Georgia;
+  color: #ffdda0;
+  margin: 2px 46px 3px 0;
+}
+#tileActions p,
+#tileActions output {
+  font-size: 14px;
+  margin: 4px 0;
+  color: #eadcc1;
+}
+#tileActions output {
+  display: block;
+  color: #ffcf86;
+}
+#world #tileActions button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 7px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+}
+#tileActions button span:not(.badge) {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+#tileActions button:disabled {
+  opacity: 0.76;
+  background: #243530;
+  color: #dbcdb7;
+  cursor: default;
+}
+#tileActions button .badge {
+  float: left;
+}
+#world #tileActions .dismiss {
+  float: right;
+  width: 44px;
+  margin: 0;
+  text-align: center;
+  font-size: 22px;
+  padding: 0;
+}
+#world:has(#tileActions:not([hidden])) #readout {
+  visibility: hidden;
+}
+@media (max-width: 890px), (pointer: coarse) {
+  #tileActions {
+    bottom: 148px;
+    right: 12px;
+    max-height: min(36svh, 310px);
+    padding: 10px;
+  }
+  #world:has(#tileActions:not([hidden])) #vitals {
+    visibility: hidden;
+  }
 }

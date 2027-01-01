@@ -54,6 +54,20 @@ for (const [width, height] of [
   const at = () => p.getAttribute("#world", "data-at");
   const origin = await at();
   console.log("loaded", width, origin);
+  const actions = p.locator("#tileActions");
+  const select = async (dx, dy) => {
+    await p.mouse.click(width / 2 + dx, height / 2 + dy);
+    await actions.waitFor();
+  };
+  const choose = async (name) => actions.getByRole("button", { name }).click();
+  await select(-85, -170);
+  console.log("Rock menu", await actions.innerText());
+  await actions.getByText("Rock outcrop").waitFor();
+  await choose(/^Loose stone/i);
+  await choose(/^Finish loose stone/i);
+  await actions.getByText(/5 left/).waitFor();
+  await choose("Close tile");
+  assert.equal(await at(), origin);
   await p.click("#campOpen");
   const press = async (name) =>
     p.locator("#camp").getByRole("button", { name, exact: true }).click();
@@ -109,14 +123,30 @@ for (const [width, height] of [
     await p.waitForTimeout(450);
     await p.keyboard.up("w");
     assert.equal(await at(), origin);
-    assert.match(await p.innerText("#readout"), /m\s+·/);
+    await actions.waitFor();
+    await choose("Close tile");
     const box = await p.locator("#stick").boundingBox();
     await p.mouse.move(box.x + 56, box.y + 56);
     await p.mouse.down();
     await p.mouse.move(box.x + 95, box.y + 56);
   } else {
     // Click a clear tile slightly right of the founder. Wait for its order before testing keys.
-    await p.mouse.click(width / 2 + 106, height / 2);
+    await select(106, 0);
+    assert.equal(await at(), origin);
+    await p.evaluate(() => {
+      window.strides = [];
+      const panel = document.querySelector("#world");
+      new MutationObserver(() =>
+        window.strides.push(Number(panel.dataset.stride)),
+      ).observe(panel, { attributes: true, attributeFilter: ["data-stride"] });
+    });
+    await choose(/^Walk here/);
+    await actions.waitFor();
+    const stride = await p.evaluate(() => window.strides);
+    console.log("Stride", stride);
+    assert(stride.filter((x) => x > 0 && x < 1).length >= 5);
+    assert.equal(stride.at(-1), 1);
+    await choose("Close tile");
     await p.waitForFunction(
       (i) => document.querySelector("#world").dataset.at !== i,
       origin,

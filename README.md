@@ -1,6 +1,14 @@
 # Civilized Wild
 
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
+
+
+## Walking and tile actions
+
+Tap or click a visible tile, resource or building. The gold highlight marks the selection. Choose **Walk here** for clear terrain or **Walk closer** for an obstacle. When you arrive the menu opens again. The stick, arrow keys or WASD take over immediately after the current step. Shift-click a clear destination to skip the menu on desktop.
+
+Choose a task within three tiles and select **Finish** to collect its output. The panel shows time, remaining batches and missing requirements. Try tapping the rock above and left of your founder on the default seed, then choose **Loose stone** and **Finish loose stone**. Use **Build here** on open ground to choose a blueprint. Select **×** or press Escape to close the panel. In placement preview, taps still position the footprint.
+
 ## A13 · Release candidate
 
 [Play Civilized Wild](https://spluxec.github.io/Civilized-Wild/) · [Release evidence and recovery](RELEASE.md) · [Report a problem](https://github.com/SpluxeC/Civilized-Wild/issues/new?template=game-bug.md)
@@ -196,8 +204,8 @@ Select **New world**, enter an integer seed from 1 through 4294967295, and choos
 
 | Action | Desktop | Portrait touch |
 | --- | --- | --- |
-| Walk | WASD, arrows or click a visible destination | Drag the movement stick |
-| Inspect | Right-click | Tap |
+| Walk | WASD, arrows, Shift-click or Walk here | Drag the stick or tap and choose Walk here |
+| Tile actions | Click or right-click | Tap |
 | Pan without walking | Switch Follow to Free, then use movement keys | Free, then use the stick |
 | Rotate and zoom | Q/E and wheel | 90° and +/− |
 | Restore follow camera | R or Center | Center |

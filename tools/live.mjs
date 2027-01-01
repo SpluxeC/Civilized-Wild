@@ -32,6 +32,13 @@ try {
     await img.decode();
   });
   await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () => document.querySelector("#world").dataset.profile,
+  );
+  const box = await page.locator("#land").boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.locator("#tileActions").waitFor();
+  await page.getByRole("button", { name: "Close tile" }).click();
   await page.click("#exit");
   await page.click("#resume");
   await page.locator("#slots button").first().waitFor();
