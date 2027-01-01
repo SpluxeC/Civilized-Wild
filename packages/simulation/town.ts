@@ -8,6 +8,7 @@ import {
   items,
   definition,
   left,
+  portionKey,
   distance,
   time,
   take,
@@ -503,11 +504,14 @@ function labor(s: Camp, p: Person) {
         delete p.order;
         return;
       }
+      const cursor = portionKey(o.source, op);
+      const amount = definition(op).output[o.item]! - (s.used[cursor] ?? 0);
+      delete s.used[cursor];
       s.used[key] = (s.used[key] ?? 0) + 1;
       o.cargo = [
         {
           id: o.item,
-          n: definition(op).output[o.item]!,
+          n: amount,
           uid: ++s.serial,
           q: 3,
           hp: 10000,

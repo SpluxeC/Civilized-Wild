@@ -126,3 +126,44 @@ test("map shortcuts require the next objective, a valid site and current revisio
   assert.ok(repeat.error);
   assert.deepEqual(repeat.camp, done.camp);
 });
+
+test("one stone per pickup, with partial and exhausted sites surviving saves", async () => {
+  let play = session(21, 0),
+    f = play({ type: "new", revision: 0 });
+  const i = f.at + 257;
+  const cmd = { type: "collect", id: "loose_stone", i };
+  for (let k = 1; k <= 12; k++) {
+    f = play({ ...cmd, revision: f.revision });
+    assert.equal(f.error, "");
+    assert.equal(
+      f.camp.bag.reduce((n, l) => n + l.n, 0),
+      k,
+    );
+    assert.equal(f.camp.minute, Math.ceil((k * 15) / 2));
+    if (k === 1 || k === 12) {
+      const save = await decode(
+        await encode({
+          content: "valley-a12",
+          version: 9,
+          guide: -1,
+          at: f.at,
+          revision: f.revision,
+          camp: f.camp,
+          seen: f.cells.map((c) => c.i),
+          start: 0,
+          build: 1,
+          dye: 0,
+          founder: "Ada",
+          saved: 42,
+          detail: 1,
+        }),
+      );
+      play = session(21, 0, save);
+      f = play({ type: "new", revision: f.revision });
+    }
+    assert.equal(!!f.cells.find((c) => c.i === i)?.depleted, k === 12);
+  }
+  const rejected = play({ ...cmd, revision: f.revision });
+  assert.match(rejected.error, /depleted/);
+  assert.deepEqual(rejected.camp, f.camp);
+});

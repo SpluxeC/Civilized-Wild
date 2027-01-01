@@ -458,6 +458,30 @@ const batches: Counts = {
 export function left(s: Camp, i: number, id: string) {
   return (batches[id] ?? 0) - (s.used[i + ":" + id] ?? 0);
 }
+// The visible model represents the surface resource. Secondary deposits
+// (e.g. ores) retain their own independent counters on the same tile.
+const primary: Record<string, string> = {
+  food: "forage",
+  stone: "loose_stone",
+  spring: "freshwater_access",
+  oak: "harvest_wood",
+  pine: "harvest_wood",
+  wood: "loose_plant_wood",
+  fiber: "local_fibers",
+  cover: "local_covering",
+};
+export function depleted(s: Camp, c: Cell) {
+  const id = primary[c.feature ?? ""];
+  return !!id && left(s, c.i, id) <= 0;
+}
+export function portions(j: Project) {
+  return Object.entries(j.output).flatMap(([id, n]) =>
+    Array<string>(n).fill(id),
+  );
+}
+export function portionKey(i: number, id: string) {
+  return i + ":" + id + ":portion";
+}
 export function footprint(i: number, j: Project, turned: boolean) {
   const [w, h] = turned ? [...j.size].reverse() : j.size;
   return Array.from({ length: w! * h! }, (_, k) =>
@@ -689,7 +713,16 @@ export type Action = {
   person?: number;
   slot?: number;
 };
-export function act(previous: Camp, f: Frame, a: Action) {
+export function act(previous: Camp, f: Frame, a: Action): Camp {
+  if (a.type === "collect") {
+    const c = f.cells.find((c) => c.i === a.i && c.visible);
+    check(c && a.id && sources(c).includes(a.id), "Choose a resource");
+    const begun = act(previous, f, { ...a, type: "begin" });
+    return perform(begun, f, { type: "finish" }, true);
+  }
+  return perform(previous, f, a, false);
+}
+function perform(previous: Camp, f: Frame, a: Action, single: boolean): Camp {
   check(typeof a.id === "undefined" || typeof a.id === "string", "Invalid ID");
   if (["drop", "use", "pin"].includes(a.type))
     check(a.id && Object.hasOwn(items, a.id), "Unknown item");
@@ -970,12 +1003,24 @@ export function act(previous: Camp, f: Frame, a: Action) {
       check(w, "No project");
       const j = definition(w.id, w.option);
       verify(s, f, j, w.i, w.turned);
-      const duration =
-        a.type === "work" ? Math.min(w.remaining, 15) : w.remaining;
+      // Existing saves count whole batches. Keep the offset in the same
+      // ledger so stopping or reloading never duplicates a partial harvest.
+      const source = j.kind === "operations" && !j.buildings.length;
+      const key = portionKey(w.i, j.id);
+      const units = source ? portions(j) : [];
+      const offset = source ? (s.used[key] ?? 0) : 0;
+      if (single) check(source && offset < units.length, "Invalid harvest");
+      const last = !single || offset + 1 === units.length;
+      const duration = single
+        ? Math.ceil((j.minutes * (offset + 1)) / units.length) -
+          Math.ceil((j.minutes * offset) / units.length)
+        : a.type === "work"
+          ? Math.min(w.remaining, 15)
+          : w.remaining;
       check(s.energy > 0 && s.health > 0, "Eat, drink and rest first");
       time(s, duration);
       w.remaining -= duration;
-      if (w.remaining) break;
+      if (!single && w.remaining) break;
       check(
         [...w.held, ...(w.staged ?? []), ...(w.freight ?? [])].every(
           (l) => l.until > s.minute,
@@ -983,8 +1028,13 @@ export function act(previous: Camp, f: Frame, a: Action) {
         "Spoiled inputs • cancel project",
       );
       for (const t of j.tools)
-        if (!staged(t) && !mounted(t))
-          tool(s, t).hp -= Math.ceil((items[t]!.wear * j.minutes) / 60);
+        if (!staged(t) && !mounted(t)) {
+          const wear = Math.ceil((items[t]!.wear * j.minutes) / 60);
+          const paid = offset ? Math.ceil((wear * offset) / units.length) : 0;
+          tool(s, t).hp -=
+            (last ? wear : Math.ceil((wear * (offset + 1)) / units.length)) -
+            paid;
+        }
       if (j.kind === "operations" && j.buildings.length)
         operation(
           s,
@@ -1050,9 +1100,21 @@ export function act(previous: Camp, f: Frame, a: Action) {
         b.planted = s.minute;
         b.tended = 0;
       } else {
-        if (j.kind === "operations" && !j.buildings.length) {
-          const key = w.i + ":" + j.id;
-          s.used[key] = (s.used[key] ?? 0) + 1;
+        let output = j.output;
+        if (source) {
+          if (last) {
+            const batch = w.i + ":" + j.id;
+            s.used[batch] = (s.used[batch] ?? 0) + 1;
+            delete s.used[key];
+          } else s.used[key] = offset + 1;
+          if (single || offset) {
+            output = {};
+            for (const id of units.slice(
+              offset,
+              single ? offset + 1 : undefined,
+            ))
+              output[id] = (output[id] ?? 0) + 1;
+          }
           if (j.id === "forage" || j.id === "freshwater_access") record(j.id);
         }
         if (j.id === "r_bronze_ingot")
@@ -1067,14 +1129,24 @@ export function act(previous: Camp, f: Frame, a: Action) {
         const q = w.held.length
           ? Math.min(...w.held.map((l) => l.q))
           : 1 + ((w.i + s.seed) % 5);
-        add(
-          s,
-          j.output,
-          q,
+        let limit =
           j.era !== "Prehistoric"
             ? Number.MAX_SAFE_INTEGER
-            : Math.min(Number.MAX_SAFE_INTEGER, ...w.held.map((l) => l.until)),
-        );
+            : Math.min(Number.MAX_SAFE_INTEGER, ...w.held.map((l) => l.until));
+        // Consecutive portions of a perishable batch share its oldest
+        // freshness date, so they can stack without extending shelf life.
+        if (single && offset && units[offset] === units[offset - 1]) {
+          const product = units[offset]!;
+          const life = items[product]!.life;
+          if (life) {
+            const first =
+              s.minute -
+              Math.ceil((j.minutes * (offset + 1)) / units.length) +
+              Math.ceil(j.minutes / units.length);
+            limit = Math.min(limit, first + life);
+          }
+        }
+        add(s, output, q, limit);
       }
       break;
     }

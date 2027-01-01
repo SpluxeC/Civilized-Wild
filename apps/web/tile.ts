@@ -4,8 +4,9 @@ import {
   type Action,
   definition,
   distance,
-  items,
   left,
+  portions,
+  portionKey,
   sources,
 } from "../../packages/simulation/survival.ts";
 import {
@@ -33,7 +34,11 @@ const names: Record<string, string> = {
 const title = (s: string) =>
   s.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 export const terrainName = (c: Cell) =>
-  c.water ? "River" : (names[c.feature ?? ""] ?? "Meadow");
+  c.depleted
+    ? "Cleared ground"
+    : c.water
+      ? "River"
+      : (names[c.feature ?? ""] ?? "Meadow");
 
 export function approach(cells: Map<number, Cell>, from: number, to: number) {
   const target = cells.get(to);
@@ -225,13 +230,9 @@ export function showTile(
         continue;
       }
       const hint =
-        j.minutes +
-        " min · " +
-        remaining +
-        " left" +
-        (product
-          ? " · " + j.output[product] + " × " + items[product]!.name
-          : "");
+        remaining * portions(j).length -
+        (s.used[portionKey(i, id)] ?? 0) +
+        " left · Gather until stopped";
       action(
         title(j.name),
         { type: "begin", id, i, option: j.option },

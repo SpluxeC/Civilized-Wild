@@ -1,15 +1,15 @@
 import { basics } from "./basics.ts";
 import { travel } from "./iron.ts";
 import { explore, type Frame } from "./world.ts";
-import { empty, act, mass, time, type Action } from "./survival.ts";
+import { empty, act, mass, depleted, time, type Action } from "./survival.ts";
 export function session(
   seed: number,
   start: number,
   restore?: import("./checkpoint.ts").Checkpoint,
 ) {
-  const world = explore(seed, start, restore);
-  let s = restore?.camp ?? empty(seed),
-    frame = world.frame(),
+  let s = restore?.camp ?? empty(seed);
+  const world = explore(seed, start, restore, (c) => depleted(s, c));
+  let frame = world.frame(),
     revision = restore?.revision ?? 0;
   const bridge = (i: number) =>
     s.sites.some(
@@ -60,7 +60,9 @@ export function session(
           ? { ...c, occupied: true }
           : c.visible && c.water && bridge(c.i)
             ? { ...c, water: false }
-            : c,
+            : c.visible && depleted(s, c)
+              ? { ...c, depleted: true }
+              : c,
       ),
     };
     return { ...packet, camp: s, error };
