@@ -74,7 +74,23 @@ for (const [width, height] of [
   await p.click("#campOpen");
   const press = async (name) =>
     p.locator("#camp").getByRole("button", { name, exact: true }).click();
-  await press("Begin Forage");
+  assert.equal(await p.innerText("#camp h2"), "Study");
+  assert.equal(
+    await p.locator("#camp nav button").first().innerText(),
+    "Study",
+  );
+  assert.equal(
+    await p
+      .locator("#camp nav button")
+      .filter({ hasText: /^(Gather|Stores)$/ })
+      .count(),
+    0,
+  );
+  if (process.env.CAPTURE)
+    await p.screenshot({ path: "/tmp/camp20-" + width + ".png" });
+  assert.match(await p.innerText("#camp .statusLine"), /Food.*Water.*Rest.*HP/);
+  await press("Show on map");
+  await choose(/^Forage/i);
   await p
     .locator('#resources [data-item="wild_food"] b')
     .filter({ hasText: /^2$/ })
@@ -83,6 +99,10 @@ for (const [width, height] of [
   await p.click("#campOpen");
   await press("Pack");
   await p.getByText(/× 2/).first().waitFor();
+  await p
+    .getByText(/Eat from Pack to restore 50 food/)
+    .first()
+    .waitFor();
   await press("Guide");
   if (process.env.CAPTURE)
     await p.screenshot({ path: "/tmp/guide" + width + ".png" });
@@ -90,8 +110,7 @@ for (const [width, height] of [
   await p.getByText("Next visitors").waitFor();
   if (process.env.CAPTURE)
     await p.screenshot({ path: "/tmp/people" + width + ".png" });
-  await press("Stores");
-  await p.getByText("Stock targets").waitFor();
+
   await press("Study");
   await press("Begin Wild Food Knowledge");
   await press("Work 15 min");
@@ -105,6 +124,10 @@ for (const [width, height] of [
     .waitFor({ state: "hidden" });
   await p.getByText(/1 \/ 40 studied/).waitFor();
   await press("Build");
+  await p
+    .getByText(/Stand within three tiles to study shelters/)
+    .first()
+    .waitFor();
   await press("Begin Camp work area");
   await press("Finish");
   await p

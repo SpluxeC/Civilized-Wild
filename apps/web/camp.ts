@@ -1,3 +1,4 @@
+import { itemUse, buildingUse, studyUse } from "./purpose.ts";
 import {
   basics,
   nearbyStations,
@@ -85,8 +86,6 @@ import {
   projects,
   distance,
   weather,
-  sources,
-  left,
   suitable,
 } from "../../packages/simulation/survival.ts";
 import { type Frame, x, z } from "../../packages/simulation/world.ts";
@@ -107,6 +106,7 @@ export function controls(
   preview: (id: string) => void,
   signal: AbortSignal,
   book: {
+    showResource: () => void;
     progress: () =>
       { step: number; total: number; label: string; why: string } | undefined;
     next: () => void;
@@ -146,7 +146,8 @@ export function controls(
         : next.title) +
       "  ›";
     tracker.onclick = () => {
-      page = s.work ? "Gather" : next.tab;
+      if (!s.work && next.tab === "Map") return book.showResource();
+      page = s.work ? "Study" : next.tab;
       if (page === "Build") target = -1;
       station = -1;
       expanded = false;
@@ -157,7 +158,7 @@ export function controls(
   let frame: Live,
     target = -1,
     turned = false,
-    page = book.progress() ? "Guide" : "Gather",
+    page = book.progress() ? "Guide" : "Study",
     pin = 0;
   const open = () => {
     stop();
@@ -166,10 +167,18 @@ export function controls(
     document.getElementById("closeCamp")?.focus();
   };
   root.hidden = true;
-  document.getElementById("campOpen")!.onclick = hud.onclick = () => {
-    if (page === "Craft") pickStation();
+  const openCamp = () => {
+    page = book.progress() ? "Guide" : "Study";
+    expanded = false;
+    root.scrollTop = 0;
     open();
   };
+  document.getElementById("campOpen")!.onclick = openCamp;
+  hud.onclick = () => {
+    page = "Pack";
+    open();
+  };
+  let statusText = "";
   function update(f: Live, i: number, r: boolean) {
     frame = f;
     track();
@@ -177,7 +186,7 @@ export function controls(
     turned = r;
     const s = f.camp;
     const clock = (n: number) => String(n).padStart(2, "0");
-    hud.innerText =
+    statusText =
       "Day " +
       (1 + Math.floor(s.minute / 1440)) +
       " · " +
@@ -194,6 +203,7 @@ export function controls(
       Math.ceil(s.energy / 480) +
       "   HP " +
       Math.ceil(s.health / 500);
+    hud.innerText = statusText;
     if (!root.hidden) render();
   }
   function render() {
@@ -202,6 +212,8 @@ export function controls(
       i = target < 0 ? at : target,
       scroll = root.scrollTop;
     const { next, completed, steps } = basics(s);
+    const depots = stores(s);
+    if (page === "Stores" && !depots.length) page = "Build";
     const goal = !book.progress() && !muted ? next : undefined;
     const callbacks: (() => void)[] = [];
     const btn = (label: string, fn: () => void, active = false) =>
@@ -224,11 +236,11 @@ export function controls(
       "</article>";
     let html =
       '<button id="closeCamp">Close</button><small>' +
-      hud.innerText.split("\n")[0] +
+      statusText.split("\n")[0] +
       "</small><h2>" +
       page +
       "</h2><div class='statusLine'>" +
-      hud.innerText.split("\n")[1] +
+      statusText.split("\n")[1] +
       '</div><div class="campTabs">' +
       btn(expanded ? "Less" : "All", () => {
         expanded = !expanded;
@@ -238,17 +250,16 @@ export function controls(
       (expanded ? "expanded" : "") +
       '">';
     for (const tab of [
-      "Gather",
+      "Study",
       "Pack",
       "Craft",
       "Build",
-      "Study",
       ...(s.digital ? ["Digital"] : []),
       ...(s.mechanized ? ["Motor"] : []),
       ...(s.industrial ? ["Industry"] : []),
       ...(s.renaissance ? ["Research"] : []),
       "People",
-      "Stores",
+      ...(depots.length ? ["Stores"] : []),
       ...(s.approved ? ["Village"] : []),
       ...(s.bronze ? ["Trade"] : []),
       ...(s.iron ? ["Town"] : []),
@@ -291,13 +302,18 @@ export function controls(
         "</strong>" +
         (here
           ? "<p>" + goal.hint + "</p>"
-          : btn("Go to " + goal.tab, () => {
-              page = goal.tab;
-              if (page === "Build") target = -1;
-              station = -1;
-              root.scrollTop = 0;
-              render();
-            })) +
+          : goal.tab === "Map"
+            ? btn("Show on map", () => {
+                root.hidden = true;
+                book.showResource();
+              })
+            : btn("Go to " + goal.tab, () => {
+                page = goal.tab;
+                if (page === "Build") target = -1;
+                station = -1;
+                root.scrollTop = 0;
+                render();
+              })) +
         "</section>";
     }
     if (s.work && page !== "Guide" && page !== "Save") {
@@ -378,7 +394,13 @@ export function controls(
         (j.kind === "facilities"
           ? badge("Buildings", j.id)
           : badge("Items", Object.keys(j.output)[0] ?? "")) + name,
-        notes,
+        (j.kind === "facilities"
+          ? buildingUse(j.id)
+          : j.kind === "technologies"
+            ? studyUse(j.id)
+            : itemUse(Object.keys(j.output)[0] ?? "")) +
+          "<br>" +
+          notes,
         buttons,
       );
     };
@@ -463,63 +485,10 @@ export function controls(
         "Autosaves every minute while playing and on major changes. Keep an exported backup. Import from Saved worlds to start a separate copy.",
       );
       html += row("Rendering", book.stats());
-    } else if (page === "Gather") {
+    } else if (page === "Pack") {
       html +=
         action("Sleep 8 h", { type: "sleep" }) +
-        action("Wait 1 h", { type: "wait" }) +
-        action("Observe", {
-          type: "observe",
-          i:
-            frame.cells.find((c) => c.i === i && c.feature)?.i ??
-            frame.cells.find((c) => c.feature && distance(c.i, at) <= 3)?.i ??
-            i,
-        });
-
-      const options = frame.cells
-        .filter((c) => c.visible && distance(c.i, at) <= 3)
-        .sort((a, b) => Number(b.i === i) - Number(a.i === i));
-      const shown = new Set<string>();
-      let later = "",
-        first = "",
-        rest = "";
-      for (const c of options) {
-        for (const id of sources(c)) {
-          if (!left(s, c.i, id) || shown.has(id)) continue;
-          shown.add(id);
-          const tracks =
-            id === "hunt_game"
-              ? action("Track wildlife", { type: "observe", i: c.i })
-              : "";
-          const job = definition(id);
-          if (job.era === "Digital" && !s.digital) continue;
-          if (job.era === "Mechanized" && !s.mechanized) continue;
-          if (job.era === "Industrial" && !s.industrial) continue;
-          if (job.era === "Renaissance" && !s.renaissance) continue;
-          if (job.era === "Medieval" && !s.medieval) continue;
-          if (job.era === "Iron" && !s.iron) continue;
-          if (job.era === "Bronze" && !s.bronze) continue;
-          if (job.era === "Neolithic" && !s.approved) continue;
-          const card =
-            project(
-              job,
-              c.i,
-              "Gather until stopped · " + list(job.output) + " per batch",
-            ) + tracks;
-          if (id === goal?.id) first = card;
-          else if (job.requires.some((t) => !s.known.includes(t)))
-            later += card;
-          else rest += card;
-        }
-      }
-      html +=
-        first +
-        rest +
-        (later
-          ? "<details><summary>Requires research</summary>" +
-            later +
-            "</details>"
-          : "");
-    } else if (page === "Pack") {
+        action("Wait 1 h", { type: "wait" });
       html +=
         "<p>" +
         s.bag.length +
@@ -579,7 +548,7 @@ export function controls(
           .join("<br>");
         html += row(
           badge("Items", id) + item.name + " × " + count(s, id),
-          detail,
+          itemUse(id) + "<br>" + detail,
           (use ? action(use, { type: "use", id }, true) : "") +
             action("Pin", { type: "pin", id, slot: pin }) +
             action("Drop one", { type: "drop", id }),
@@ -587,8 +556,7 @@ export function controls(
       }
     } else if (page === "People" || page === "Stores") {
       const t = s.town,
-        o = t.offer,
-        depots = stores(s);
+        o = t.offer;
       const coords = (v: number) => x(v) + ", " + z(v);
       const summary = (lots: typeof s.bag) =>
         lots.map((l) => items[l.id]!.name + " × " + l.n).join(", ") || "Empty";
@@ -629,7 +597,11 @@ export function controls(
                 " / 2 · New offers at least three days apart.",
           );
         html +=
-          "<p>Work hours 07–12 and 13–18. Reserve one job per adult. Use Stores to set targets. Meet nearby to build trust.</p>";
+          "<p>Work hours 07–12 and 13–18. Reserve one job per adult. " +
+          (depots.length
+            ? "Use Stores to set targets."
+            : "Build a communal ration point to unlock Stores.") +
+          " Meet nearby to build trust.</p>";
         for (const p of t.people) {
           const job = p.order,
             years = age(s, p);
@@ -742,9 +714,6 @@ export function controls(
             )
             .join(""),
         );
-        if (!depots.length)
-          html +=
-            "<p>Research P-V1 and build a communal ration point, or study P-C3 for a covered stockpile. Transfer supplies within three tiles.</p>";
         for (const b of depots) {
           const stock = t.stock[b.i] ?? [];
           const transfer = (lots: typeof stock, op: string) =>
@@ -1646,7 +1615,13 @@ export function controls(
           )) {
           html += row(
             title(b.id),
-            Math.ceil(b.hp / 100) + "% • " + x(b.i) + ", " + z(b.i),
+            buildingUse(b.upgrade ?? b.id) +
+              "<br>" +
+              Math.ceil(b.hp / 100) +
+              "% • " +
+              x(b.i) +
+              ", " +
+              z(b.i),
             action("Repair", { type: "repair", i: b.i }) +
               action("Salvage", { type: "salvage", i: b.i }),
           );
@@ -1845,7 +1820,7 @@ export function controls(
         return;
       }
       if (e.target instanceof HTMLInputElement) return;
-      if (e.code === "KeyC") open();
+      if (e.code === "KeyC") openCamp();
       if (e.code === "KeyI") {
         page = "Pack";
         open();

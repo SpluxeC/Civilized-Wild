@@ -534,6 +534,16 @@ export async function launch(save?: Load, guided = false) {
       },
       signal,
       {
+        showResource: () => {
+          if (busy || progress < 1) return;
+          stop();
+          if (!target) {
+            toast("Explore to find another source");
+            return;
+          }
+          inspect(target.i);
+          menu();
+        },
         progress: () => {
           const step = planSteps[cursor];
           return step

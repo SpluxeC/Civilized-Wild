@@ -39,6 +39,8 @@ try {
   await p.click("#campOpen");
   const click = (name) =>
     p.locator("#camp").getByRole("button", { name, exact: true }).click();
+  await click("Stores");
+  await p.getByText("Stock targets", { exact: true }).waitFor();
   await click("Village");
   await p.getByText(/Grazers · 1/).waitFor();
   await click("Begin Well water");

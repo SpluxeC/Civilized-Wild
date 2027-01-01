@@ -1,3 +1,4 @@
+import { itemUse, buildingUse } from "./purpose.ts";
 import records from "../../.generated/field.json";
 const slots = new Map(records.map((r) => [r.group + "/" + r.id, r.slot]));
 export function badge(group: string, id: string) {
@@ -48,7 +49,14 @@ export function bindField(root: HTMLElement) {
         r.group,
         r.unlock === "BASE" ? "Available from start" : r.unlock,
       ].join(" · ");
-      card.append(name, info);
+      card.append(name);
+      if (r.group !== "Workforce") {
+        const purpose = document.createElement("p");
+        purpose.textContent =
+          r.group === "Items" ? itemUse(r.id) : buildingUse(r.id);
+        card.append(purpose);
+      }
+      card.append(info);
       list.append(card);
     }
     more.hidden = rows.length <= limit;
