@@ -1,3 +1,4 @@
+import { jobs } from "../../packages/simulation/work.ts";
 import { relation, trust } from "../../packages/simulation/social.ts";
 import "./observer.css";
 import { tribe, day, type Person } from "../../packages/simulation/tribe.ts";
@@ -27,7 +28,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R3</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R4</small><strong>Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -145,7 +146,11 @@ export async function openValley(seed: number) {
       name +
         " · " +
         (node
-          ? (node.stock ? node.stock + " portions" : "Replenishing") + " · "
+          ? (node.stock
+              ? node.stock + " left"
+              : node.ready
+                ? "Replenishing"
+                : "Depleted") + " · "
           : "") +
         x(cell.i) +
         ", " +
@@ -240,6 +245,11 @@ export async function openValley(seed: number) {
     roster.append(button);
     return button;
   });
+  const supplies = document.createElement("section");
+  supplies.id = "supplies";
+  supplies.innerHTML =
+    '<strong>Camp supplies</strong><div id="stock"></div><div id="delivery"></div>';
+  roster.append(supplies);
   const journal = document.createElement("section");
   journal.id = "chronicle";
   roster.append(journal);
@@ -263,9 +273,31 @@ export async function openValley(seed: number) {
       water = living.reduce((sum, p) => sum + p.bag.water, 0);
     el("carried").textContent = "Food " + food + "  ·  Water " + water;
     pop.textContent = living.length + " residents";
+    const bank = sim.camp.stock;
+    el("stock").textContent =
+      "Food " +
+      bank.food +
+      "  ·  Water " +
+      bank.water +
+      "  ·  Fiber " +
+      bank.fiber +
+      "\nWood " +
+      bank.wood +
+      "  ·  Stone " +
+      bank.stone +
+      "\nCord " +
+      bank.cord +
+      "  ·  Tools " +
+      bank.tool;
+    el("delivery").textContent = sim.camp.latest;
     people.forEach((p, i) => {
       const row = rows[i]!;
-      row.textContent = p.name + " · " + activity(p);
+      row.textContent =
+        p.name +
+        " · " +
+        (p.work.role && p.health ? jobs[p.work.role] + "\n" : "") +
+        activity(p);
+      row.dataset.role = p.work.role ?? "";
       row.dataset.at = String(p.at);
       row.disabled = !p.health;
     });
@@ -297,6 +329,16 @@ export async function openValley(seed: number) {
         p.name +
         " · Resident · " +
         activity(p) +
+        (p.health && p.work.role
+          ? "\n" +
+            jobs[p.work.role] +
+            " · " +
+            p.work.experience[p.work.role] +
+            " trips" +
+            (p.work.cargo
+              ? " · Carrying " + p.work.cargo + " " + p.work.role
+              : "")
+          : "") +
         (p.health
           ? "\nFood " +
             Math.ceil(p.food) +

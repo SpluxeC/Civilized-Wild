@@ -1,8 +1,14 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R3
+## Civilized Wild 2.0 · R4
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3× and 6× to watch a day unfold.
+
+From 08:00 until 18:40, rested and fed residents can choose work. Tap **5 residents** to see their professions, activities and **Camp supplies**. Residents take personal supplies or gifts before drawing from camp. Gatherers travel up to 12 steps, remove real resources and deposit their loads on return. Wood and stone deposits run out permanently. Fiber grows back in three days.
+
+Seven Prehistoric roles are active. Berry pickers and spring tenders supply food and water. Branch collectors, fiber gatherers and stone gatherers bring back materials. Cord makers twist two fiber into one cord. Flint knappers use a cord, wood and stone to make a tool that speeds up six gathering trips. People change jobs as shortages shift, accounting for pending deliveries, personality and experience. Each completed job reduces that resident’s work time in that profession by one game minute, up to eight minutes.
+
+The additional occupation catalog in `packages/content/specialties.ts` links 100 distinct specialties to workplaces across nine ages. Only the first seven run in the Prehistoric preview. Later workplaces and formal employment await era progression.
 
 Tap the selected resident’s card to see their personality, trust in each neighbor and latest encounter. Tap again to return to needs. Open the resident list and scroll to **Camp life** for the last 15 events and current customs.
 

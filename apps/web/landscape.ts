@@ -78,7 +78,13 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
               p,
             ),
           );
-        if (f === "food" || f === "spring")
+        if (
+          f === "food" ||
+          f === "spring" ||
+          f === "wood" ||
+          f === "fiber" ||
+          f === "stone"
+        )
           harvestable.set(batches.get(key)!.at(-1)!, c);
       };
       const point = center(c);
