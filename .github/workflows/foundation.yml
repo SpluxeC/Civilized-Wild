@@ -31,6 +31,7 @@ jobs:
       - run: node tools/pinch.mjs
       - run: node tools/basics.mjs
       - run: node tools/trail.mjs
+      - run: node tools/observer.mjs
       - run: node tools/release.mjs
       - run: node tools/bronze.mjs
       - run: node tools/iron.mjs
@@ -81,5 +82,6 @@ jobs:
           node tools/pinch.mjs "$PAGES_URL"
           node tools/basics.mjs "$PAGES_URL"
           node tools/trail.mjs "$PAGES_URL"
+          node tools/observer.mjs "$PAGES_URL"
         env:
           PAGES_URL: ${{ steps.publish.outputs.page_url }}

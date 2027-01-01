@@ -1,0 +1,151 @@
+import c from "@sparticuz/chromium";
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+const browser = await chromium.launch({
+  args: c.args,
+  executablePath: await c.executablePath(),
+});
+try {
+  for (const mobile of [true, false]) {
+    const width = mobile ? 390 : 1100,
+      height = mobile ? 844 : 740;
+    const p = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: mobile,
+      isMobile: mobile,
+    });
+    p.setDefaultTimeout(60000);
+    const errors = [];
+    p.on("pageerror", (e) => {
+      errors.push(e);
+      console.error(e);
+    });
+    p.on("console", (m) => {
+      if (m.type() === "error") console.log(m.text().slice(0, 300));
+    });
+    if (!process.argv[2])
+      await p.route("**/*", (r) =>
+        r.fulfill({
+          path: resolve(
+            "apps/web/dist",
+            new URL(r.request().url()).pathname.slice(1) || "index.html",
+          ),
+        }),
+      );
+    await p.goto(process.argv[2] || "https://localhost/");
+    await p.click("#observe");
+    await p.locator("#valley[data-camera]").waitFor();
+    assert.equal(
+      await p.locator("#world,#stick,#camp,#setup,#founder,#quick").count(),
+      0,
+    );
+    const read = async () =>
+      (await p.getAttribute("#valley", "data-camera")).split(",").map(Number);
+    const start = await read();
+    const changed = async (before) =>
+      p.waitForFunction(
+        (v) =>
+          document
+            .querySelector("#valley")
+            .dataset.camera.split(",")
+            .map(Number)
+            .join() !== v,
+        before.join(),
+      );
+    await p.waitForTimeout(1200);
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/observer" + width + ".png" });
+    console.log("Loaded", width, start);
+    await p.mouse.click(width / 2, height / 2);
+    console.log("Inspect", await p.innerText("#info"));
+    await p.getByText(/Aren · Resident/).waitFor();
+    if (mobile) {
+      const client = await p.context().newCDPSession(p);
+      const touch = (type, ...points) =>
+        client.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+        });
+      await touch("touchStart", [190, 400]);
+      await touch("touchMove", [100, 520]);
+      await touch("touchEnd");
+      await changed(start);
+      const moved = await read();
+      await touch("touchStart", [150, 400], [240, 400]);
+      await touch("touchMove", [90, 400], [300, 400]);
+      await touch("touchEnd");
+      await p.waitForFunction(
+        (n) =>
+          Number(
+            document.querySelector("#valley").dataset.camera.split(",")[2],
+          ) < n,
+        moved[2],
+      );
+      assert.deepEqual(
+        await p.evaluate(() => [scrollX, scrollY, visualViewport.scale]),
+        [0, 0, 1],
+      );
+    } else {
+      await p.keyboard.down("w");
+      await changed(start);
+      await p.keyboard.up("w");
+      await p.mouse.wheel(0, -260);
+      await p.waitForFunction(
+        (n) =>
+          Number(
+            document.querySelector("#valley").dataset.camera.split(",")[2],
+          ) < n,
+        start[2],
+      );
+      const before = await read();
+      await p.mouse.down();
+      await p.mouse.move(300, 280, { steps: 4 });
+      await p.mouse.up();
+      await changed(before);
+    }
+    await p.click("#right");
+    await p.waitForFunction(
+      (n) =>
+        Number(
+          document.querySelector("#valley").dataset.camera.split(",")[3],
+        ) !== n,
+      start[3],
+    );
+    await p.click("#overview", { position: { x: 15, y: 12 } });
+    await p.waitForFunction(
+      () =>
+        Number(document.querySelector("#valley").dataset.camera.split(",")[1]) >
+        270,
+    );
+    await p.click("#home");
+    await p.waitForFunction(
+      (v) =>
+        document
+          .querySelector("#valley")
+          .dataset.camera.split(",")
+          .map(Number)
+          .join() === v,
+      start.join(),
+    );
+    await p.click("#population");
+    assert.equal(await p.locator("#roster button").count(), 5);
+    await p.getByRole("button", { name: "Mira" }).click();
+    await p.getByText(/Mira · Resident/).waitFor();
+    await p.waitForFunction(
+      () =>
+        Number(
+          document.querySelector("#valley").dataset.camera.split(",")[2],
+        ) === 12,
+    );
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/focus" + width + ".png" });
+    await p.click("#leave");
+    await p.locator("#quick").waitFor();
+    assert.deepEqual(errors, []);
+    console.log("PASS R1 observer", width);
+    await p.close();
+  }
+} finally {
+  await browser.close();
+}

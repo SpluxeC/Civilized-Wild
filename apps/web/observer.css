@@ -1,0 +1,113 @@
+#observer {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  --gap: max(14px, env(safe-area-inset-top));
+  --foot: max(16px, env(safe-area-inset-bottom));
+  background: #132820;
+}
+#observer > * {
+  position: absolute;
+}
+#valley {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+#valley:active {
+  cursor: grabbing;
+}
+#observer > :not(#valley) {
+  background: #10271fec;
+  color: #fff7e0;
+  box-shadow: 0 5px 18px #051f1b42;
+  border: 1px solid #f3dba64d;
+  border-radius: 16px;
+}
+#lookoutTitle {
+  top: var(--gap);
+  left: 14px;
+  padding: 10px 17px;
+  pointer-events: none;
+}
+#lookoutTitle strong {
+  display: block;
+  font: 24px Georgia;
+}
+#observer #leave {
+  right: 14px;
+  top: var(--gap);
+  font-size: 27px;
+  text-align: center;
+  line-height: 44px;
+  width: 46px;
+  border-radius: 50%;
+  text-decoration: none;
+}
+#observer #overview {
+  right: 14px;
+  bottom: var(--foot);
+  width: clamp(88px, 16vw, 138px);
+  height: auto;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  border: 2px solid #e9d499;
+}
+#observer nav {
+  bottom: var(--foot);
+  left: 14px;
+  display: flex;
+  overflow: hidden;
+}
+#observer nav button,
+#roster button {
+  background: transparent;
+  border: none;
+  padding: 0 12px;
+  min-width: 46px;
+}
+#observer nav button:not(#home) {
+  font-size: 24px;
+  color: #f5cb89;
+}
+#observer nav button:hover,
+#roster button:hover {
+  background: #f3dba620;
+}
+#observer #population {
+  left: 14px;
+  top: calc(var(--gap) + 80px);
+  color: #ffe3a9;
+}
+#roster {
+  top: calc(var(--gap) + 132px);
+  left: 14px;
+  display: grid;
+  padding: 8px;
+  max-height: calc(100dvh - 240px);
+  overflow: auto;
+  touch-action: pan-y;
+}
+#roster small {
+  padding: 8px;
+}
+#observer #info {
+  bottom: calc(var(--foot) + 70px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  width: max-content;
+  text-align: center;
+  padding: 10px 15px;
+  pointer-events: none;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  #observer #info {
+    bottom: calc(var(--foot) + 112px);
+  }
+}
