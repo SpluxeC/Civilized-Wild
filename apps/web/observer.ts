@@ -28,7 +28,7 @@ export async function openValley(seed: number) {
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
  <div id="lookoutTitle"><small>Prehistoric · R3</small><strong>Alder Bend</strong><div id="clock"></div></div>
- <div id="pace"><button id="pause" aria-label="Pause simulation">Ⅱ</button><button id="speed" aria-label="Change speed">1×</button></div>
+ <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
  <canvas id="overview" width="128" height="128" aria-label="Jump across the valley"></canvas>
@@ -212,7 +212,7 @@ export async function openValley(seed: number) {
   const pause = el("pause");
   pause.onclick = () => {
     paused = !paused;
-    pause.textContent = paused ? "▶" : "Ⅱ";
+    pause.toggleAttribute("data-paused", paused);
     pause.setAttribute(
       "aria-label",
       paused ? "Resume simulation" : "Pause simulation",

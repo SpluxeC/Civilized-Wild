@@ -210,3 +210,18 @@
     width: min(300px, calc(100% - 236px));
   }
 }
+#observer #pause::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 15px;
+  vertical-align: middle;
+  border-inline: 4px solid currentColor;
+}
+#observer #pause[data-paused]::before {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-right: 0;
+  border-left: 13px solid currentColor;
+}
