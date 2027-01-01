@@ -181,6 +181,8 @@ try {
       minute,
     );
     await p.locator("#chronicle p").first().waitFor({ state: "attached" });
+    // Freeze the journal while Playwright scrolls to the newest entry.
+    await p.click("#pause");
     await p.click("#population");
     await p.locator("#chronicle p").first().scrollIntoViewIfNeeded();
     assert.match(await p.innerText("#chronicle"), /shared|story|argued/);
