@@ -340,7 +340,7 @@ export function controls(
         );
       html += row(
         "Controls",
-        "Move with the stick, arrow keys or WASD. Tap or right-click to inspect. Q and E turn the view. R centers it. C opens camp, I opens Pack and Escape closes the journal. Use Tab and Enter to choose an action.",
+        "Move with the stick, arrow keys or WASD. Tap or click a tile for actions. Shift-click to walk directly. Q and E turn the view. R centers it. C opens camp, I opens Pack and Escape closes the journal. Use Tab and Enter to choose an action.",
       );
     } else if (page === "Save") {
       html += row(
@@ -1522,7 +1522,11 @@ export function controls(
           ", " +
           z(i) +
           ". Preview, tap the ground and reopen Camp to build.</p>";
-        for (const b of s.sites.filter((b) => distance(at, b.i) <= 3)) {
+        for (const b of s.sites
+          .filter((b) => distance(at, b.i) <= 3)
+          .sort(
+            (a, b) => Number(b.tiles.includes(i)) - Number(a.tiles.includes(i)),
+          )) {
           html += row(
             title(b.id),
             Math.ceil(b.hp / 100) + "% • " + x(b.i) + ", " + z(b.i),
@@ -1667,6 +1671,11 @@ export function controls(
   );
   return {
     open,
+    show: (tab: string) => {
+      page = tab;
+      root.scrollTop = 0;
+      open();
+    },
     refresh: () => {
       if (!root.hidden) render();
     },

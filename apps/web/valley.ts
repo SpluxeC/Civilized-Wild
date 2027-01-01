@@ -1,3 +1,4 @@
+import { showTile, terrainName } from "./tile.ts";
 import { fork, persist, download, type Load } from "./vault.ts";
 import type { Checkpoint } from "../../packages/simulation/checkpoint.ts";
 import { lessons } from "../../packages/simulation/guide.ts";
@@ -5,9 +6,8 @@ import { controls, type Live } from "./camp.ts";
 import {
   definition,
   footprint,
-  suitable,
   left,
-  sources,
+  suitable,
   mass,
   weather,
 } from "../../packages/simulation/survival.ts";
@@ -194,6 +194,7 @@ export async function launch(save?: Load, guided = false) {
     spring.setEnabled(false);
     spring.isPickable = false;
     templates.set("spring", spring);
+    const hitTiles = new WeakMap<object, number>();
     const terrain = new Map<string, { mesh: Mesh; signature: string }>();
     const shade = material("shade", "#102018");
     shade.alpha = 0.26;
@@ -218,15 +219,66 @@ export async function launch(save?: Load, guided = false) {
       targetZoom = 1;
     let path: number[] = [],
       busy = false,
-      nextTime = 0,
-      animateUntil = 0;
+      progress = 1,
+      duration = 0.36,
+      heading = 0,
+      reopen = false,
+      notice = "",
+      pending = "";
+    const startPoint = new Vector3(),
+      endPoint = new Vector3();
+    const actions = el("tileActions");
+    actions.hidden = true;
+    function hideActions() {
+      actions.hidden = true;
+      actions.replaceChildren();
+      reopen = false;
+      notice = "";
+    }
+    function dismiss() {
+      hideActions();
+      selected = -1;
+      ghost.setEnabled(false);
+      journal.update(state, -1, vertical);
+      say(help);
+    }
+    function menu() {
+      const c = cells.get(selected);
+      if (!c?.visible || plan || journal.active()) {
+        hideActions();
+        return;
+      }
+      showTile(
+        actions,
+        state,
+        c,
+        cells,
+        (steps) => {
+          hideActions();
+          free = false;
+          el("mode").textContent = "Follow";
+          path = steps;
+          reopen = true;
+          say("Walking · " + steps.length + " steps");
+        },
+        (a, message) => {
+          if (busy || closing) return;
+          busy = true;
+          pending = message;
+          worker.postMessage({ ...a, revision: state.revision });
+        },
+        (tab) => journal.show(tab),
+        dismiss,
+        notice,
+      );
+    }
     const focus = new Vector3(),
       keys = new Set<string>();
     let stick = [0, 0];
     const say = (text: string) => (el("readout").textContent = text);
     const help = touch
-      ? "Move with the stick • Tap to inspect"
-      : "WASD or click to move • Right-click to inspect • Q/E turn";
+      ? "Tap a tile for actions • Use the stick to walk"
+      : "Click a tile for actions • WASD or Shift-click to walk • Q/E turn";
     let design = "lean_to";
     const planSteps = lessons(tile(61, 22));
     let cursor = save?.data.guide ?? (guided ? 0 : -1),
@@ -299,6 +351,7 @@ export async function launch(save?: Load, guided = false) {
         }
       },
       () => {
+        hideActions();
         keys.clear();
         path = [];
         stick = [0, 0];
@@ -369,6 +422,7 @@ export async function launch(save?: Load, guided = false) {
             model.setEnabled(true);
             node = new TransformNode(key, scene);
             model.parent = node;
+            hitTiles.set(node, pen.i);
             flock.set(key, node);
           }
           node.position.copyFrom(
@@ -405,6 +459,7 @@ export async function launch(save?: Load, guided = false) {
         animal.position.z -= 1.1;
         animal.rotate(Vector3.Up(), c.i);
         animal.setEnabled(true);
+        hitTiles.set(animal, c.i);
         deer.set(c.i, animal);
       }
     }
@@ -421,6 +476,7 @@ export async function launch(save?: Load, guided = false) {
         if (buildings.get(b.i)?.name === modelId) continue;
         buildings.get(b.i)?.dispose();
         const root = new TransformNode(modelId, scene);
+        hitTiles.set(root, b.i);
         buildings.set(b.i, root);
         const points = b.tiles.map((k) => center(cells.get(k)!));
         root.position.copyFrom(
@@ -512,6 +568,7 @@ export async function launch(save?: Load, guided = false) {
             rock.setEnabled(true);
           }
         }
+        hitTiles.set(m, c.i);
         objects.set(c.i, m);
       }
       map.fillStyle = "#ffd374";
@@ -604,13 +661,10 @@ export async function launch(save?: Load, guided = false) {
             : "#ed5b44",
       );
       ghost.setEnabled(true);
-      const source = sources(c)[0]!;
-      const name =
-        state.camp.sites.find((b) => b.tiles.includes(i))?.id ??
-        (c.water ? "River" : (c.feature ?? "Meadow")) +
-          " • " +
-          left(state.camp, i, source) +
-          " batches";
+      const site = state.camp.sites.find((b) => b.tiles.includes(i));
+      const name = site
+        ? definition(site.upgrade ?? site.id).name
+        : terrainName(c);
       say(
         (plan
           ? w +
@@ -673,6 +727,7 @@ export async function launch(save?: Load, guided = false) {
               if (!signal.aborted) say("Resident model unavailable");
             });
         }
+        hitTiles.set(node, p.at);
         node.position.copyFrom(center(c));
         node.position.x += p.id % 2 ? 0.7 : -0.7;
       }
@@ -738,13 +793,17 @@ export async function launch(save?: Load, guided = false) {
           lamps.set(i, lamp);
         }
       const p = center(cells.get(f.at)!);
-      if (!moving) {
+      if (!prior) {
         avatar.position.copyFrom(p);
         if (!free) focus.copyFrom(p);
-      } else {
-        const d = p.subtract(avatar.position);
-        avatar.rotation.y = Math.atan2(d.x, d.z);
-        animateUntil = performance.now() + 280;
+      } else if (moving) {
+        startPoint.copyFrom(avatar.position);
+        endPoint.copyFrom(p);
+        progress = 0;
+        duration =
+          mass(f.camp) > 30000 || f.camp.exchange.cargo.length ? 0.48 : 0.36;
+        const d = p.subtract(startPoint);
+        heading = Math.atan2(d.x, d.z);
         if (!walk?.isPlaying) {
           idle?.stop();
           walk?.start(true);
@@ -760,6 +819,16 @@ export async function launch(save?: Load, guided = false) {
       showResidents(f);
       void structures();
       if (selected >= 0) inspect(selected);
+      if (f.error) {
+        path = [];
+        if (reopen) {
+          actions.hidden = false;
+          reopen = false;
+        }
+      }
+      notice = f.error || pending;
+      pending = "";
+      if (!actions.hidden) menu();
       if (f.error && !journal.active()) say(f.error);
       el("era").textContent =
         (f.camp.digital
@@ -836,12 +905,14 @@ export async function launch(save?: Load, guided = false) {
     el("plus").onclick = () => adjust(-0.2);
     el("minus").onclick = () => adjust(0.2);
     el("mode").onclick = () => {
+      hideActions();
       free = !free;
       path = [];
       el("mode").textContent = free ? "Free" : "Follow";
       say(free ? "Pan with movement controls" : "Following founder");
     };
     el("plan").onclick = () => {
+      hideActions();
       plan = !plan;
       path = [];
       el("rotate").hidden = !plan;
@@ -860,6 +931,7 @@ export async function launch(save?: Load, guided = false) {
       inspect(selected);
     };
     el("exit").onclick = async () => {
+      hideActions();
       if (closing) return;
       closing = true;
       stop();
@@ -884,17 +956,39 @@ export async function launch(save?: Load, guided = false) {
       e.preventDefault();
       adjust(Math.sign(e.deltaY) * 0.15);
     };
+    function hitTile(
+      node: import("@babylonjs/core/node").Node | null,
+    ): number | undefined {
+      while (node) {
+        const i = hitTiles.get(node);
+        if (i !== undefined) return i;
+        node = node.parent;
+      }
+    }
     canvas.onpointerdown = (e) => {
-      const p = scene.pick(
-        e.clientX,
-        e.clientY,
-        (m) => m instanceof Mesh && terrain.get(m.name)?.mesh === m,
-      )?.pickedPoint;
-      if (!p) return;
-      const i = tile(Math.floor(p.x / 3), Math.floor(p.z / 3));
+      if (journal.active() || closing || e.button === 1) return;
+      hideActions();
+      path = [];
+      // Resolve a hit on a canopy, resident or roof to its tile, even over a tile edge.
+      const pick = scene.pick(e.clientX, e.clientY, (mesh) => {
+        if (mesh instanceof Mesh && terrain.get(mesh.name)?.mesh === mesh)
+          return true;
+        if (plan || e.shiftKey || !mesh.isEnabled() || !mesh.isVisible)
+          return false;
+        return hitTile(mesh) !== undefined;
+      });
+      const p = pick?.pickedPoint,
+        mesh = pick?.pickedMesh;
+      if (!p || !mesh) {
+        if (!plan) dismiss();
+        return;
+      }
+      const i = hitTile(mesh) ?? tile(Math.floor(p.x / 3), Math.floor(p.z / 3));
       inspect(i);
-      if (!journal.active() && !touch && e.button === 0 && !plan && !free)
+      if (plan || !cells.get(i)?.visible) return;
+      if (e.shiftKey && !touch && !free && !blocked(cells.get(i)!))
         path = route(cells, state.at, i);
+      else menu();
     };
     const pad = el("stick");
     pad.onpointerdown = (e) => {
@@ -931,6 +1025,10 @@ export async function launch(save?: Load, guided = false) {
       "keydown",
       (e) => {
         if (e.repeat || journal.active() || closing) return;
+        if (e.code === "Escape" && !actions.hidden) {
+          dismiss();
+          return;
+        }
         if (e.code.startsWith("Arrow")) e.preventDefault();
         if (e.code === "KeyR") reset();
         if (e.code === "KeyQ" || e.code === "KeyE")
@@ -965,11 +1063,28 @@ export async function launch(save?: Load, guided = false) {
       const a = Math.cos(angle) * right - Math.sin(angle) * up,
         b = Math.sin(angle) * right + Math.cos(angle) * up;
       const moving = Math.hypot(a, b) > 0.25;
-      if (moving) path = [];
+      if (moving) {
+        path = [];
+        if (!actions.hidden || reopen) dismiss();
+      }
+      // Advance only an accepted step. Cap long frames so a stall cannot skip the stride.
+      if (progress < 1) {
+        progress = Math.min(1, progress + Math.min(dt, 0.06) / duration);
+        Vector3.LerpToRef(startPoint, endPoint, progress, avatar.position);
+        panel.dataset.stride = progress.toFixed(3);
+        const delta = heading - avatar.rotation.y;
+        avatar.rotation.y +=
+          Math.atan2(Math.sin(delta), Math.cos(delta)) *
+          (1 - Math.exp(-dt * 20));
+      }
+      if (reopen && !busy && progress === 1 && !path.length) {
+        reopen = false;
+        menu();
+      }
       if (free) {
         focus.x = Math.max(0, Math.min(384, focus.x + a * dt * 20));
         focus.z = Math.max(0, Math.min(384, focus.z + b * dt * 20));
-      } else if (!busy && now > nextTime && (moving || path.length)) {
+      } else if (!busy && progress === 1 && (moving || path.length)) {
         let next = path.shift();
         if (moving) {
           const dx = Math.sign(a),
@@ -996,19 +1111,11 @@ export async function launch(save?: Load, guided = false) {
           busy = true;
           worker.postMessage({ type: "step", revision: state.revision, next });
         }
-        nextTime = now + (mass(state.camp) > 30000 ? 480 : 260);
       }
-      if (now > animateUntil && walk?.isPlaying) {
+      if (progress === 1 && !busy && walk?.isPlaying) {
         walk.stop();
         idle?.start(true);
       }
-      const goal = center(cells.get(state.at)!);
-      Vector3.LerpToRef(
-        avatar.position,
-        goal,
-        Math.min(1, dt * 14),
-        avatar.position,
-      );
       ring.position.copyFrom(avatar.position);
       ring.position.y += 0.08;
       foot.position.copyFrom(ring.position);
@@ -1016,7 +1123,7 @@ export async function launch(save?: Load, guided = false) {
         Vector3.LerpToRef(
           focus,
           avatar.position,
-          reduce ? 1 : Math.min(1, dt * 10),
+          reduce ? 1 : 1 - Math.exp(-dt * 13),
           focus,
         );
       cam.setTarget(focus.clone());
