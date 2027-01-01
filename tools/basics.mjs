@@ -50,8 +50,12 @@ try {
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/goals" + n + ".png" });
     assert(await journal.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
-    await tap("Begin " + name);
+
     if (n < 3) {
+      await p
+        .locator("#tileActions")
+        .getByRole("button", { name: new RegExp("^" + name, "i") })
+        .tap();
       const item = ["wild_food", "water", "raw_stone"][n];
       await p
         .locator('#resources [data-item="' + item + '"] b')
@@ -60,6 +64,7 @@ try {
       await p.tap("#stopGather");
       continue;
     }
+    await tap("Begin " + name);
     await tap("Finish");
     await journal
       .getByRole("button", { name: "Finish", exact: true })

@@ -1,3 +1,5 @@
+import { buildingUse } from "./purpose.ts";
+import { stores } from "../../packages/simulation/town.ts";
 import { stationType } from "../../packages/simulation/basics.ts";
 import {
   act,
@@ -129,6 +131,7 @@ export function showTile(
       .filter(Boolean)
       .join(" · "),
   );
+  if (site) add("p", buildingUse(site.upgrade ?? site.id));
   if (notice) add("output", notice);
   const steps = approach(cells, frame.at, i);
   if (steps.length)
@@ -169,7 +172,7 @@ export function showTile(
       () => send({ type: "finish" }, title(job.name) + " complete"),
       s.work.remaining + " min",
     ).className = "primary";
-    button("Manage work", () => open("Gather"));
+    button("Manage work", () => open("Study"));
   } else if (site) {
     if (site.hp < 10000)
       action("Repair", { type: "repair", i }, "30 min", "Repair complete");
@@ -187,7 +190,7 @@ export function showTile(
     if (site.id === "lean_to")
       action("Sleep", { type: "sleep" }, "8 hours", "Rested");
     button("Manage building", () => open("Build"));
-    button("Stores", () => open("Stores"));
+    if (stores(s).includes(site)) button("Stores", () => open("Stores"));
     if (stationType(site))
       button(
         "Craft",

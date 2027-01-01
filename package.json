@@ -4,7 +4,7 @@
   "scripts": {
     "content": "python3 tools/prepare.py && node packages/content/compile.ts && python3 tools/survival.py && python3 tools/registry.py",
     "dev": "npm run content && vite apps/web",
-    "test": "npm run content && node --test packages/*/*.test.ts",
+    "test": "npm run content && node --test packages/*/*.test.ts apps/web/*.test.ts",
     "build": "npm run content && tsc --noEmit && vite build apps/web --base=./ && node tools/check.mjs"
   },
   "type": "module",

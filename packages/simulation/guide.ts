@@ -8,7 +8,7 @@ type Instruction = {
 export function lessons(at: number) {
   const result: Instruction[] = [];
   let why =
-    "In Gather, wild food and spring water cost time. Finish each task to collect its yield.";
+    "Tap a berry bush or spring to gather supplies. Each pickup takes time. Tap Stop when you have enough.";
   const push = (label: string, action: Instruction["action"]) =>
     result.push({ action, label, why });
   function job(id: string, i = at, n = 1) {
