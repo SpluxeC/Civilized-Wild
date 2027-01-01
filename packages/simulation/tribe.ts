@@ -1,3 +1,4 @@
+import { economy, worker, type Raw } from "./work.ts";
 import { community, personality } from "./social.ts";
 import { adjacent, blocked, size, supply, type Cell } from "./world.ts";
 
@@ -18,8 +19,14 @@ type Activity =
   | "Talking"
   | "Arguing"
   | "Making peace"
-  | "Died";
+  | "Died"
+  | "Going to work"
+  | "Gathering"
+  | "Returning to camp"
+  | "Twisting cord"
+  | "Knapping a tool";
 export interface Person {
+  work: ReturnType<typeof worker>;
   social: ReturnType<typeof personality>;
   name: string;
   home: number;
@@ -35,7 +42,7 @@ export interface Person {
   remaining: number;
   source?: number;
 }
-export type Source = { kind: Resource; stock: number; ready: number };
+export type Source = { kind: Raw; stock: number; ready: number };
 const limit = (v: number) => Math.max(0, Math.min(100, v));
 export function tribe(cells: Map<number, Cell>, start: number) {
   const people: Person[] = ["Aren", "Mira", "Tala", "Oren", "Sela"].map(
@@ -43,6 +50,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       const home = start + [0, 1, -1, size, -size][k]!;
       return {
         name,
+        work: worker(),
         social: personality(k),
         home,
         at: home,
@@ -58,14 +66,21 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       };
     },
   );
+  const camp = economy(people);
   const society = community(people);
   const sources = new Map<number, Source>();
   for (const c of cells.values()) {
-    if (c.feature === "food" || c.feature === "spring") {
-      const food = c.feature === "food";
+    const f = c.feature;
+    if (
+      f === "food" ||
+      f === "spring" ||
+      f === "wood" ||
+      f === "stone" ||
+      f === "fiber"
+    ) {
       sources.set(c.i, {
-        kind: food ? "food" : "water",
-        stock: food ? supply.food : supply.spring / 1000,
+        kind: f === "spring" ? "water" : f,
+        stock: f === "spring" ? supply.spring / 1000 : supply[f],
         ready: 0,
       });
     }
@@ -88,7 +103,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     p.source = source;
   }
   // Search walkable ground, with a separate standing spot for each gatherer.
-  function find(p: Person, kind?: Resource) {
+  function find(p: Person, kind?: Raw) {
     const queue = [p.at],
       distance = new Map([[p.at, 0]]),
       previous = new Map([[p.at, -1]]);
@@ -132,14 +147,58 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       }
     }
   }
+  function chooseWork(p: Person) {
+    const w = p.work;
+    if (
+      p.at !== p.home ||
+      minute < w.next ||
+      minute % day < 480 ||
+      minute % day > 1120 ||
+      p.energy < 30 ||
+      Math.min(p.water, p.food) < 62
+    )
+      return false;
+    for (const kind of camp.choices(p)) {
+      if (kind === "cord" || kind === "tool") {
+        camp.start(p, kind);
+        begin(
+          p,
+          kind === "cord" ? "Twisting cord" : "Knapping a tool",
+          camp.duration(p, kind),
+        );
+      } else {
+        const trip = find(p, kind);
+        if (!trip || trip.path.length > 12) continue;
+        camp.start(p, kind);
+        begin(p, "Going to work", 0, trip.path, trip.source);
+      }
+      return true;
+    }
+    w.next = minute + 60;
+    return false;
+  }
   function decide(p: Person) {
+    if (p.work.cargo) {
+      if (p.at === p.home) camp.deliver(p, minute);
+      else {
+        const trip = find(p);
+        return begin(p, "Returning to camp", trip ? 0 : 5, trip?.path);
+      }
+    }
     const night = minute % day >= 1260 || minute % day < 330;
     const priority: Resource[] =
       p.water <= p.food ? ["water", "food"] : ["food", "water"];
     let missing = false;
     for (const kind of priority) {
       if (p[kind] > 55) continue;
-      if (p.bag[kind] || society.request(p, kind, minute))
+      if (
+        !p.bag[kind] &&
+        !society.request(p, kind, minute) &&
+        p.at === p.home &&
+        camp.spend(kind)
+      )
+        p.bag[kind]++;
+      if (p.bag[kind])
         return begin(p, kind === "food" ? "Eating" : "Drinking", 8);
       const trip = find(p, kind);
       if (trip)
@@ -159,6 +218,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       const trip = find(p);
       if (trip) return begin(p, "Going home", 0, trip.path);
     }
+    if (chooseWork(p)) return;
     return begin(p, "Resting", 15);
   }
   function update(p: Person) {
@@ -185,27 +245,43 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       p.bag[kind]--;
       p[kind] = limit(p[kind] + 45);
     }
+    if (p.action === "Twisting cord" || p.action === "Knapping a tool")
+      p.work.cargo = 1;
     if (p.source !== undefined) {
       const site = p.source,
         node = sources.get(site)!;
       if (node.stock > 0 && adjacent(p.at).includes(site)) {
-        const work = node.kind === "food" ? "Picking berries" : "Filling water";
-        if (p.action !== work) return begin(p, work, 12, [], site);
-        node.stock--;
-        p.bag[node.kind]++;
-        if (
-          node.stock > 0 &&
-          p.bag[node.kind] === 1 &&
-          p[node.kind] > 20 &&
-          node.stock > people.length
-        )
-          return begin(p, work, 12, [], site);
+        if (p.work.task) {
+          if (p.action !== "Gathering")
+            return begin(p, "Gathering", camp.duration(p, node.kind), [], site);
+          const reserved = people.filter(
+            (q) => q !== p && q.source === site,
+          ).length;
+          p.work.cargo = Math.min(2, node.stock - reserved);
+          node.stock -= p.work.cargo;
+        } else if (node.kind === "food" || node.kind === "water") {
+          const work =
+            node.kind === "food" ? "Picking berries" : "Filling water";
+          if (p.action !== work) return begin(p, work, 12, [], site);
+          node.stock--;
+          p.bag[node.kind]++;
+          if (
+            node.stock > 0 &&
+            p.bag[node.kind] === 1 &&
+            p[node.kind] > 20 &&
+            node.stock > people.length
+          )
+            return begin(p, work, 12, [], site);
+        }
         if (node.stock === 0) {
-          exhausted.add(site);
-          node.ready = minute + (node.kind === "food" ? day * 3 : 180);
           cells.get(site)!.depleted = true;
+          if (node.kind !== "wood" && node.kind !== "stone") {
+            exhausted.add(site);
+            node.ready = minute + (node.kind === "water" ? 180 : day * 3);
+          }
         }
       }
+      if (!p.work.cargo) p.work.task = undefined;
       p.source = undefined;
     }
     decide(p);
@@ -215,7 +291,12 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     for (const i of exhausted) {
       const node = sources.get(i)!;
       if (minute < node.ready) continue;
-      node.stock = node.kind === "food" ? supply.food : supply.spring / 1000;
+      node.stock =
+        node.kind === "fiber"
+          ? supply.fiber
+          : node.kind === "food"
+            ? supply.food
+            : supply.spring / 1000;
       node.ready = 0;
       exhausted.delete(i);
       cells.get(i)!.depleted = false;
@@ -227,6 +308,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     people,
     sources,
     society,
+    camp,
     tick,
     get minute() {
       return minute;
