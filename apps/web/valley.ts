@@ -431,7 +431,7 @@ export async function launch(save?: Load, guided = false) {
       }
       busy = true;
       worker.postMessage({
-        type: trip.gather ? "collect" : "starter",
+        type: trip.gather ? "gatherUnit" : "starter",
         id: trip.id,
         i: trip.i,
         revision: state.revision,

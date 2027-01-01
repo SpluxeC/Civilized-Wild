@@ -131,7 +131,7 @@ test("one stone per pickup, with partial and exhausted sites surviving saves", a
   let play = session(21, 0),
     f = play({ type: "new", revision: 0 });
   const i = f.at + 257;
-  const cmd = { type: "collect", id: "loose_stone", i };
+  const cmd = { type: "gatherUnit", id: "loose_stone", i };
   for (let k = 1; k <= 12; k++) {
     f = play({ ...cmd, revision: f.revision });
     assert.equal(f.error, "");

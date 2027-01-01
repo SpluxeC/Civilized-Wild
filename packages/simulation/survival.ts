@@ -714,7 +714,7 @@ export type Action = {
   slot?: number;
 };
 export function act(previous: Camp, f: Frame, a: Action): Camp {
-  if (a.type === "collect") {
+  if (a.type === "gatherUnit") {
     const c = f.cells.find((c) => c.i === a.i && c.visible);
     check(c && a.id && sources(c).includes(a.id), "Choose a resource");
     const begun = act(previous, f, { ...a, type: "begin" });
