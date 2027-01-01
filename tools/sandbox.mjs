@@ -57,6 +57,7 @@ try {
   await p.locator("#slots button").first().click();
   await p.click("#menu");
   await p.getByText("Digital · 7", { exact: true }).waitFor();
+  await p.click("#menu");
   await p.click("#campOpen");
   await click("Digital");
   await p.getByText(/Online for/).waitFor();
