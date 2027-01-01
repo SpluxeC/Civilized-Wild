@@ -10,9 +10,8 @@
     <main>
       <section id="title">
         <img src="./stacked-gold.svg" alt="Civilized Wild" />
-        <p>From wilderness to civilization</p>
-        <button id="learn">Guided start →</button>
-        <button id="new">New world →</button>
+        <p>Find food, shape tools and build a home.</p>
+        <button id="quick">Play now</button>
         <button id="resume">Saved worlds</button>
         <dialog id="library" aria-labelledby="savesHeading">
           <h2 id="savesHeading">Saved worlds</h2>
@@ -25,8 +24,13 @@
           <button id="dismiss">Back</button>
           <p role="status" id="saveError"></p>
         </dialog>
-        <button id="enter">Sample workbench</button
-        ><small>Release candidate • A13</small>
+        <details id="starts">
+          <summary>More ways to play</summary>
+          <button id="new">Customize a new world</button>
+          <button id="learn">Guided walkthrough</button>
+          <button id="enter">Sample workbench</button>
+        </details>
+        <small>Release candidate • A13</small>
       </section>
       <section id="bench" hidden>
         <header>

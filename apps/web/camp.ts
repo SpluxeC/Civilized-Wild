@@ -134,6 +134,7 @@ export function controls(
       { next, steps, completed } = basics(s);
     tracker.hidden = !!book.progress() || muted || !next;
     if (!next) return;
+    tracker.dataset.task = next.id;
     tracker.textContent =
       completed +
       1 +

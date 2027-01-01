@@ -894,3 +894,220 @@ html.playing body {
 #camp article b {
   font-size: 18px;
 }
+
+/* Keep the valley visible. Only the current task and navigation stay on screen. */
+#title #quick {
+  background: #f7c881;
+  color: #16251d;
+  font-size: 19px;
+  min-height: 56px;
+  border-radius: 12px;
+}
+#starts summary {
+  cursor: pointer;
+  padding: 12px;
+  color: #f4dfbc;
+}
+#starts button {
+  display: block;
+  width: 85%;
+}
+#title #learn {
+  background: #132622;
+  color: #fcf4e1;
+  font-size: 15px;
+}
+#title small {
+  font-size: 10px;
+  opacity: 0.68;
+  margin-top: 10px;
+}
+#readout:empty {
+  display: none;
+}
+#world #menu {
+  position: absolute;
+  right: 14px;
+  top: var(--edge);
+  border-radius: 50%;
+  font-size: 22px;
+  padding: 0;
+  width: 46px;
+  height: 46px;
+  z-index: 3;
+}
+#world #objective {
+  position: absolute;
+  left: 14px;
+  top: var(--edge);
+  bottom: auto;
+  min-height: 46px;
+  border: 1px solid #ffe6ac70;
+  background: #0b231fdf;
+  color: #fff1d6;
+  border-radius: 24px;
+  max-width: calc(100% - 90px);
+  width: auto;
+  padding: 9px 16px;
+  line-height: 1.25;
+  font-size: 14px;
+  box-shadow: 0 3px 12px #09191333;
+}
+#world #dashboard {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--edge) + 54px);
+  right: 14px;
+  width: min(316px, calc(100% - 28px));
+  max-height: calc(100dvh - 92px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 1fr 94px;
+  gap: 9px;
+  padding: 15px;
+  background: #102720f7;
+  border: 1px solid #ceb58382;
+  border-radius: 16px;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#world #dashboard :is(#bio, #map, #vitals, #tools, #plan) {
+  position: static;
+  transform: none;
+  max-width: none;
+  visibility: visible;
+}
+#world #dashboard #bio {
+  padding: 8px 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  align-self: center;
+}
+#world #dashboard #map {
+  width: 94px;
+  align-self: center;
+}
+#world #dashboard #tools {
+  grid-row: 3;
+  grid-template-columns: 1fr 1fr;
+  overflow: visible;
+  max-height: none;
+}
+#dashboard :is(#vitals, #tools, #plan) {
+  grid-column: 1/-1;
+}
+#world #dashboard button {
+  min-height: 44px;
+  box-shadow: none;
+}
+#world #dashboard #vitals {
+  font-size: 13px;
+  padding: 7px;
+  white-space: pre-line;
+}
+#world #campOpen {
+  border-radius: 24px;
+  min-height: 48px;
+  padding: 8px 22px;
+  font-size: 16px;
+}
+#world #preview {
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  right: 18px;
+}
+#world #stick {
+  opacity: 0.65;
+  left: 18px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+#world #stick:active {
+  opacity: 1;
+}
+#world:has(#dashboard:not([hidden]))
+  :is(#objective, #beacon, #preview, #stick, #readout),
+#world:has(#camp:not([hidden])) :is(#beacon, #menu, #stick, #reward),
+#world:has(#tileActions:not([hidden])) #beacon,
+#world[data-activity] #objective {
+  display: none;
+}
+#world #beacon,
+#reward,
+#world[data-activity]::after {
+  pointer-events: none;
+  position: absolute;
+  padding: 10px 17px;
+  border-radius: 25px;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px #061c1666;
+}
+#world #beacon {
+  transform: translate(-50%, -100%);
+  background: #ffe09c;
+  color: #202916;
+  border: 2px solid #fff4c9;
+  min-height: 44px;
+}
+#beacon::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-top-color: #ffe09c;
+}
+#beacon::before {
+  content: "";
+  position: absolute;
+  height: 14px;
+  width: 14px;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid #fff4c9;
+  animation: ping 1.5s infinite;
+}
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 #ffdf87ff;
+  }
+  100% {
+    box-shadow: 0 0 0 18px #ffdf8700;
+  }
+}
+#reward,
+#world[data-activity]::after {
+  background: #102a22ed;
+  color: #ffe8ae;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+}
+#reward {
+  bottom: 22%;
+  width: max-content;
+  animation: rise 0.3s ease-out;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+#world[data-activity]::after {
+  content: attr(data-activity);
+  top: var(--edge);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #beacon::before,
+  #reward {
+    animation: none;
+  }
+}

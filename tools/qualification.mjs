@@ -110,6 +110,7 @@ try {
       }
     });
     await p.keyboard.press("Escape");
+    if (await p.locator("#menu").count()) await p.click("#menu");
     await p.click("#exit");
     await p.locator("#title").waitFor();
     if (!mobile && process.env.ROLLBACK_DIST) {
@@ -122,6 +123,7 @@ try {
         await p.locator("#title small").getByText(new RegExp(label)).waitFor();
         await p.click("#resume");
         await p.locator("#slots button").first().click();
+        if (await p.locator("#menu").count()) await p.click("#menu");
         await p.getByText("Digital · 7", { exact: true }).waitFor();
         await p.click("#exit");
         await p.locator("#title").waitFor();

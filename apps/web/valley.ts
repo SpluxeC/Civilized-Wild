@@ -1,11 +1,13 @@
 import { bindGestures } from "./gestures.ts";
-import { showTile, terrainName } from "./tile.ts";
+import { targetFor, trail } from "./trail.ts";
+import { approach, showTile, terrainName } from "./tile.ts";
 import { fork, persist, download, type Load } from "./vault.ts";
 import type { Checkpoint } from "../../packages/simulation/checkpoint.ts";
 import { lessons } from "../../packages/simulation/guide.ts";
 import { controls, type Live } from "./camp.ts";
 import {
   definition,
+  distance,
   footprint,
   left,
   suitable,
@@ -17,7 +19,7 @@ import { Scene } from "@babylonjs/core/scene";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { PointLight } from "@babylonjs/core/Lights/pointLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Vector3, Matrix } from "@babylonjs/core/Maths/math.vector";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { ImportMeshAsync } from "@babylonjs/core/Loading/sceneLoader";
 import "@babylonjs/loaders/glTF/2.0";
@@ -277,9 +279,130 @@ export async function launch(save?: Load, guided = false) {
       keys = new Set<string>();
     let stick = [0, 0];
     const say = (text: string) => (el("readout").textContent = text);
-    const help = touch
-      ? "Tap a tile • Pinch to zoom • Stick to walk"
-      : "Click a tile for actions • WASD or Shift-click to walk • Q/E turn";
+    const help = "";
+    const dashboard = el("dashboard"),
+      marker = el("beacon"),
+      reward = el("reward"),
+      objective = el("objective");
+    function toggleMenu(open: boolean) {
+      dashboard.hidden = !open;
+      el("menu").setAttribute("aria-expanded", String(open));
+      el("menu").textContent = open ? "×" : "☰";
+    }
+    toggleMenu(false);
+    marker.hidden = reward.hidden = el("endPlan").hidden = true;
+    let target: Cell | undefined;
+    let trip: { id: string; i: number; start: number } | undefined;
+    let executing = "",
+      toastTimer = 0;
+    const identity = Matrix.Identity();
+    function toast(text: string) {
+      clearTimeout(toastTimer);
+      reward.textContent = text;
+      reward.hidden = false;
+      toastTimer = window.setTimeout(() => (reward.hidden = true), 2000);
+    }
+    signal.addEventListener("abort", () => clearTimeout(toastTimer));
+    function mark() {
+      const id = objective.dataset.task;
+      const c = target;
+      if (
+        !c ||
+        !id ||
+        objective.hidden ||
+        plan ||
+        free ||
+        !actions.hidden ||
+        !dashboard.hidden ||
+        trip ||
+        executing ||
+        path.length ||
+        progress < 1
+      ) {
+        marker.hidden = true;
+        return;
+      }
+      const point = center(c);
+      point.y += c.i === state.at ? 2.15 : 0.8;
+      const p = Vector3.Project(
+        point,
+        identity,
+        scene.getTransformMatrix(),
+        cam.viewport.toGlobal(innerWidth, innerHeight),
+      );
+      const x = Math.max(76, Math.min(innerWidth - 76, p.x));
+      const y = Math.max(134, Math.min(innerHeight - (touch ? 154 : 100), p.y));
+      const dir =
+        Math.hypot(x - p.x, y - p.y) > 22
+          ? ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][
+              (Math.round((Math.atan2(p.y - y, p.x - x) * 4) / Math.PI) + 8) % 8
+            ]
+          : "";
+      const label = trail[id]![0] + (dir ? " " + dir : "");
+      if (marker.textContent !== label) marker.textContent = label;
+      marker.hidden = false;
+      const pad = marker.offsetWidth / 2 + 10;
+      marker.style.left = Math.max(pad, Math.min(innerWidth - pad, p.x)) + "px";
+      marker.style.top = y + "px";
+      marker.dataset.task = id;
+    }
+    function startTask() {
+      if (
+        !target ||
+        busy ||
+        trip ||
+        progress < 1 ||
+        objective.hidden ||
+        state.camp.work
+      )
+        return;
+      const id = objective.dataset.task!,
+        i = target.i;
+      const gather = definition(id).kind === "operations";
+      const steps = gather ? approach(cells, state.at, i) : [];
+      if (!steps.length && distance(i, state.at) > 3) {
+        toast("Move closer to the marked resource");
+        return;
+      }
+      dismiss();
+      path = steps;
+      trip = { id, i, start: 0 };
+      marker.hidden = true;
+      reward.hidden = true;
+      panel.dataset.activity = steps.length ? "Walking…" : trail[id]![1] + "…";
+    }
+    // Keyboard and assistive activation. Pointer taps go through the map
+    // gesture handler so a pinch can start on the marker.
+    marker.onclick = startTask;
+    function cancelTrip() {
+      trip = undefined;
+      if (!executing) delete panel.dataset.activity;
+    }
+    function advanceTask(now: number) {
+      if (!trip || path.length || busy || progress < 1) return;
+      if (!trip.start) {
+        trip.start = now;
+        panel.dataset.activity = trail[trip.id]![1] + "…";
+      }
+      if (now - trip.start < 520) return;
+      executing = trip.id;
+      busy = true;
+      worker.postMessage({
+        type: "starter",
+        id: trip.id,
+        i: trip.i,
+        revision: state.revision,
+      });
+      trip = undefined;
+    }
+    el("menu").onclick = () => {
+      if (dashboard.hidden) {
+        stop();
+        if (!actions.hidden) dismiss();
+      }
+      toggleMenu(dashboard.hidden);
+    };
+    el("endPlan").onclick = () => el("plan").click();
     let design = "lean_to";
     const planSteps = lessons(tile(61, 22));
     let cursor = save?.data.guide ?? (guided ? 0 : -1),
@@ -352,6 +475,8 @@ export async function launch(save?: Load, guided = false) {
         }
       },
       () => {
+        toggleMenu(false);
+        cancelTrip();
         hideActions();
         keys.clear();
         path = [];
@@ -763,6 +888,31 @@ export async function launch(save?: Load, guided = false) {
       }
       inLesson = false;
       journal.update(f, selected, vertical);
+      const needs = Object.entries({
+        water: f.camp.drink,
+        food: f.camp.food,
+        rest: f.camp.energy,
+        health: f.camp.health,
+      })
+        .filter(([, value]) => value < 10000)
+        .map(([name]) => name);
+      el("campOpen").textContent = needs.length
+        ? "Camp · Low " + needs[0]
+        : "Camp";
+      target = objective.hidden
+        ? undefined
+        : targetFor(f, objective.dataset.task!);
+      if (executing) {
+        toast(f.error || trail[executing]![2]);
+        executing = "";
+        delete panel.dataset.activity;
+      }
+      if (f.error && trip) {
+        path = [];
+        cancelTrip();
+        toast(f.error);
+      }
+
       sun.intensity = weather(f.camp) === "Rain" ? 1.15 : 1.7;
       cells = new Map(f.cells.map((c) => [c.i, c]));
       const lit = new Set(
@@ -908,10 +1058,17 @@ export async function launch(save?: Load, guided = false) {
     const setZoom = (value: number) => {
       targetZoom = Math.min(2.4, Math.max(0.55, value));
     };
-    el("turn").onclick = () => turn(1);
-    el("resetView").onclick = reset;
+    el("turn").onclick = () => {
+      turn(1);
+      toggleMenu(false);
+    };
+    el("resetView").onclick = () => {
+      reset();
+      toggleMenu(false);
+    };
     el("mode").onclick = () => {
       hideActions();
+      toggleMenu(false);
       free = !free;
       path = [];
       el("mode").textContent = free ? "Free" : "Follow";
@@ -919,7 +1076,10 @@ export async function launch(save?: Load, guided = false) {
     };
     el("plan").onclick = () => {
       hideActions();
+      toggleMenu(false);
+      cancelTrip();
       plan = !plan;
+      el("endPlan").hidden = !plan;
       path = [];
       el("rotate").hidden = !plan;
       el("plan").setAttribute("aria-pressed", String(plan));
@@ -949,6 +1109,7 @@ export async function launch(save?: Load, guided = false) {
         closing = false;
         return;
       }
+      toggleMenu(false);
       el("camp").hidden = true;
       dispose();
       panel.hidden = true;
@@ -973,6 +1134,24 @@ export async function launch(save?: Load, guided = false) {
     }
     const selectTile = (e: PointerEvent) => {
       if (journal.active() || closing || e.button === 1) return;
+      if (!dashboard.hidden) {
+        toggleMenu(false);
+        return;
+      }
+      const direct = !marker.hidden && !e.shiftKey && e.button === 0;
+      if (direct) {
+        const r = marker.getBoundingClientRect();
+        if (
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom + 14
+        ) {
+          startTask();
+          return;
+        }
+      }
+      cancelTrip();
       hideActions();
       path = [];
       // Resolve a hit on a canopy, resident or roof to its tile, even over a tile edge.
@@ -990,6 +1169,10 @@ export async function launch(save?: Load, guided = false) {
         return;
       }
       const i = hitTile(mesh) ?? tile(Math.floor(p.x / 3), Math.floor(p.z / 3));
+      if (direct && i === target?.i && i !== state.at) {
+        startTask();
+        return;
+      }
       inspect(i);
       if (plan || !cells.get(i)?.visible) return;
       if (e.shiftKey && !touch && !free && !blocked(cells.get(i)!))
@@ -1023,6 +1206,7 @@ export async function launch(save?: Load, guided = false) {
     }
     pad.onpointermove = moveStick;
     const stop = () => {
+      cancelTrip();
       keys.clear();
       stick = [0, 0];
       pad.firstElementChild!.removeAttribute("style");
@@ -1034,6 +1218,10 @@ export async function launch(save?: Load, guided = false) {
       "keydown",
       (e) => {
         if (e.repeat || journal.active() || closing) return;
+        if (e.code === "Escape" && !dashboard.hidden) {
+          toggleMenu(false);
+          return;
+        }
         if (e.code === "Escape" && !actions.hidden) {
           dismiss();
           return;
@@ -1073,6 +1261,7 @@ export async function launch(save?: Load, guided = false) {
         b = Math.sin(angle) * right + Math.cos(angle) * up;
       const moving = Math.hypot(a, b) > 0.25;
       if (moving) {
+        cancelTrip();
         path = [];
         if (!actions.hidden || reopen) dismiss();
       }
@@ -1086,6 +1275,7 @@ export async function launch(save?: Load, guided = false) {
           Math.atan2(Math.sin(delta), Math.cos(delta)) *
           (1 - Math.exp(-dt * 20));
       }
+      advanceTask(now);
       if (reopen && !busy && progress === 1 && !path.length) {
         reopen = false;
         menu();
@@ -1150,6 +1340,7 @@ export async function launch(save?: Load, guided = false) {
       cam.orthoLeft = -cam.orthoRight;
       engine._drawCalls.fetchNewFrame();
       scene.render();
+      mark();
       if (!started) started = now;
       else frames++;
       if (now - started >= 1000) {

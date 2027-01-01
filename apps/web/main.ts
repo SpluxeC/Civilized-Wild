@@ -171,12 +171,14 @@ file.onchange = async () => {
       "Invalid, oversized or incompatible file. Existing worlds are unchanged.";
   }
 };
-ui("learn").onclick = () => {
+ui("quick").onclick = () => startValley(false);
+ui("learn").onclick = () => startValley(true);
+function startValley(guided: boolean) {
   document.querySelector<HTMLFormElement>("#create")!.reset();
   if (navigator.maxTouchPoints)
     (ui("detail") as unknown as HTMLSelectElement).selectedIndex = 1;
-  void begin(undefined, true);
-};
+  void begin(undefined, guided);
+}
 ui("create").onsubmit = (e) => {
   e.preventDefault();
   void begin();

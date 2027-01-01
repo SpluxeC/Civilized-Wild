@@ -49,11 +49,13 @@ try {
   await click("Enter the Bronze Age");
   await p.getByText(/Bronze entry complete/).waitFor();
   await p.keyboard.press("Escape");
+  await p.click("#menu");
   await p.click("#exit");
   await p.locator("#title:visible").waitFor();
   await p.reload();
   await p.click("#resume");
   await p.locator("#slots button").first().click();
+  await p.click("#menu");
   await p.getByText("Bronze · 21", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS Neolithic village, well, Bronze entry and save restore");

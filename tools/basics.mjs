@@ -28,6 +28,7 @@ try {
       }),
     );
   await p.goto(process.argv[2] || "https://localhost/");
+  await p.tap("#starts summary");
   await p.tap("#new");
   await p.tap("#play");
   const journal = p.locator("#camp");

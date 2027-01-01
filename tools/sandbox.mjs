@@ -49,12 +49,15 @@ try {
   await click("Age");
   await p.getByText(/360 studies completed/).waitFor();
   await p.keyboard.press("Escape");
+  await p.click("#menu");
   await p.click("#exit");
   await p.locator("#title:visible").waitFor();
   await p.reload();
   await p.click("#resume");
   await p.locator("#slots button").first().click();
+  await p.click("#menu");
   await p.getByText("Digital · 7", { exact: true }).waitFor();
+  await p.click("#menu");
   await p.click("#campOpen");
   await click("Digital");
   await p.getByText(/Online for/).waitFor();

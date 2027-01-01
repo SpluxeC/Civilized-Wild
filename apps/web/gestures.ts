@@ -76,7 +76,7 @@ export function bindGestures(
       if (
         e.touches.length === 1 &&
         e.target instanceof Element &&
-        e.target.closest("#camp,#tileActions,#tools")
+        e.target.closest("#camp,#tileActions,#tools,#dashboard")
       )
         return;
       prevent(e);

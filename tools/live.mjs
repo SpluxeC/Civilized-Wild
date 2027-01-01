@@ -15,6 +15,7 @@ try {
   const response = await page.goto(url.href);
   assert(response?.ok(), String(response?.status()));
   await page.getByText("Release candidate • A13").waitFor();
+  await page.click("#starts summary");
   await page.click("#learn");
   await page.getByText("Lesson 1 of 146", { exact: true }).waitFor();
   await page.locator("#camp article button.primary").first().click();
@@ -39,6 +40,7 @@ try {
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.locator("#tileActions").waitFor();
   await page.getByRole("button", { name: "Close tile" }).click();
+  await page.click("#menu");
   await page.click("#exit");
   await page.click("#resume");
   await page.locator("#slots button").first().waitFor();

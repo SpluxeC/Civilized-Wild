@@ -48,18 +48,31 @@
 </section>
 <section id="world" hidden>
   <canvas id="land" aria-label="River valley"></canvas>
-  <div id="bio"><small id="era"></small><strong id="where"></strong></div>
-  <canvas
-    id="map"
-    width="128"
-    height="128"
-    aria-label="Explored terrain"
-  ></canvas>
-  <div id="tools">
-    <button id="exit">Save &amp; exit</button><button id="mode">Follow</button
-    ><button id="resetView">Center</button><button id="turn">↻ 90°</button>
+  <button
+    id="menu"
+    aria-label="Game menu"
+    aria-controls="dashboard"
+    aria-expanded="false"
+  >
+    ☰
+  </button>
+  <div id="dashboard" hidden>
+    <div id="bio"><small id="era"></small><strong id="where"></strong></div>
+    <canvas
+      id="map"
+      width="128"
+      height="128"
+      aria-label="Explored terrain"
+    ></canvas>
+    <div id="tools">
+      <button id="exit">Save &amp; exit</button><button id="mode">Follow</button
+      ><button id="resetView">Center</button><button id="turn">↻ 90°</button>
+    </div>
+    <button id="vitals"></button>
+    <button id="plan">Shelter preview</button>
   </div>
-  <button id="vitals"></button>
+  <button id="beacon" hidden></button>
+  <div id="reward" role="status" hidden></div>
   <aside hidden id="camp" aria-label="Field journal"></aside>
   <aside hidden id="tileActions" aria-label="Tile actions"></aside>
   <div id="saveNotice" role="status" hidden></div>
@@ -68,8 +81,8 @@
   <div id="stick" aria-label="Movement stick"><i></i></div>
   <div id="preview">
     <button id="campOpen">Camp</button>
-    <button id="rotate" hidden>Rotate</button
-    ><button id="plan">Shelter preview</button>
+    <button id="rotate" hidden>Rotate</button>
+    <button id="endPlan" hidden>Done</button>
   </div>
 </section>
 <div id="portrait">Rotate to portrait to explore the valley.</div>

@@ -1,3 +1,4 @@
+import { basics } from "./basics.ts";
 import { travel } from "./iron.ts";
 import { explore, type Frame } from "./world.ts";
 import { empty, act, mass, time, type Action } from "./survival.ts";
@@ -116,6 +117,14 @@ export function session(
           !s.evidence.includes("route")
         )
           s.evidence.push("route");
+      } else if (data.type === "starter") {
+        const task = basics(s).next;
+        if (!task || task.id !== data.id || s.work)
+          return snapshot("Objective changed");
+        // The shortcut spends the same inputs and time as two manual commands.
+        // Commit only after both checks pass.
+        const begun = act(s, frame, { type: "begin", id: task.id, i: data.i });
+        s = act(begun, frame, { type: "finish" });
       } else s = act(s, frame, data);
       revision++;
       return snapshot();

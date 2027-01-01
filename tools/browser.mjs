@@ -33,6 +33,7 @@ for (const [width, height] of [
 ]) {
   await p.setViewportSize({ width, height });
   await p.goto("https://localhost/Civilized-Wild/");
+  await p.click("#starts summary");
   await p.locator("#enter:enabled").waitFor();
   const click = (id) => p.click("#" + id);
   await click("enter");

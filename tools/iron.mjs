@@ -75,11 +75,13 @@ try {
   await click("Enter the Iron Age");
   await p.getByText(/Iron entry complete/).waitFor();
   await p.keyboard.press("Escape");
+  await p.click("#menu");
   await p.click("#exit");
   await p.locator("#title:visible").waitFor();
   await p.reload();
   await p.click("#resume");
   await p.locator("#slots button").first().click();
+  await p.click("#menu");
   await p.getByText("Iron · 1", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS Bronze trading, smelting, Iron entry and save restore");
