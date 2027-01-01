@@ -159,3 +159,69 @@
     font-size: 21px;
   }
 }
+#observer #info:enabled {
+  pointer-events: auto;
+  cursor: pointer;
+  max-height: 44dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  font-weight: 400;
+  line-height: 1.42;
+  width: min(320px, calc(100% - 32px));
+}
+#observer #info:disabled {
+  opacity: 1;
+}
+#observer #roster {
+  width: min(298px, calc(100% - 28px));
+  grid-auto-rows: max-content;
+}
+#chronicle {
+  margin: 6px 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f3dba64d;
+  font-size: 14px;
+}
+#chronicle strong {
+  font: 21px Georgia;
+}
+#chronicle div {
+  margin-top: 4px;
+  color: #ffdc98;
+}
+#chronicle time {
+  display: block;
+  font-size: 12px;
+  color: #b3cdbe;
+}
+@media (max-height: 500px) {
+  #observer #roster {
+    top: var(--gap);
+    left: 124px;
+    max-height: calc(100dvh - 38px);
+    width: min(270px, calc(100% - 142px));
+  }
+  #observer #info:enabled {
+    bottom: calc(var(--foot) + 49px);
+    max-height: calc(100dvh - 167px);
+    left: auto;
+    right: 110px;
+    transform: none;
+    width: min(300px, calc(100% - 236px));
+  }
+}
+#observer #pause::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 15px;
+  vertical-align: middle;
+  border-inline: 4px solid currentColor;
+}
+#observer #pause[data-paused]::before {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-right: 0;
+  border-left: 13px solid currentColor;
+}

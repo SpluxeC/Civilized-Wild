@@ -78,6 +78,10 @@ try {
     console.log("Inspect", await p.innerText("#info"));
     await p.getByText(/Aren · Resident/).waitFor();
     assert.match(await p.innerText("#info"), /Food .*Water .*Rest .*HP/);
+    await p.click("#info");
+    await p.getByText(/Aren · Outgoing/).waitFor();
+    assert.match(await p.innerText("#info"), /Mira ·/);
+    await p.click("#info");
     await p.click("#home");
     await p.waitForFunction(
       (v) =>
@@ -176,10 +180,16 @@ try {
         Number(n) + 10,
       minute,
     );
+    await p.locator("#chronicle p").first().waitFor({ state: "attached" });
+    await p.click("#population");
+    await p.locator("#chronicle p").first().scrollIntoViewIfNeeded();
+    assert.match(await p.innerText("#chronicle"), /shared|story|argued/);
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/camp" + width + ".png" });
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R2 autonomous residents and camera", width);
+    console.log("PASS R3 autonomous residents and camera", width);
     await p.close();
   }
 } finally {

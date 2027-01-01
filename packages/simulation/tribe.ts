@@ -1,3 +1,4 @@
+import { community, personality } from "./social.ts";
 import { adjacent, blocked, size, supply, type Cell } from "./world.ts";
 
 export const stride = 5;
@@ -14,8 +15,12 @@ type Activity =
   | "Eating"
   | "Drinking"
   | "Searching"
+  | "Talking"
+  | "Arguing"
+  | "Making peace"
   | "Died";
 export interface Person {
+  social: ReturnType<typeof personality>;
   name: string;
   home: number;
   at: number;
@@ -38,6 +43,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       const home = start + [0, 1, -1, size, -size][k]!;
       return {
         name,
+        social: personality(k),
         home,
         at: home,
         path: [],
@@ -52,6 +58,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       };
     },
   );
+  const society = community(people);
   const sources = new Map<number, Source>();
   for (const c of cells.values()) {
     if (c.feature === "food" || c.feature === "spring") {
@@ -72,6 +79,8 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     path: number[] = [],
     source?: number,
   ) {
+    p.social.facing = undefined;
+    p.social.partner = "";
     p.action = action;
     p.remaining = duration;
     p.path = path;
@@ -130,7 +139,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     let missing = false;
     for (const kind of priority) {
       if (p[kind] > 55) continue;
-      if (p.bag[kind])
+      if (p.bag[kind] || society.request(p, kind, minute))
         return begin(p, kind === "food" ? "Eating" : "Drinking", 8);
       const trip = find(p, kind);
       if (trip)
@@ -212,10 +221,12 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       cells.get(i)!.depleted = false;
     }
     for (const p of people) update(p);
+    if (minute % 5 === 0) society.talk(minute);
   }
   return {
     people,
     sources,
+    society,
     tick,
     get minute() {
       return minute;

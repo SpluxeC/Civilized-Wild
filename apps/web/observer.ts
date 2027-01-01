@@ -1,3 +1,4 @@
+import { relation, trust } from "../../packages/simulation/social.ts";
 import "./observer.css";
 import { tribe, day, type Person } from "../../packages/simulation/tribe.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
@@ -26,8 +27,8 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R2</small><strong>Alder Bend</strong><div id="clock"></div></div>
- <div id="pace"><button id="pause" aria-label="Pause simulation">Ⅱ</button><button id="speed" aria-label="Change speed">1×</button></div>
+ <div id="lookoutTitle"><small>Prehistoric · R3</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
  <canvas id="overview" width="128" height="128" aria-label="Jump across the valley"></canvas>
@@ -36,7 +37,7 @@ export async function openValley(seed: number) {
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
  <aside id="roster" hidden><small>Focus camera</small></aside>
- <output id="info">Opening the valley…</output>
+ <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
   const canvas = el("valley") as HTMLCanvasElement,
@@ -61,9 +62,18 @@ export async function openValley(seed: number) {
   const info = el("info"),
     roster = el("roster"),
     pop = el("population");
+  let details = false;
+  const card = info as HTMLButtonElement;
+  card.onclick = () => {
+    if (selected) {
+      details = !details;
+      display();
+    }
+  };
   let timer = 0;
   function message(text: string) {
     clearTimeout(timer);
+    card.disabled = true;
     info.textContent = text;
     info.hidden = false;
     timer = window.setTimeout(() => (info.hidden = true), 4600);
@@ -202,7 +212,7 @@ export async function openValley(seed: number) {
   const pause = el("pause");
   pause.onclick = () => {
     paused = !paused;
-    pause.textContent = paused ? "▶" : "Ⅱ";
+    pause.toggleAttribute("data-paused", paused);
     pause.setAttribute(
       "aria-label",
       paused ? "Resume simulation" : "Pause simulation",
@@ -216,6 +226,8 @@ export async function openValley(seed: number) {
     list(false);
     clearTimeout(timer);
     selected = person;
+    details = false;
+    card.disabled = false;
     follow = track;
     if (track) view.span = 12;
     info.hidden = false;
@@ -228,6 +240,13 @@ export async function openValley(seed: number) {
     roster.append(button);
     return button;
   });
+  const journal = document.createElement("section");
+  journal.id = "chronicle";
+  roster.append(journal);
+  let latest: (typeof sim.society.events)[number] | undefined;
+  function activity(p: Person) {
+    return p.action + (p.social.partner ? " with " + p.social.partner : "");
+  }
   function display() {
     const living = people.filter((p) => p.health > 0);
     const hhmm = (n: number) => String(Math.floor(n)).padStart(2, "0");
@@ -246,16 +265,38 @@ export async function openValley(seed: number) {
     pop.textContent = living.length + " residents";
     people.forEach((p, i) => {
       const row = rows[i]!;
-      row.textContent = p.name + " · " + p.action;
+      row.textContent = p.name + " · " + activity(p);
       row.dataset.at = String(p.at);
       row.disabled = !p.health;
     });
+    if (!journal.childElementCount || latest !== sim.society.events[0]) {
+      latest = sim.society.events[0];
+      const title = document.createElement("strong");
+      title.textContent = "Camp life";
+      const customs = document.createElement("div");
+      customs.textContent =
+        sim.society.customs.join(" · ") || "Customs are still forming";
+      journal.replaceChildren(title, customs);
+      for (const e of sim.society.events) {
+        const entry = document.createElement("p");
+        const stamp = document.createElement("time");
+        stamp.textContent =
+          "Day " +
+          (1 + Math.floor(e.minute / day)) +
+          " · " +
+          hhmm((e.minute % day) / 60) +
+          ":" +
+          hhmm(e.minute % 60);
+        entry.append(stamp, e.text);
+        journal.append(entry);
+      }
+    }
     if (selected) {
       const p = selected;
       info.textContent =
         p.name +
         " · Resident · " +
-        p.action +
+        activity(p) +
         (p.health
           ? "\nFood " +
             Math.ceil(p.food) +
@@ -271,6 +312,26 @@ export async function openValley(seed: number) {
             p.bag.water +
             " water"
           : "");
+      if (details) {
+        const ties = people
+          .filter((q) => q !== p)
+          .sort((a, b) => trust(p, b) - trust(p, a))
+          .map(
+            (q) =>
+              q.name +
+              " · " +
+              (q.health
+                ? relation(trust(p, q)) + " (" + trust(p, q) + ")"
+                : "Died"),
+          );
+        info.textContent = [
+          p.name + " · " + p.social.trait,
+          ...ties,
+          p.social.memory || "No encounters yet.",
+          "Back to needs",
+        ].join("\n");
+      } else
+        info.textContent += "\n" + p.social.trait + " · View relationships ›";
     }
     const phase = Math.cos(((t - 720) * 2 * Math.PI) / day);
     light.intensity = 1.22 + 0.47 * phase;
