@@ -446,7 +446,7 @@ export function controls(
                         ? "Gather ores at stone outcrops or import them at the exchange. Craft at furnaces, study B-V1 for coins and B-V2 for caravans. Open Trade to manage orders and cargo."
                         : s.approved
                           ? "Study at a craft bench, build farms and workshops and open Village to operate nearby facilities. Age shows bronze requirements."
-                          : "Gather food and water, finish each job and use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
+                          : "Gather food and water. Tap Stop, then use supplies in Pack. Build a work area. Study the projects under Age, then sleep under shelter. Choose Guided start on the title screen for a separate walkthrough.",
         );
       html += row(
         "Controls",
@@ -499,7 +499,12 @@ export function controls(
           if (job.era === "Iron" && !s.iron) continue;
           if (job.era === "Bronze" && !s.bronze) continue;
           if (job.era === "Neolithic" && !s.approved) continue;
-          const card = project(job, c.i, list(job.output)) + tracks;
+          const card =
+            project(
+              job,
+              c.i,
+              "Gather until stopped · " + list(job.output) + " per batch",
+            ) + tracks;
           if (id === goal?.id) first = card;
           else if (job.requires.some((t) => !s.known.includes(t)))
             later += card;

@@ -30,6 +30,7 @@ export type Cell = {
   visible: boolean;
   feature?: Feature;
   occupied?: boolean;
+  depleted?: boolean;
 };
 export type Frame = { at: number; revision: number; cells: Cell[] };
 export const x = (i: number) => i % size,
@@ -58,7 +59,8 @@ export function blocked(c: Cell) {
   return (
     !!c.occupied ||
     c.water ||
-    ["oak", "pine", "stone", "spring"].includes(c.feature ?? "")
+    (!c.depleted &&
+      ["oak", "pine", "stone", "spring"].includes(c.feature ?? ""))
   );
 }
 export function placement(
@@ -194,15 +196,20 @@ export function explore(
     seen: number[];
     camp?: { sites: { id: string; tiles: number[] }[] };
   },
+  cleared: (cell: Cell) => boolean = () => false,
 ) {
   const world = generate(seed);
+  const walkable = (i: number) => {
+    const c = world.cells.get(i)!;
+    return !blocked(c) || cleared(c);
+  };
   let at = restore?.at ?? world.origins[start]!,
     revision = 0;
   if (!Number.isInteger(at)) throw Error("Invalid start");
   const seen = new Map<number, Cell>();
   if (restore) {
     if (
-      blocked(world.cells.get(at)!) &&
+      !walkable(at) &&
       !(
         world.cells.get(at)?.water &&
         restore.camp?.sites.some(
@@ -233,8 +240,7 @@ export function explore(
       if (
         expected === revision &&
         adjacent(at).includes(next) &&
-        (!blocked(world.cells.get(next)!) ||
-          (bridge && world.cells.get(next)?.water))
+        (walkable(next) || (bridge && world.cells.get(next)?.water))
       ) {
         at = next;
         revision++;

@@ -1092,13 +1092,6 @@ html.playing body {
 #reward {
   bottom: 22%;
   width: max-content;
-  animation: rise 0.3s ease-out;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 12px);
-  }
 }
 #world[data-activity]::after {
   content: attr(data-activity);
@@ -1109,5 +1102,72 @@ html.playing body {
   #beacon::before,
   #reward {
     animation: none;
+  }
+}
+#resources {
+  position: absolute;
+  top: calc(var(--edge) + 54px);
+  left: 14px;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  gap: 12px;
+  align-items: center;
+  background: #0b231fe6;
+  color: #fff1d6;
+  border-radius: 18px;
+  padding: 4px 10px;
+  overflow-x: auto;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-size: 13px;
+}
+#resources > span {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 4px;
+}
+#resources b {
+  color: #ffdb94;
+  font-size: 15px;
+}
+#resources .badge {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  zoom: 0.65;
+  background-size: 640px 640px;
+}
+#resources .picked {
+  color: #ffe09c;
+}
+#world #stopGather {
+  position: absolute;
+  top: var(--edge);
+  left: 14px;
+  border-radius: 24px;
+  min-height: 46px;
+  min-width: 80px;
+  color: #23180b;
+  background: #ffd28b;
+}
+#world:has(
+    #dashboard:not([hidden]),
+    #camp:not([hidden]),
+    #tileActions:not([hidden])
+  )
+  #resources,
+#world:has(#camp:not([hidden])) #stopGather {
+  display: none;
+}
+@media (max-width: 480px) {
+  #resources {
+    gap: 9px;
+    font-size: 12px;
+  }
+  #resources .badge {
+    zoom: 0.55;
   }
 }

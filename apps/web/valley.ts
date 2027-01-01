@@ -1,3 +1,4 @@
+import { resourceBar, resourceName } from "./resources.ts";
 import { bindGestures } from "./gestures.ts";
 import { targetFor, trail } from "./trail.ts";
 import { approach, showTile, terrainName } from "./tile.ts";
@@ -7,6 +8,10 @@ import { lessons } from "../../packages/simulation/guide.ts";
 import { controls, type Live } from "./camp.ts";
 import {
   definition,
+  sources,
+  portions,
+  portionKey,
+  type Action,
   distance,
   footprint,
   left,
@@ -266,6 +271,7 @@ export async function launch(save?: Load, guided = false) {
         },
         (a, message) => {
           if (busy || closing) return;
+          if (beginHarvest(a)) return;
           busy = true;
           pending = message;
           worker.postMessage({ ...a, revision: state.revision });
@@ -292,7 +298,21 @@ export async function launch(save?: Load, guided = false) {
     toggleMenu(false);
     marker.hidden = reward.hidden = el("endPlan").hidden = true;
     let target: Cell | undefined;
-    let trip: { id: string; i: number; start: number } | undefined;
+    const updateBar = resourceBar(el("resources")),
+      halt = el("stopGather");
+    halt.hidden = true;
+    delete panel.dataset.activity;
+    let trip:
+      { id: string; i: number; start: number; gather: boolean } | undefined;
+    let pickup = "";
+    function beginHarvest(a: Action) {
+      const c = cells.get(a.i ?? -1);
+      if (a.type !== "begin" || !a.id || !c || !sources(c).includes(a.id))
+        return false;
+      el("camp").hidden = true;
+      startJob(a.id, c.i, true, []);
+      return true;
+    }
     let executing = "",
       toastTimer = 0;
     const identity = Matrix.Identity();
@@ -300,6 +320,14 @@ export async function launch(save?: Load, guided = false) {
       clearTimeout(toastTimer);
       reward.textContent = text;
       reward.hidden = false;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        reward.animate(
+          [
+            { opacity: 0, translate: "0 9px" },
+            { opacity: 1, translate: "0 0" },
+          ],
+          250,
+        );
       toastTimer = window.setTimeout(() => (reward.hidden = true), 2000);
     }
     signal.addEventListener("abort", () => clearTimeout(toastTimer));
@@ -331,7 +359,7 @@ export async function launch(save?: Load, guided = false) {
         cam.viewport.toGlobal(innerWidth, innerHeight),
       );
       const x = Math.max(76, Math.min(innerWidth - 76, p.x));
-      const y = Math.max(134, Math.min(innerHeight - (touch ? 154 : 100), p.y));
+      const y = Math.max(184, Math.min(innerHeight - (touch ? 154 : 100), p.y));
       const dir =
         Math.hypot(x - p.x, y - p.y) > 22
           ? ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][
@@ -364,37 +392,53 @@ export async function launch(save?: Load, guided = false) {
         toast("Move closer to the marked resource");
         return;
       }
+      startJob(id, i, gather, steps);
+    }
+    function startJob(id: string, i: number, gather: boolean, steps: number[]) {
       dismiss();
       path = steps;
-      trip = { id, i, start: 0 };
+      trip = { id, i, start: 0, gather };
+      halt.hidden = !gather;
       marker.hidden = true;
       reward.hidden = true;
-      panel.dataset.activity = steps.length ? "Walking…" : trail[id]![1] + "…";
+      panel.dataset.activity = steps.length
+        ? "Walking…"
+        : gather
+          ? "Gathering…"
+          : trail[id]![1] + "…";
     }
     // Keyboard and assistive activation. Pointer taps go through the map
     // gesture handler so a pinch can start on the marker.
     marker.onclick = startTask;
     function cancelTrip() {
       trip = undefined;
+      halt.hidden = true;
       if (!executing) delete panel.dataset.activity;
     }
     function advanceTask(now: number) {
       if (!trip || path.length || busy || progress < 1) return;
       if (!trip.start) {
         trip.start = now;
-        panel.dataset.activity = trail[trip.id]![1] + "…";
+        panel.dataset.activity = trip.gather
+          ? "Gathering…"
+          : trail[trip.id]![1] + "…";
       }
-      if (now - trip.start < 520) return;
+      if (now - trip.start < (trip.gather ? 1150 : 520)) return;
       executing = trip.id;
+      if (trip.gather) {
+        const offset = state.camp.used[portionKey(trip.i, trip.id)] ?? 0;
+        pickup = portions(definition(trip.id))[offset]!;
+      }
       busy = true;
       worker.postMessage({
-        type: "starter",
+        type: trip.gather ? "gatherUnit" : "starter",
         id: trip.id,
         i: trip.i,
         revision: state.revision,
       });
-      trip = undefined;
+      if (!trip.gather) trip = undefined;
     }
+    halt.onclick = () => stop();
     el("menu").onclick = () => {
       if (dashboard.hidden) {
         stop();
@@ -470,6 +514,7 @@ export async function launch(save?: Load, guided = false) {
     const journal = controls(
       (a) => {
         if (!busy && !closing) {
+          if (beginHarvest(a)) return;
           busy = true;
           worker.postMessage({ ...a, revision: state.revision });
         }
@@ -630,7 +675,11 @@ export async function launch(save?: Load, guided = false) {
     }
     function rebuild() {
       for (const [i, m] of objects)
-        if (!cells.get(i)?.visible || cells.get(i)?.occupied) {
+        if (
+          !cells.get(i)?.visible ||
+          cells.get(i)?.occupied ||
+          cells.get(i)?.depleted
+        ) {
           m?.dispose();
           objects.delete(i);
         }
@@ -655,7 +704,13 @@ export async function launch(save?: Load, guided = false) {
             ? "#234652"
             : "#445042";
         map.fillRect(a, 127 - b, 1, 1);
-        if (!c.visible || c.occupied || !c.feature || objects.has(c.i))
+        if (
+          !c.visible ||
+          c.occupied ||
+          c.depleted ||
+          !c.feature ||
+          objects.has(c.i)
+        )
           continue;
         if (detail === 2 && c.feature === "grass" && c.i % 2) continue;
         const m = templates.get(c.feature)!.clone("prop", null)!;
@@ -902,10 +957,19 @@ export async function launch(save?: Load, guided = false) {
       target = objective.hidden
         ? undefined
         : targetFor(f, objective.dataset.task!);
+      updateBar(f.camp, f.error ? undefined : pickup);
       if (executing) {
-        toast(f.error || trail[executing]![2]);
-        executing = "";
-        delete panel.dataset.activity;
+        const exhausted = trip && left(f.camp, trip.i, trip.id) <= 0;
+        toast(
+          f.error ||
+            (pickup
+              ? "+1 " + resourceName(pickup) + (exhausted ? " · Depleted" : "")
+              : trail[executing]![2]),
+        );
+        executing = pickup = "";
+        if (exhausted) cancelTrip();
+        if (trip) trip.start = 0;
+        else delete panel.dataset.activity;
       }
       if (f.error && trip) {
         path = [];
@@ -963,9 +1027,11 @@ export async function launch(save?: Load, guided = false) {
       if (
         !prior ||
         moving ||
+        f.cells.some((c) => c.depleted && objects.has(c.i)) ||
         prior.camp.sites.length !== state.camp.sites.length
       )
         rebuild();
+      panel.dataset.props = String(objects.size);
       wildlife();
       showResidents(f);
       void structures();
@@ -980,7 +1046,7 @@ export async function launch(save?: Load, guided = false) {
       notice = f.error || pending;
       pending = "";
       if (!actions.hidden) menu();
-      if (f.error && !journal.active()) say(f.error);
+      if (f.error && !journal.active() && reward.hidden) say(f.error);
       el("era").textContent =
         (f.camp.digital
           ? "Digital"
@@ -1218,6 +1284,10 @@ export async function launch(save?: Load, guided = false) {
       "keydown",
       (e) => {
         if (e.repeat || journal.active() || closing) return;
+        if (e.code === "Escape" && trip) {
+          stop();
+          return;
+        }
         if (e.code === "Escape" && !dashboard.hidden) {
           toggleMenu(false);
           return;

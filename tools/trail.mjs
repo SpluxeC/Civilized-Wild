@@ -63,6 +63,44 @@ try {
         document.querySelector("#objective").dataset.task !== id,
       id,
     );
+    if (n < 3) {
+      const item = ["wild_food", "water", "raw_stone"][n];
+      const tally = p.locator('#resources [data-item="' + item + '"] b');
+      await p
+        .locator("#reward")
+        .getByText(["+1 Wild food", "+1 Water", "+1 Stone"][n], { exact: true })
+        .waitFor();
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/pickup19-" + n + ".png" });
+      if (n === 2) {
+        const before = Number(
+          await p.locator("#world").getAttribute("data-props"),
+        );
+        await p
+          .locator("#stopGather")
+          .waitFor({ state: "hidden", timeout: 60000 });
+        assert.equal(await tally.innerText(), "12");
+        assert.equal(
+          Number(await p.locator("#world").getAttribute("data-props")),
+          before - 1,
+        );
+        assert.match(await p.innerText("#reward"), /Depleted/);
+      } else {
+        await p.waitForFunction(
+          (item) =>
+            Number(
+              document.querySelector('#resources [data-item="' + item + '"] b')
+                .textContent,
+            ) >= 2,
+          item,
+        );
+        await p.tap("#stopGather");
+        await p.locator("#stopGather").waitFor({ state: "hidden" });
+        const stopped = await tally.innerText();
+        await p.waitForTimeout(1700);
+        assert.equal(await tally.innerText(), stopped);
+      }
+    }
     assert(await journal.isHidden());
     console.log("Completed", id);
   }

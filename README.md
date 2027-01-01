@@ -5,11 +5,17 @@ A peaceful civilization survival sandbox for desktop and portrait mobile browser
 
 ## Your first camp
 
-Choose **Play now** and tap **Pick berries** on the map. Your character walks over and collects food. Follow the gold markers to get water, gather stone, study it, shape a stone blank and build a work area. Each marker completes a real job using the usual time and materials. You can explore at any point.
+Choose **Play now** and tap **Pick berries** on the map. Your character walks over and collects food until you tap **Stop**. Collect at least two stones for the study and recipe. Follow the gold markers to get water, gather stone, study it, shape a stone blank and build a work area. Each marker completes a real job using the usual time and materials. You can explore at any point.
 
 Tap the objective for details. **Camp → All → Guide** shows your checklist and lets you hide it for the session. Open **☰** for the map, stats, camera, building preview and exit. For custom settings or the longer walkthrough, choose **More ways to play** on the title screen.
 
 Swipe the Camp tabs or tap **All** to see every section. Open **Requires research** for locked projects. Tap a station and choose **Craft** to see its recipes. In **Camp → Craft**, the **Work at** menu switches between hand crafting and working stations within three tiles. Upgraded dockyards retain their original ship recipes. Supplies, tools and power are checked when starting work.
+
+## Gathering
+
+Start gathering from a marker, a tile or **Camp → Gather**. Each pickup adds one item. Tap **Stop**, move, select another tile or open a menu to stop. Gathering also stops when the supply runs out or you cannot carry or gather more. The surface model disappears when its resource runs out. Tap the cleared tile to check for remaining deposits.
+
+Swipe the resource bar sideways to see every item in your pack. The bar combines stacks and shows basic supplies even at zero. Stored goods remain in Stores.
 
 ## Walking and tile actions
 
@@ -17,7 +23,7 @@ Spread two fingers on the map to zoom in or pinch them together to zoom out. Cen
 
 Tap or click a visible tile, resource or building. The gold highlight marks the selection. Choose **Walk here** for clear terrain or **Walk closer** for an obstacle. When you arrive the menu opens again. The stick, arrow keys or WASD take over immediately after the current step. Shift-click a clear destination to skip the menu on desktop.
 
-Choose a task within three tiles and select **Finish** to collect its output. The panel shows time, remaining batches and missing requirements. Try tapping the rock above and left of your founder on the default seed, then choose **Loose stone** and **Finish loose stone**. Use **Build here** on open ground to choose a blueprint. Select **×** or press Escape to close the panel. In placement preview, taps still position the footprint.
+Choose a resource within three tiles. Try tapping the rock above and left of your founder on the default seed, then choose **Loose stone**. Use **Build here** on open ground to choose a blueprint. Select **×** or press Escape to close the panel. In placement preview, taps still position the footprint.
 
 ## A13 · Release candidate
 
@@ -189,7 +195,7 @@ These initial rules use 120-day years, one assignment per worker and a daily res
 
 Select **New world**, then **Camp**. The founder starts empty. The separate sample workbench on the title screen is a legacy test scene.
 
-1. Open Gather. Begin Forage and select Finish. Collect fresh water the same way. The journal shows the selected source first, then other sources within three tiles.
+1. Open Gather. Begin Forage and tap Stop after collecting food. Collect fresh water the same way. The journal shows the selected source first, then other sources within three tiles.
 2. Use Pack or I to eat, drink, equip tools and pin actions to keys 1–6. Stock is divided into physical lots with quality, freshness and condition. A 24-slot pack slows travel above 30 kg and rejects loads above 50 kg.
 3. Gather loose stone, plant fiber and branches. Study Stone Selection and Wild Food Knowledge. Observe a resource for Practical Observation. Track a deer at a tree for hunting evidence.
 4. Choose Build and place a camp work area on clear ground. For larger structures use Place preview, select terrain, rotate if needed and reopen Camp. Begin reserves physical inputs. Work in 15-minute increments or finish. A different tab or a walk leaves the job paused. Return to the work site to resume. Cancellation returns unspoiled inputs.

@@ -65,19 +65,22 @@ for (const [width, height] of [
   console.log("Rock menu", await actions.innerText());
   await actions.getByText("Rock outcrop").waitFor();
   await choose(/^Loose stone/i);
-  await choose(/^Finish loose stone/i);
-  await actions.getByText(/5 left/).waitFor();
-  await choose("Close tile");
+  await p
+    .locator('#resources [data-item="raw_stone"] b')
+    .filter({ hasText: /^2$/ })
+    .waitFor();
+  await p.click("#stopGather");
   assert.equal(await at(), origin);
   await p.click("#campOpen");
   const press = async (name) =>
     p.locator("#camp").getByRole("button", { name, exact: true }).click();
   await press("Begin Forage");
-  await press("Finish");
   await p
-    .locator("#camp")
-    .getByText("Finish", { exact: true })
-    .waitFor({ state: "hidden" });
+    .locator('#resources [data-item="wild_food"] b')
+    .filter({ hasText: /^2$/ })
+    .waitFor();
+  await p.click("#stopGather");
+  await p.click("#campOpen");
   await press("Pack");
   await p.getByText(/× 2/).first().waitFor();
   await press("Guide");
