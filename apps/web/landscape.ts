@@ -252,7 +252,7 @@ export async function resident(scene: Scene, cell: Cell, index: number) {
           root.position,
         );
       } else root.position.copyFrom(from);
-      const face = next ?? p.source;
+      const face = next ?? p.source ?? p.social.facing;
       if (face !== undefined) {
         const angle = Math.atan2(x(face) - x(p.at), z(face) - z(p.at));
         root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), angle);

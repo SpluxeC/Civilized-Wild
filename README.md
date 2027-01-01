@@ -1,8 +1,12 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R2
+## Civilized Wild 2.0 · R3
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3× and 6× to watch a day unfold.
+
+Tap the selected resident’s card to see their personality, trust in each neighbor and latest encounter. Tap again to return to needs. Open the resident list and scroll to **Camp life** for the last 15 events and current customs.
+
+Aren is outgoing, Mira generous, Tala reserved, Oren cautious and Sela a peacemaker. Their traits affect how often they talk, who they approach and whether they offer food or water. Nearby residents can share one portion from their own supplies, argue over shortages and make peace. Trust is personal, so two people may feel differently about each other. Positive trust fades a little each day. When three distinct residents tell stories or give supplies, their example becomes a camp custom. Storytelling strengthens bonds faster and sharing lowers the trust required to give.
 
 Residents search up to 24 steps for supplies and can take a spare portion. An empty spring refills after three game hours and picked bushes return after three game days. Prolonged shortages can kill residents. You observe their choices without assigning jobs. Reloading starts the preview over.
 
