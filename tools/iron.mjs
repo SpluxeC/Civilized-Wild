@@ -45,6 +45,28 @@ try {
   await click("Buy Tin ore · 2");
   await p.getByText(/completed trades 3/).waitFor();
   await click("Craft");
+  const station = p.locator("#station");
+  await station.selectOption("-1");
+  assert.equal(
+    await p
+      .locator("#camp article")
+      .filter({ hasText: "Begin Bronze ingot" })
+      .count(),
+    0,
+  );
+  await station.selectOption(
+    await station
+      .locator('option[data-type="bronze_furnace"]')
+      .first()
+      .getAttribute("value"),
+  );
+  assert.equal(
+    await p
+      .locator("#camp article")
+      .filter({ hasText: "Begin Stone blank" })
+      .count(),
+    0,
+  );
   await click("Begin Bronze ingot");
   await click("Finish");
   await p.getByText("Finish", { exact: true }).waitFor({ state: "hidden" });

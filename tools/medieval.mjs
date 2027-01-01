@@ -53,6 +53,28 @@ try {
     .click();
   await p.getByText("Public budget · 2 coins").waitFor();
   await click("Craft");
+  const station = p.locator("#station");
+  await station.selectOption("-1");
+  assert.equal(
+    await p
+      .locator("#camp article")
+      .filter({ hasText: "Begin Smoked food" })
+      .count(),
+    0,
+  );
+  await station.selectOption(
+    await station
+      .locator('option[data-type="smokehouse"]')
+      .first()
+      .getAttribute("value"),
+  );
+  assert.equal(
+    await p
+      .locator("#camp article")
+      .filter({ hasText: "Begin Stone blank" })
+      .count(),
+    0,
+  );
   for (let k = 0; k < 2; k++) {
     await click("Begin Smoked food");
     await click("Finish");
