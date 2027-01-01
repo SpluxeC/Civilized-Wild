@@ -1012,6 +1012,8 @@ export function act(previous: Camp, f: Frame, a: Action) {
         );
       if (j.era === "Renaissance") recordProduction(s, f, j, w.i);
       delete s.work;
+      if (["loose_stone", "r_stone_blank", "camp_work_area"].includes(j.id))
+        record(j.id);
       if (j.era === "Digital" && digitalJob(s, f, j, w.i, true)) break;
       if (j.era === "Mechanized" && motorJob(s, f, j, w.i, true)) break;
       if (j.era === "Industrial" && industrialJob(s, f, j, true)) break;

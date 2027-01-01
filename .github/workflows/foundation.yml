@@ -29,6 +29,7 @@ jobs:
       - run: node tools/browser.mjs
       - run: node tools/valley.mjs
       - run: node tools/pinch.mjs
+      - run: node tools/basics.mjs
       - run: node tools/release.mjs
       - run: node tools/bronze.mjs
       - run: node tools/iron.mjs
@@ -77,5 +78,6 @@ jobs:
         run: |
           node tools/live.mjs "$PAGES_URL"
           node tools/pinch.mjs "$PAGES_URL"
+          node tools/basics.mjs "$PAGES_URL"
         env:
           PAGES_URL: ${{ steps.publish.outputs.page_url }}

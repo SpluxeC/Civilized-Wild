@@ -3,6 +3,12 @@
 A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
 
 
+## Your first camp
+
+Start **New world** for six optional objectives. Tap the objective to open its task. Gather food, water and stone, study Stone Selection, craft a stone blank and build a camp work area. Finish jobs to record progress. **Camp → All → Guide** shows the checklist and lets you hide it for the session. Guided start still offers the longer walkthrough.
+
+Swipe the Camp tabs or tap **All** to see every section. Open **Requires research** for locked projects. Tap a station and choose **Craft** to see its recipes. In **Camp → Craft**, the **Work at** menu switches between hand crafting and working stations within three tiles. Upgraded dockyards retain their original ship recipes. Supplies, tools and power are checked when starting work.
+
 ## Walking and tile actions
 
 Spread two fingers on the map to zoom in or pinch them together to zoom out. Center restores the default view. Scroll inside Camp or the tile menu with one finger.

@@ -45,6 +45,28 @@ try {
   await click("Age");
   await p.getByText(/0 of 5 milestones/).waitFor();
   await click("Craft");
+  const station = p.locator("#station");
+  await station.selectOption("-1");
+  assert.equal(
+    await p
+      .locator("#camp article")
+      .filter({ hasText: "Begin Standardized machine part" })
+      .count(),
+    0,
+  );
+  await station.selectOption(
+    await station
+      .locator('option[data-type="steam_workshop"]')
+      .first()
+      .getAttribute("value"),
+  );
+  assert.equal(
+    await p
+      .locator("#camp article")
+      .filter({ hasText: "Begin Stone blank" })
+      .count(),
+    0,
+  );
   await click("Begin Standardized machine part");
   await click("Finish");
   await click("Industry");

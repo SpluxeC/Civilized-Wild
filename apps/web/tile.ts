@@ -1,3 +1,4 @@
+import { stationType } from "../../packages/simulation/basics.ts";
 import {
   act,
   type Action,
@@ -182,7 +183,17 @@ export function showTile(
       action("Sleep", { type: "sleep" }, "8 hours", "Rested");
     button("Manage building", () => open("Build"));
     button("Stores", () => open("Stores"));
-    button("Craft", () => open("Craft"));
+    if (stationType(site))
+      button(
+        "Craft",
+        () => open("Craft"),
+        site.hp <= 4000
+          ? "Repair this station first"
+          : distance(site.i, frame.at) > 3
+            ? "Move closer"
+            : "",
+        site.hp <= 4000 || distance(site.i, frame.at) > 3,
+      );
   } else {
     if (c.water || c.feature)
       action(

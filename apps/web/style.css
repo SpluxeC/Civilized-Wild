@@ -448,13 +448,13 @@ footer button:first-child {
   top: 10px;
   bottom: 10px;
   width: min(420px, calc(100% - 20px));
-  background: #10231ff7;
+  background: #10231f;
   border: 1px solid #d5ae6877;
   border-radius: 12px;
   padding: 14px;
   overflow: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
   font-size: 14px;
 }
 #camp nav {
@@ -743,4 +743,154 @@ html.playing body {
     grid-template-columns: repeat(2, auto);
     max-height: calc(100dvh - 255px);
   }
+}
+
+#world #objective {
+  position: absolute;
+  left: 14px;
+  bottom: 18px;
+  max-width: 55%;
+  padding: 10px 14px;
+  color: #ffe4ac;
+  border-color: #c79754;
+  font-size: 14px;
+  text-align: left;
+}
+#world:has(#objective:not([hidden])) #readout,
+#world:has(
+    #tileActions:not([hidden]),
+    #camp:not([hidden]),
+    #plan[aria-pressed="true"]
+  )
+  #objective {
+  display: none;
+}
+#world:has(#plan[aria-pressed="true"]) #readout {
+  display: block;
+}
+#camp .campTabs {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  position: sticky;
+  top: -14px;
+  padding: 8px 0;
+  margin: 5px 0 10px;
+  background: #10231f;
+  z-index: 2;
+  border-bottom: 1px solid #bd9f6359;
+}
+#camp .campTabs nav {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  margin: 0;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+#camp .campTabs nav.expanded {
+  flex-wrap: wrap;
+}
+#world #camp .campTabs button {
+  flex: none;
+  padding: 6px 10px;
+  box-shadow: none;
+}
+#world #camp .campTabs > button {
+  background: #24423a;
+  color: #f7cc85;
+}
+#camp .statusLine {
+  font-size: 14px;
+  word-spacing: 2px;
+  color: #dfebd9;
+}
+#camp h2 {
+  margin: 4px 0;
+}
+#camp summary {
+  cursor: pointer;
+  padding: 13px 0;
+  color: #edc88b;
+}
+#camp .nextGoal {
+  background: #1c3c33;
+  border-left: 3px solid #e2b568;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+}
+#camp .nextGoal strong {
+  display: block;
+  color: #ffdd9a;
+}
+#camp .nextGoal p {
+  margin: 4px 0 0;
+}
+#camp .nextGoal button {
+  margin-top: 6px;
+}
+#camp .station {
+  display: block;
+  color: #ffdc98;
+  margin: 10px 0;
+}
+#camp #station {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 8px;
+}
+#camp article:has(.badge) {
+  display: flow-root;
+}
+#camp article b:has(.badge) {
+  display: flex;
+  align-items: center;
+}
+#camp .badge {
+  flex-shrink: 0;
+}
+@media (max-width: 890px), (pointer: coarse) {
+  #world #objective {
+    bottom: 148px;
+    max-width: calc(100% - 28px);
+    font-size: 13px;
+  }
+  #world #camp .campTabs button {
+    padding: 6px 9px;
+  }
+}
+
+#camp .campTabs nav:not(.expanded) {
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+#world #camp .campTabs nav:not(.expanded) button {
+  scroll-snap-align: start;
+  flex: 0 0 calc((100% - 23px) / 4);
+  min-width: 0;
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+@media (max-width: 365px) {
+  #world #camp .campTabs nav:not(.expanded) button {
+    flex-basis: calc((100% - 16px) / 3);
+  }
+}
+#camp .campTabs:has(.expanded) {
+  position: static;
+}
+#camp article p {
+  color: #c4d4c8;
+  font-size: 14px;
+}
+#world #camp article button {
+  box-shadow: none;
+}
+#camp article b {
+  font-size: 18px;
 }

@@ -1,3 +1,9 @@
+import {
+  basics,
+  nearbyStations,
+  stationType,
+  stationRecipes,
+} from "../../packages/simulation/basics.ts";
 import { badge, fieldPanel, bindField } from "./field.ts";
 import {
   controls as services12,
@@ -113,6 +119,40 @@ export function controls(
 ) {
   const root = document.getElementById("camp")!,
     hud = document.getElementById("vitals")!;
+  const tracker = document.getElementById("objective") as HTMLButtonElement;
+  let expanded = false,
+    station = -1,
+    muted = false;
+  function pickStation() {
+    const b = nearbyStations(frame.camp, frame.at).find((b) =>
+      b.tiles.includes(target),
+    );
+    station = b?.i ?? -1;
+  }
+  function track() {
+    const s = frame.camp,
+      { next, steps, completed } = basics(s);
+    tracker.hidden = !!book.progress() || muted || !next;
+    if (!next) return;
+    tracker.textContent =
+      completed +
+      1 +
+      " / " +
+      steps.length +
+      "  ·  " +
+      (s.work
+        ? "Finish " + title(definition(s.work.id, s.work.option).name)
+        : next.title) +
+      "  ›";
+    tracker.onclick = () => {
+      page = s.work ? "Gather" : next.tab;
+      if (page === "Build") target = -1;
+      station = -1;
+      expanded = false;
+      root.scrollTop = 0;
+      open();
+    };
+  }
   let frame: Live,
     target = -1,
     turned = false,
@@ -125,9 +165,13 @@ export function controls(
     document.getElementById("closeCamp")?.focus();
   };
   root.hidden = true;
-  document.getElementById("campOpen")!.onclick = hud.onclick = open;
+  document.getElementById("campOpen")!.onclick = hud.onclick = () => {
+    if (page === "Craft") pickStation();
+    open();
+  };
   function update(f: Live, i: number, r: boolean) {
     frame = f;
+    track();
     target = i;
     turned = r;
     const s = f.camp;
@@ -156,6 +200,8 @@ export function controls(
       at = frame.at,
       i = target < 0 ? at : target,
       scroll = root.scrollTop;
+    const { next, completed, steps } = basics(s);
+    const goal = !book.progress() && !muted ? next : undefined;
     const callbacks: (() => void)[] = [];
     const btn = (label: string, fn: () => void, active = false) =>
       '<button class="' +
@@ -178,9 +224,18 @@ export function controls(
     let html =
       '<button id="closeCamp">Close</button><small>' +
       hud.innerText.split("\n")[0] +
-      "</small><h2>Field journal</h2>" +
+      "</small><h2>" +
+      page +
+      "</h2><div class='statusLine'>" +
       hud.innerText.split("\n")[1] +
-      "<nav>";
+      '</div><div class="campTabs">' +
+      btn(expanded ? "Less" : "All", () => {
+        expanded = !expanded;
+        render();
+      }) +
+      '<nav aria-label="Camp sections" class="' +
+      (expanded ? "expanded" : "") +
+      '">';
     for (const tab of [
       "Gather",
       "Pack",
@@ -204,16 +259,46 @@ export function controls(
       html += btn(
         tab,
         () => {
+          if (tab === "Craft") pickStation();
           page = tab;
+          expanded = false;
           root.scrollTop = 0;
           render();
         },
         page === tab,
       );
     html +=
-      '</nav><div id="feedback" role="status">' +
+      '</nav></div><div id="feedback" role="status">' +
       (frame.error ? "Action blocked" : "") +
       "</div>";
+    if (
+      goal &&
+      !s.work &&
+      page !== "Guide" &&
+      page !== "Save" &&
+      page !== "Index" &&
+      (page !== "Craft" || station === -1)
+    ) {
+      const here = goal.tab === page && (page !== "Craft" || station === -1);
+      html +=
+        '<section class="nextGoal"><strong>' +
+        (completed + 1) +
+        " / " +
+        steps.length +
+        " · " +
+        goal.title +
+        "</strong>" +
+        (here
+          ? "<p>" + goal.hint + "</p>"
+          : btn("Go to " + goal.tab, () => {
+              page = goal.tab;
+              if (page === "Build") target = -1;
+              station = -1;
+              root.scrollTop = 0;
+              render();
+            })) +
+        "</section>";
+    }
     if (s.work && page !== "Guide" && page !== "Save") {
       const w = s.work;
       html += row(
@@ -228,7 +313,6 @@ export function controls(
       const missing = j.requires.filter((t) => !s.known.includes(t));
       const cost = list(j.cost);
       const notes = [
-        j.kind === "technologies" ? j.id : "",
         j.id === "P-K1"
           ? "Observe a resource first"
           : j.id === "P-A3"
@@ -251,10 +335,15 @@ export function controls(
                 Math.ceil(j.minutes / 30) +
                 " plus transmission losses"
               : "",
-        j.station !== "hand" ? title(j.station) : "",
+        !["hand", "field_or_hand", "field_site"].includes(j.station) &&
+        page !== "Craft"
+          ? title(j.station)
+          : "",
         j.minutes + " min",
         extra,
-        missing.length ? "Requires " + missing.join(", ") : "",
+        missing.length
+          ? "Study " + missing.map((t) => title(definition(t).name)).join(", ")
+          : "",
       ]
         .filter(Boolean)
         .join(" · ");
@@ -295,6 +384,26 @@ export function controls(
     if (page === "Index") html += fieldPanel;
     else if (page === "Guide") {
       const g = book.progress();
+      if (!g && !s.approved) {
+        html +=
+          '<section class="nextGoal"><strong>First camp · ' +
+          completed +
+          " / " +
+          steps.length +
+          "</strong><ol>" +
+          steps
+            .map((t) => "<li>" + (t.done ? "✓ " : "") + t.title + "</li>")
+            .join("") +
+          "</ol>" +
+          (next
+            ? btn(muted ? "Show objectives" : "Hide objectives", () => {
+                muted = !muted;
+                track();
+                render();
+              })
+            : "First camp complete. Open Age to plan your next steps.") +
+          "</section>";
+      }
       if (g)
         html += row(
           "Lesson " + g.step + " of " + g.total,
@@ -364,12 +473,14 @@ export function controls(
             frame.cells.find((c) => c.feature && distance(c.i, at) <= 3)?.i ??
             i,
         });
-      html +=
-        "<p>Within three tiles. Begin a task, then choose Finish. Time advances through work, travel and rest. Eat and drink in Pack. Observe a nearby tree for tracks.</p>";
+
       const options = frame.cells
         .filter((c) => c.visible && distance(c.i, at) <= 3)
         .sort((a, b) => Number(b.i === i) - Number(a.i === i));
       const shown = new Set<string>();
+      let later = "",
+        first = "",
+        rest = "";
       for (const c of options) {
         for (const id of sources(c)) {
           if (!left(s, c.i, id) || shown.has(id)) continue;
@@ -387,21 +498,21 @@ export function controls(
           if (job.era === "Iron" && !s.iron) continue;
           if (job.era === "Bronze" && !s.bronze) continue;
           if (job.era === "Neolithic" && !s.approved) continue;
-          html +=
-            project(
-              job,
-              c.i,
-              list(job.output) +
-                " • " +
-                x(c.i) +
-                ", " +
-                z(c.i) +
-                " · " +
-                left(s, c.i, id) +
-                (id === "hunt_game" ? " deer" : " batches"),
-            ) + tracks;
+          const card = project(job, c.i, list(job.output)) + tracks;
+          if (id === goal?.id) first = card;
+          else if (job.requires.some((t) => !s.known.includes(t)))
+            later += card;
+          else rest += card;
         }
       }
+      html +=
+        first +
+        rest +
+        (later
+          ? "<details><summary>Requires research</summary>" +
+            later +
+            "</details>"
+          : "");
     } else if (page === "Pack") {
       html +=
         "<p>" +
@@ -1563,27 +1674,66 @@ export function controls(
           "<p>" +
           s.known.length +
           (s.digital
-            ? " / 360 studied · "
+            ? " / 360 studied"
             : s.mechanized
-              ? " / 320 studied · "
+              ? " / 320 studied"
               : s.industrial
-                ? " / 280 studied · "
+                ? " / 280 studied"
                 : s.renaissance
-                  ? " / 240 studied · "
+                  ? " / 240 studied"
                   : s.medieval
-                    ? " / 200 studied · "
+                    ? " / 200 studied"
                     : s.iron
-                      ? " / 160 studied · "
+                      ? " / 160 studied"
                       : s.bronze
-                        ? " / 120 studied · "
+                        ? " / 120 studied"
                         : s.approved
-                          ? " / 80 studied · "
-                          : " / 40 studied · ") +
-          s.known.join(", ") +
+                          ? " / 80 studied"
+                          : " / 40 studied") +
+          (s.known.length
+            ? "<details><summary>Completed studies</summary>" +
+              s.known.map((id) => title(definition(id).name)).join(", ") +
+              "</details>"
+            : "") +
           "</p>";
       const available = (j: Project) =>
         Number(j.requires.every((t) => s.known.includes(t)));
-      for (const j of jobs
+      let catalog = jobs,
+        site = i;
+      if (page === "Craft") {
+        const nearby = nearbyStations(s, at);
+        const selected = nearby.find((b) => b.i === station);
+        if (!selected) station = -1;
+        site = selected?.i ?? at;
+        catalog = stationRecipes(selected ?? "hand");
+        html +=
+          '<label class="station">Work at<select id="station"><option value="-1">Hand crafting</option>' +
+          nearby
+            .map(
+              (b) =>
+                '<option value="' +
+                b.i +
+                '" data-type="' +
+                stationType(b) +
+                '" ' +
+                (station === b.i ? "selected" : "") +
+                ">" +
+                title(definition(stationType(b)!).name) +
+                " · " +
+                x(b.i) +
+                ", " +
+                z(b.i) +
+                "</option>",
+            )
+            .join("") +
+          "</select></label>";
+        if (!nearby.length && !goal)
+          html +=
+            "<p>Move within three tiles of a working station to use it.</p>";
+      }
+      let locked = "",
+        shown = 0;
+      for (const j of catalog
         .filter(
           (j) =>
             j.kind === kind &&
@@ -1597,22 +1747,54 @@ export function controls(
             (j.era !== "Bronze" || s.bronze) &&
             !s.known.includes(j.id),
         )
-        .sort((a, b) => available(b) - available(a)))
-        html += project(
+        .sort(
+          (a, b) =>
+            Number(b.id === goal?.id) - Number(a.id === goal?.id) ||
+            available(b) - available(a),
+        )) {
+        const card = project(
           j,
-          i,
+          site,
           page === "Build"
             ? suitable(s, frame, i, j, turned)
               ? "Clear"
               : "Blocked"
             : list(j.output),
         );
+        if (available(j)) {
+          html += card;
+          shown++;
+        } else locked += card;
+      }
+      if (!shown && page === "Craft")
+        html +=
+          "<p>No recipes unlocked here yet. Check Study for the skills you need.</p>";
+      if (locked)
+        html +=
+          "<details><summary>Requires research</summary>" +
+          locked +
+          "</details>";
     }
     const focused = root.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset.c
       : undefined;
     root.innerHTML = html;
     bindField(root);
+    const nav = root.querySelector("nav")!;
+    const active = nav.querySelector<HTMLElement>(".primary");
+    if (
+      active &&
+      !expanded &&
+      active.offsetLeft + active.offsetWidth > nav.clientWidth
+    )
+      nav.scrollLeft = active.offsetLeft - 1;
+    const choice = root.querySelector<HTMLSelectElement>("#station");
+    if (choice)
+      choice.onchange = () => {
+        station = Number(choice.value);
+        root.scrollTop = 0;
+        render();
+      };
     if (focused !== undefined)
       root
         .querySelector<HTMLElement>('[data-c="' + focused + '"]')
@@ -1639,7 +1821,7 @@ export function controls(
       if (e.repeat || !frame) return;
       if (e.key === "Tab" && !root.hidden) {
         const focusable = root.querySelectorAll<HTMLElement>(
-          "button:enabled,select,input",
+          "button:enabled,select,input,summary",
         );
         const first = focusable[0],
           last = focusable[focusable.length - 1];
@@ -1672,6 +1854,7 @@ export function controls(
   return {
     open,
     show: (tab: string) => {
+      if (tab === "Craft") pickStation();
       page = tab;
       root.scrollTop = 0;
       open();
