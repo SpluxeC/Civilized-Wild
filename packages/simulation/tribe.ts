@@ -1,3 +1,4 @@
+import { governance } from "./governance.ts";
 import { economy, worker, type Raw } from "./work.ts";
 import { community, personality } from "./social.ts";
 import { adjacent, blocked, size, supply, type Cell } from "./world.ts";
@@ -68,6 +69,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
   );
   const camp = economy(people);
   const society = community(people);
+  const council = governance(people, camp.stock, society.record);
   const sources = new Map<number, Source>();
   for (const c of cells.values()) {
     const f = c.feature;
@@ -158,9 +160,14 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       Math.min(p.water, p.food) < 62
     )
       return false;
-    for (const kind of camp.choices(p)) {
+    const office = council.office;
+    const supervisor =
+      office?.form === "Chief" && office.leader !== p.name
+        ? office.leader
+        : undefined;
+    for (const kind of camp.choices(p, council.policy, supervisor)) {
       if (kind === "cord" || kind === "tool") {
-        camp.start(p, kind);
+        camp.start(p, kind, supervisor);
         begin(
           p,
           kind === "cord" ? "Twisting cord" : "Knapping a tool",
@@ -169,7 +176,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       } else {
         const trip = find(p, kind);
         if (!trip || trip.path.length > 12) continue;
-        camp.start(p, kind);
+        camp.start(p, kind, supervisor);
         begin(p, "Going to work", 0, trip.path, trip.source);
       }
       return true;
@@ -303,12 +310,14 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     }
     for (const p of people) update(p);
     if (minute % 5 === 0) society.talk(minute);
+    council.tick(minute);
   }
   return {
     people,
     sources,
     society,
     camp,
+    council,
     tick,
     get minute() {
       return minute;
