@@ -708,3 +708,39 @@ footer button:first-child {
     visibility: hidden;
   }
 }
+
+/* Only the play surface owns the viewport. Setup and saved worlds can scroll. */
+html.playing,
+html.playing body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+}
+html.playing body {
+  position: fixed;
+  inset: 0;
+}
+#world,
+#land,
+#portrait {
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#world button {
+  touch-action: manipulation;
+}
+#world #camp input,
+#world #camp select {
+  font-size: 16px;
+}
+#tools {
+  overscroll-behavior: contain;
+}
+@media (pointer: coarse), (max-width: 720px) {
+  #world #tools {
+    grid-template-columns: repeat(2, auto);
+    max-height: calc(100dvh - 255px);
+  }
+}

@@ -340,7 +340,7 @@ export function controls(
         );
       html += row(
         "Controls",
-        "Move with the stick, arrow keys or WASD. Tap or click a tile for actions. Shift-click to walk directly. Q and E turn the view. R centers it. C opens camp, I opens Pack and Escape closes the journal. Use Tab and Enter to choose an action.",
+        "Move with the stick, arrow keys or WASD. Tap or click a tile for actions. Shift-click to walk directly. Pinch the map or use the mouse wheel to zoom. Q and E turn the view. Center or R resets the view. C opens camp, I opens Pack and Escape closes the journal. Use Tab and Enter to choose an action.",
       );
     } else if (page === "Save") {
       html += row(

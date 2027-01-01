@@ -1,3 +1,4 @@
+import { bindGestures } from "./gestures.ts";
 import { showTile, terrainName } from "./tile.ts";
 import { fork, persist, download, type Load } from "./vault.ts";
 import type { Checkpoint } from "../../packages/simulation/checkpoint.ts";
@@ -277,7 +278,7 @@ export async function launch(save?: Load, guided = false) {
     let stick = [0, 0];
     const say = (text: string) => (el("readout").textContent = text);
     const help = touch
-      ? "Tap a tile for actions • Use the stick to walk"
+      ? "Tap a tile • Pinch to zoom • Stick to walk"
       : "Click a tile for actions • WASD or Shift-click to walk • Q/E turn";
     let design = "lean_to";
     const planSteps = lessons(tile(61, 22));
@@ -869,6 +870,12 @@ export async function launch(save?: Load, guided = false) {
     delete panel.dataset.metrics;
     el("setup").hidden = true;
     panel.hidden = false;
+    document.documentElement.classList.add("playing");
+    signal.addEventListener(
+      "abort",
+      () => document.documentElement.classList.remove("playing"),
+      { once: true },
+    );
 
     say(help);
     el("saveNotice").hidden = true;
@@ -898,12 +905,11 @@ export async function launch(save?: Load, guided = false) {
     const turn = (q: number) => {
       quarter = (quarter + q + 4) % 4;
     };
-    const adjust = (by: number) =>
-      (targetZoom = Math.min(2.4, Math.max(0.55, targetZoom + by)));
+    const setZoom = (value: number) => {
+      targetZoom = Math.min(2.4, Math.max(0.55, value));
+    };
     el("turn").onclick = () => turn(1);
     el("resetView").onclick = reset;
-    el("plus").onclick = () => adjust(-0.2);
-    el("minus").onclick = () => adjust(0.2);
     el("mode").onclick = () => {
       hideActions();
       free = !free;
@@ -954,7 +960,7 @@ export async function launch(save?: Load, guided = false) {
     canvas.oncontextmenu = (e) => e.preventDefault();
     canvas.onwheel = (e) => {
       e.preventDefault();
-      adjust(Math.sign(e.deltaY) * 0.15);
+      setZoom(targetZoom + Math.sign(e.deltaY) * 0.15);
     };
     function hitTile(
       node: import("@babylonjs/core/node").Node | null,
@@ -965,7 +971,7 @@ export async function launch(save?: Load, guided = false) {
         node = node.parent;
       }
     }
-    canvas.onpointerdown = (e) => {
+    const selectTile = (e: PointerEvent) => {
       if (journal.active() || closing || e.button === 1) return;
       hideActions();
       path = [];
@@ -990,6 +996,9 @@ export async function launch(save?: Load, guided = false) {
         path = route(cells, state.at, i);
       else menu();
     };
+    bindGestures(panel, canvas, signal, selectTile, (ratio) => {
+      if (!closing && !journal.active()) setZoom(targetZoom * ratio);
+    });
     const pad = el("stick");
     pad.onpointerdown = (e) => {
       if (!touch) return;
@@ -1131,6 +1140,9 @@ export async function launch(save?: Load, guided = false) {
       cam.beta = 0.88;
       cam.radius = 80;
       zoom += (targetZoom - zoom) * (reduce ? 1 : Math.min(1, dt * 10));
+      const magnification = (1 / zoom).toFixed(2);
+      if (panel.dataset.zoom !== magnification)
+        panel.dataset.zoom = magnification;
       const h = zoom * (innerWidth < 720 ? 10 : 8.5);
       cam.orthoTop = h;
       cam.orthoBottom = -h;
