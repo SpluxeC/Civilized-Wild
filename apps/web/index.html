@@ -10,11 +10,14 @@
     <main>
       <section id="title">
         <img src="./stacked-gold.svg" alt="Civilized Wild" />
-        <p>Find food, shape tools and build a home.</p>
-        <button id="quick">Play now</button>
-        <button id="resume">Saved worlds</button>
+        <p>Watch a new society take root.</p>
+        <a id="observe" href="?mode=observer"
+          >Explore 2.0 <span>R1 preview</span></a
+        >
+        <button id="quick">Play classic</button>
+        <button id="resume">Classic saves</button>
         <dialog id="library" aria-labelledby="savesHeading">
-          <h2 id="savesHeading">Saved worlds</h2>
+          <h2 id="savesHeading">Classic saves</h2>
           <p>
             Saves stay in this browser. Export a copy before clearing site data.
           </p>
@@ -73,6 +76,6 @@
         </footer>
       </section>
     </main>
-    <script type="module" src="/main.ts"></script>
+    <script type="module" src="/boot.ts"></script>
   </body>
 </html>

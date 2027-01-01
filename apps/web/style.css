@@ -896,7 +896,15 @@ html.playing body {
 }
 
 /* Keep the valley visible. Only the current task and navigation stay on screen. */
-#title #quick {
+#title #observe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 85%;
+  margin: 0 auto 8px;
+  font-weight: 700;
+  text-decoration: none;
   background: #f7c881;
   color: #16251d;
   font-size: 19px;
@@ -1170,4 +1178,17 @@ html.playing body {
   #resources .badge {
     zoom: 0.55;
   }
+}
+#observe span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-left: 1px solid #594a2f88;
+  padding-left: 12px;
+}
+#title #quick,
+#title #resume {
+  width: 41.8%;
+  padding-inline: 3px;
+  font-size: 14px;
 }

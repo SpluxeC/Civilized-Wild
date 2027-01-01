@@ -1,11 +1,19 @@
 # Civilized Wild
 
-A peaceful civilization survival sandbox for desktop and portrait mobile browsers.
+## Civilized Wild 2.0 · R1
+
+Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents use idle animations. Selecting a resident only moves the camera. NPC survival and work are future phases.
+
+Drag the landscape, pinch or scroll to zoom, and tap the minimap to jump. Tap a person or tile to inspect it. Choose **5 residents** to focus on an individual. On desktop, use WASD or arrows to pan, Q/E or right drag to turn, and Home or R to return to Alder Bend. The camera stays within the valley. Add `&seed=42` to explore a different layout.
+
+The preview does not read or write Classic saves. Exit with × and choose **Play classic** or **Classic saves** to use the original game.
+
+## Classic
 
 
 ## Your first camp
 
-Choose **Play now** and tap **Pick berries** on the map. Your character walks over and collects food until you tap **Stop**. Collect at least two stones for the study and recipe. Follow the gold markers to get water, gather stone, study it, shape a stone blank and build a work area. Each marker completes a real job using the usual time and materials. You can explore at any point.
+Choose **Play classic** and tap **Pick berries** on the map. Your character walks over and collects food until you tap **Stop**. Collect at least two stones for the study and recipe. Follow the gold markers to get water, gather stone, study it, shape a stone blank and build a work area. Each marker completes a real job using the usual time and materials. You can explore at any point.
 
 Tap a gathering objective to open the resource tile. Other objectives open their Camp section. **Camp → All → Guide** shows your checklist and lets you hide it for the session. Open **☰** for the map, stats, camera, building preview and exit. For custom settings or the longer walkthrough, choose **More ways to play** on the title screen.
 
