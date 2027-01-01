@@ -5,6 +5,8 @@ A peaceful civilization survival sandbox for desktop and portrait mobile browser
 
 ## Walking and tile actions
 
+Spread two fingers on the map to zoom in or pinch them together to zoom out. Center restores the default view. Scroll inside Camp or the tile menu with one finger.
+
 Tap or click a visible tile, resource or building. The gold highlight marks the selection. Choose **Walk here** for clear terrain or **Walk closer** for an obstacle. When you arrive the menu opens again. The stick, arrow keys or WASD take over immediately after the current step. Shift-click a clear destination to skip the menu on desktop.
 
 Choose a task within three tiles and select **Finish** to collect its output. The panel shows time, remaining batches and missing requirements. Try tapping the rock above and left of your founder on the default seed, then choose **Loose stone** and **Finish loose stone**. Use **Build here** on open ground to choose a blueprint. Select **×** or press Escape to close the panel. In placement preview, taps still position the footprint.
@@ -207,7 +209,7 @@ Select **New world**, enter an integer seed from 1 through 4294967295, and choos
 | Walk | WASD, arrows, Shift-click or Walk here | Drag the stick or tap and choose Walk here |
 | Tile actions | Click or right-click | Tap |
 | Pan without walking | Switch Follow to Free, then use movement keys | Free, then use the stick |
-| Rotate and zoom | Q/E and wheel | 90° and +/− |
+| Rotate and zoom | Q/E and wheel | 90° and two-finger pinch |
 | Restore follow camera | R or Center | Center |
 | Check a site | Shelter preview, select a tile, Rotate | Same controls |
 

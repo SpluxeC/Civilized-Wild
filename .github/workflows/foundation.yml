@@ -28,6 +28,7 @@ jobs:
           PRIVATE_PROBE: CW_SECRET_PROBE_657191
       - run: node tools/browser.mjs
       - run: node tools/valley.mjs
+      - run: node tools/pinch.mjs
       - run: node tools/release.mjs
       - run: node tools/bronze.mjs
       - run: node tools/iron.mjs
@@ -73,6 +74,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify published game in Chromium
-        run: node tools/live.mjs "$PAGES_URL"
+        run: |
+          node tools/live.mjs "$PAGES_URL"
+          node tools/pinch.mjs "$PAGES_URL"
         env:
           PAGES_URL: ${{ steps.publish.outputs.page_url }}
