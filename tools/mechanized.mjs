@@ -82,11 +82,13 @@ try {
   await click("Enter the Mechanized Age");
   await p.getByText(/Mechanized entry complete/).waitFor();
   await p.keyboard.press("Escape");
+  await p.click("#menu");
   await p.click("#exit");
   await p.locator("#title:visible").waitFor();
   await p.reload();
   await p.click("#resume");
   await p.locator("#slots button").first().click();
+  await p.click("#menu");
   await p.getByText("Mechanized · 3", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(

@@ -61,6 +61,7 @@ async function inspect(p, action) {
   }, action);
 }
 await p.goto(url);
+await p.tap("#starts summary");
 await p.tap("#learn");
 await p.getByText("Lesson 1 of 146", { exact: true }).waitFor();
 if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/A5-390.png" });
@@ -146,6 +147,7 @@ await p.waitForFunction(() => document.querySelector("#world").dataset.profile);
 await p.waitForTimeout(3500);
 console.log("Neolithic", await p.getAttribute("#world", "data-profile"));
 if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/neolithic.png" });
+await p.click("#menu");
 await p.click("#exit");
 await p.click("#resume");
 await p.waitForFunction(

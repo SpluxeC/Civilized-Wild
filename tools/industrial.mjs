@@ -61,11 +61,13 @@ try {
   await click("Enter the Industrial Age");
   await p.getByText(/Industrial entry complete/).waitFor();
   await p.keyboard.press("Escape");
+  await p.click("#menu");
   await p.click("#exit");
   await p.locator("#title:visible").waitFor();
   await p.reload();
   await p.click("#resume");
   await p.locator("#slots button").first().click();
+  await p.click("#menu");
   await p.getByText("Industrial · 1", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(

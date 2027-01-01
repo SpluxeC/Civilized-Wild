@@ -27,6 +27,7 @@ try {
     );
   await p.goto(process.argv[2] || "https://localhost/");
   const tap = (selector) => p.locator(selector).tap();
+  await tap("#starts summary");
   await tap("#new");
   await tap("#play");
   await p.waitForFunction(
@@ -80,6 +81,7 @@ try {
   await pinch(20, 125);
   await zoom(1 / 0.55);
   await check();
+  await tap("#menu");
   await tap("#resetView");
   await zoom(1);
   await touch("touchStart", [160, 400]);
@@ -113,6 +115,7 @@ try {
   await touch("touchEnd");
   await check();
   await zoom(1);
+  await tap("#menu");
   await tap("#exit");
   await p.locator("#title").waitFor();
   assert.equal(

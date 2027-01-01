@@ -99,3 +99,30 @@ test("upgraded dockyards retain their own recipes and add merchant ships", () =>
     new Set(["shipyard_upgrade", "dockyard"]),
   );
 });
+
+test("map shortcuts require the next objective, a valid site and current revision", () => {
+  const play = session(21, 0);
+  const first = play({ type: "new", revision: 0 });
+  const cmd = {
+    type: "starter",
+    id: "forage",
+    i: first.at - 130,
+    revision: first.revision,
+  };
+  for (const invalid of [
+    { ...cmd, id: "loose_stone", i: first.at + 257 },
+    { ...cmd, i: first.at - 254 },
+  ]) {
+    const rejected = play(invalid);
+    assert.ok(rejected.error);
+    assert.equal(rejected.revision, first.revision);
+    assert.deepEqual(rejected.camp, first.camp);
+  }
+  const done = play(cmd);
+  assert.equal(done.error, "");
+  assert.equal(basics(done.camp).completed, 1);
+  assert.equal(done.revision, first.revision + 1);
+  const repeat = play(cmd);
+  assert.ok(repeat.error);
+  assert.deepEqual(repeat.camp, done.camp);
+});

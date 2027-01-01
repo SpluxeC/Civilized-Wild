@@ -38,6 +38,7 @@ for (const [width, height] of [
       Object.defineProperty(navigator, "maxTouchPoints", { get: () => 1 }),
     );
   await p.goto("https://localhost/Civilized-Wild/");
+  await p.click("#starts summary");
   await p.click("#new");
   await p.selectOption("#detail", { index: width === 390 ? 1 : 0 });
   await p.click("#play");
@@ -111,11 +112,14 @@ for (const [width, height] of [
   await p.click("#closeCamp");
   if (process.env.CAPTURE)
     await p.screenshot({ path: "/tmp/world" + width + ".png" });
+  await p.click("#menu");
   await p.click("#plan");
   assert.match(await p.innerText("#readout"), /2 × 2 shelter/);
   await p.click("#rotate");
-  await p.click("#plan");
+  await p.click("#endPlan");
+  await p.click("#menu");
   await p.click("#turn");
+  await p.click("#menu");
   await p.click("#resetView");
   if (width === 390) {
     await p.mouse.click(195, 405);
@@ -166,6 +170,7 @@ for (const [width, height] of [
   await p.mouse.up();
   await p.keyboard.up("d");
   console.log("moved", width, await at());
+  await p.click("#menu");
   await p.click("#exit");
 }
 await b.close();
