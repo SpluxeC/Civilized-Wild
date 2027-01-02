@@ -55,7 +55,7 @@ export async function openValley(seed: number) {
  <div id="options"></div>
  <button id="defer">Ask later</button><button id="closePlans">Close</button>
  </dialog>
- <section id="siting" hidden><strong id="where"></strong><div id="hint"></div>
+ <section id="siting" hidden><strong id="where"></strong><div id="siteHint"></div>
  <button id="cancelSite">Back</button><button id="confirmSite">Build here</button></section>
  <button id="decision" hidden></button>
  <dialog id="vote" aria-labelledby="proposal">
@@ -368,7 +368,7 @@ export async function openValley(seed: number) {
     plot = reason ? undefined : at;
     confirmSite.disabled = !!reason;
     el("where").textContent = plans[placing].name + " · " + costText(placing);
-    el("hint").textContent =
+    el("siteHint").textContent =
       reason || "Tap a green square to move the preview.";
     structuresView.preview(placing, plot);
   }
@@ -384,7 +384,7 @@ export async function openValley(seed: number) {
     if (!placing || plot === undefined) return;
     const error = works.approve(placing, plot);
     if (error) {
-      el("hint").textContent = error;
+      el("siteHint").textContent = error;
       return;
     }
     endPlacement();
@@ -439,14 +439,20 @@ export async function openValley(seed: number) {
         const first = works.plots.find((i) => !works.problem(i));
         pickSite(first ?? -1);
         if (first === undefined)
-          el("hint").textContent = "No clear sites. Try again later.";
+          el("siteHint").textContent = "No clear sites. Try again later.";
       };
       options.append(button);
     }
     menu.showModal();
   };
+  let completed = 0;
   function display() {
     structuresView.draw();
+    if (works.done.size > completed) {
+      completed = works.done.size;
+      if (!selected && roster.hidden)
+        message(plans[[...works.done.values()].at(-1)!].name + " complete");
+    }
     project.hidden = !works.offer || works.auto;
     if (works.offer)
       project.textContent = works.offer.person.name + " can build ›";

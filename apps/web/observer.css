@@ -429,7 +429,7 @@
   width: min(355px, 94vw);
   font-size: 14px;
 }
-#hint {
+#siteHint {
   margin: 6px 0 10px;
   color: #c1eac8;
 }

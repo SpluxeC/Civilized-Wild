@@ -228,6 +228,12 @@ try {
       assert.ok(await p.isDisabled("#confirmSite"));
       await p.click("#cancelSite");
       await p.locator("#options button:enabled").first().click();
+      // Select a different open tile above camp and check that the controls stay clear.
+      await p.mouse.click(width / 2 - 54, height / 2 - 154);
+      assert.ok(await p.isEnabled("#confirmSite"));
+      const hint = await p.locator("#siteHint").boundingBox();
+      const confirm = await p.locator("#confirmSite").boundingBox();
+      assert.ok(hint.y + hint.height <= confirm.y);
       if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/site390.png" });
       await p.click("#confirmSite");
     } else {
