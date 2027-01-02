@@ -38,7 +38,7 @@ export async function openValley(seed: number) {
   let sim = world.towns[0],
     people = sim.people;
   let models: Awaited<ReturnType<typeof resident>>[];
-  let refreshSources: () => void;
+  let refreshSources: (front?: number) => void;
   let selected: Person | undefined,
     follow = false;
   const slots = new Map<Person, number>();
@@ -337,7 +337,12 @@ export async function openValley(seed: number) {
     details = false;
     card.disabled = false;
     follow = track;
-    if (track) view.span = 12;
+    if (track)
+      view.span =
+        world.war.plan?.raiders.includes(person) ||
+        world.war.plan?.guards.includes(person)
+          ? 19
+          : 12;
     info.hidden = false;
     display();
   }
@@ -1036,7 +1041,9 @@ export async function openValley(seed: number) {
     });
     if (advanced) {
       display();
-      refreshSources();
+      refreshSources(
+        world.war.plan?.phase === "Battle" ? world.war.front : undefined,
+      );
     }
     if (follow && selected?.health) {
       const pos = positions(selected);

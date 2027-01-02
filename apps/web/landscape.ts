@@ -38,6 +38,8 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
   }
   const harvestable = new Map<Matrix, Cell>();
   const visibility: (() => void)[] = [];
+  const trees: ((front?: number) => void)[] = [];
+  let previousFront: number | undefined;
   const props = new Map<string, Map<string, Matrix[]>>();
   for (const [key, list] of chunks) {
     const mesh = new Mesh("ground", scene),
@@ -79,6 +81,8 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
             ),
           );
         if (
+          f === "oak" ||
+          f === "pine" ||
           f === "food" ||
           f === "spring" ||
           f === "wood" ||
@@ -166,22 +170,35 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
             const cell = harvestable.get(matrix);
             if (!cell) return;
             let hidden = false;
-            visibility.push(() => {
-              if (hidden === !!cell.depleted) return;
-              hidden = !!cell.depleted;
+            const tree = cell.feature === "oak" || cell.feature === "pine";
+            const update = (front?: number) => {
+              const hide = tree
+                ? front !== undefined &&
+                  Math.hypot(x(cell.i) - x(front), z(cell.i) - z(front)) <= 3
+                : !!cell.depleted;
+              if (hidden === hide) return;
+              hidden = hide;
               group.thinInstanceSetMatrixAt(
                 index,
                 hidden ? Matrix.Translation(0, -1000, 0) : matrix,
                 true,
               );
-            });
+            };
+            if (tree) trees.push(update);
+            else visibility.push(update);
           });
         group.freezeWorldMatrix();
       }
       source.setEnabled(false);
     }),
   );
-  return () => visibility.forEach((update) => update());
+  return (front?: number) => {
+    visibility.forEach((update) => update());
+    if (previousFront !== front) {
+      trees.forEach((update) => update(front));
+      previousFront = front;
+    }
+  };
 }
 export async function childModel(scene: Scene) {
   const mesh = (await ImportMeshAsync("./camp/child.glb", scene)).meshes[0]!;
