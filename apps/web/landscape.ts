@@ -38,6 +38,8 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
   }
   const harvestable = new Map<Matrix, Cell>();
   const visibility: (() => void)[] = [];
+  const trees: ((front?: number) => void)[] = [];
+  let previousFront: number | undefined;
   const props = new Map<string, Map<string, Matrix[]>>();
   for (const [key, list] of chunks) {
     const mesh = new Mesh("ground", scene),
@@ -79,6 +81,8 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
             ),
           );
         if (
+          f === "oak" ||
+          f === "pine" ||
           f === "food" ||
           f === "spring" ||
           f === "wood" ||
@@ -166,22 +170,35 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
             const cell = harvestable.get(matrix);
             if (!cell) return;
             let hidden = false;
-            visibility.push(() => {
-              if (hidden === !!cell.depleted) return;
-              hidden = !!cell.depleted;
+            const tree = cell.feature === "oak" || cell.feature === "pine";
+            const update = (front?: number) => {
+              const hide = tree
+                ? front !== undefined &&
+                  Math.hypot(x(cell.i) - x(front), z(cell.i) - z(front)) <= 3
+                : !!cell.depleted;
+              if (hidden === hide) return;
+              hidden = hide;
               group.thinInstanceSetMatrixAt(
                 index,
                 hidden ? Matrix.Translation(0, -1000, 0) : matrix,
                 true,
               );
-            });
+            };
+            if (tree) trees.push(update);
+            else visibility.push(update);
           });
         group.freezeWorldMatrix();
       }
       source.setEnabled(false);
     }),
   );
-  return () => visibility.forEach((update) => update());
+  return (front?: number) => {
+    visibility.forEach((update) => update());
+    if (previousFront !== front) {
+      trees.forEach((update) => update(front));
+      previousFront = front;
+    }
+  };
 }
 export async function childModel(scene: Scene) {
   const mesh = (await ImportMeshAsync("./camp/child.glb", scene)).meshes[0]!;
@@ -255,7 +272,14 @@ export async function resident(
       cells: Map<number, Cell>,
       fraction: number,
       speed: number,
+      side?: "raid" | "guard",
     ) {
+      material.emissiveColor.set(
+        side === "raid" ? 1 : side ? 0.1 : 0,
+        side === "raid" ? 0.2 : side ? 0.9 : 0,
+        side === "raid" ? 0.06 : side ? 0.9 : 0,
+      );
+      material.alpha = side ? 0.9 : 0.48;
       const young = p.life.age < 18;
       child.setEnabled(young);
       root.setEnabled(!young);
@@ -270,7 +294,7 @@ export async function resident(
         idle!.speedRatio = walk!.speedRatio = 0;
         return;
       }
-      shade.scaling.x = 1;
+      shade.scaling.x = side ? 1.6 : 1;
       shade.setEnabled(p.health > 0);
       if (!p.health) return;
       const from = center(cells.get(p.at)!);
@@ -296,6 +320,20 @@ export async function resident(
       if (face !== undefined) {
         const angle = Math.atan2(x(face) - x(p.at), z(face) - z(p.at));
         root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), angle);
+        if (p.action === "Fighting") {
+          const pulse = Math.max(
+            0,
+            Math.sin(
+              ((p.remaining - fraction) * Math.PI) / 5 +
+                (side === "raid" ? 0 : Math.PI),
+            ),
+          );
+          root.position.x += 0.72 * pulse * Math.sin(angle);
+          root.position.z += 0.72 * pulse * Math.cos(angle);
+          root.rotationQuaternion.multiplyInPlace(
+            Quaternion.RotationAxis(Vector3.Right(), 0.18 * pulse),
+          );
+        }
       }
       shade.position.copyFrom(root.position);
       shade.position.y += 0.035;
