@@ -68,6 +68,8 @@ test("automatic invasion walks both ways, resolves three rounds, reconciles supp
   for (const t of w.towns)
     for (const k of ["food", "water"] as const)
       assert.equal(t.camp.stock[k], t.camp.delivered[k] - t.camp.used[k]);
+  assert.equal(w.control.pending?.kind, "Occupation");
+  w.control.resolve(w.control.pending!, false);
   for (let i = 0; i < 5 * day && w.war.owner; i++) w.tick();
   assert.equal(w.war.owner, undefined);
   assert.equal(w.war.front, undefined);

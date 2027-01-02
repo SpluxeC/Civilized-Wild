@@ -46,7 +46,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R10</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R11</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -56,6 +56,13 @@ export async function openValley(seed: number) {
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
  <button id="moveNotice" hidden></button>
+ <button id="claimNotice" hidden></button>
+ <dialog id="claim" aria-labelledby="claimTitle">
+ <small>Settlement control · Paused</small><h2 id="claimTitle"></h2>
+ <p id="claimDetails"></p><p id="claimTime"></p>
+ <button id="allowClaim"></button> <button id="blockClaim"></button>
+ <button id="watchClaim">Keep watching</button>
+ </dialog>
  <button id="raidNotice" hidden></button>
  <dialog id="invasion" aria-labelledby="raidTitle">
  <small>Valley trail · Paused</small><h2 id="raidTitle"></h2>
@@ -92,7 +99,7 @@ export async function openValley(seed: number) {
  <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
  <button id="later">Keep watching</button>
  </dialog>
- <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="conflict" hidden><summary id="trailStatus"></summary><div id="warLog"></div></details><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
+ <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="control" hidden><summary id="controlTitle"></summary><p id="controlDetails"></p><div id="controlLog"></div></details><details id="conflict" hidden><summary id="trailStatus"></summary><div id="warLog"></div></details><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -266,6 +273,14 @@ export async function openValley(seed: number) {
       ctx.beginPath();
       ctx.arc(x(t.start) + 0.5, size - z(t.start) - 0.5, 4, 0, Math.PI * 2);
       ctx.fill();
+      const rule = world.control.rule;
+      if (rule?.subject === t) {
+        ctx.strokeStyle = rule.ruler === world.towns[0] ? "#ffcc67" : "#68eae1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x(t.start) + 0.5, size - z(t.start) - 0.5, 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     });
     ctx.fillStyle = "#fff1bc";
     for (const p of world.records)
@@ -649,6 +664,86 @@ export async function openValley(seed: number) {
         message(lastWar);
     }
   }
+  const { control } = world,
+    claim = el("claim") as HTMLDialogElement,
+    claimNotice = el("claimNotice");
+  claimNotice.onclick = () => {
+    const proposal = control.pending;
+    if (!proposal) return;
+    const { kind, ruler, subject } = proposal;
+    const occupy = kind === "Occupation",
+      free = kind === "Independence";
+    el("claimTitle").textContent = free
+      ? subject.name + " seeks independence"
+      : ruler.name +
+        " wants to " +
+        (occupy ? "occupy " : "annex ") +
+        subject.name;
+    el("claimDetails").textContent = occupy
+      ? "The victors have more adults. Occupation suspends local elections for two days before review. The camp keeps its homes and pays tribute from surplus food or water."
+      : free
+        ? "The local adults now match or outnumber the ruling camp. Independence restores local elections and ends tribute. Delaying gives the ruler three more days."
+        : "The occupiers still outnumber the local adults. Annexation ends the independent government. Families and buildings stay in place. Blocking it restores independence.";
+    el("claimTime").textContent =
+      "The camps will proceed in " +
+      Math.ceil((proposal.deadline - sim.minute) / 60) +
+      " game hours unless you intervene.";
+    el("allowClaim").textContent = free
+      ? "Restore freedom"
+      : occupy
+        ? "Allow occupation"
+        : "Allow annexation";
+    el("blockClaim").textContent = free
+      ? "Delay 3 days"
+      : occupy
+        ? "Withdraw"
+        : "Free camp";
+    const respond = (accept: boolean) => {
+      control.resolve(proposal, accept);
+      claim.close();
+      display();
+      drawOverview();
+    };
+    el("allowClaim").onclick = () => respond(true);
+    el("blockClaim").onclick = () => respond(false);
+    el("watchClaim").onclick = () => claim.close();
+    claim.showModal();
+  };
+  let lastControl = "";
+  function showControl() {
+    const { pending, rule, history } = control;
+    claimNotice.hidden = !pending;
+    if (pending)
+      claimNotice.textContent =
+        pending.kind +
+        " · " +
+        Math.ceil((pending.deadline - sim.minute) / 60) +
+        "h ›";
+    el("control").hidden = !history.length;
+    el("controlTitle").textContent = rule
+      ? rule.subject.name + " · " + rule.phase
+      : "Settlement history";
+    el("controlDetails").textContent = rule
+      ? rule.ruler.name +
+        " governs " +
+        rule.subject.name +
+        ". One surplus portion is due at noon if more than three are stored. " +
+        (pending
+          ? pending.kind + " under review."
+          : "Next review on day " + (1 + Math.floor(rule.review / day)) + ".")
+      : "";
+    el("controlLog").textContent = history.join("\n");
+    if (history[0] && lastControl !== history[0]) {
+      lastControl = history[0];
+      if (
+        !selected &&
+        roster.hidden &&
+        !pending &&
+        !lastControl.includes("paid 1")
+      )
+        message(lastControl);
+    }
+  }
   let lastResult = "";
   function showDiplomacy() {
     const { contact, state, pending, opinions, history, expires } = relations;
@@ -658,7 +753,7 @@ export async function openValley(seed: number) {
         "Diplomacy · " +
         Math.ceil((pending.deadline - sim.minute) / 60) +
         "h ›";
-    el("diplomacy").hidden = !contact;
+    el("diplomacy").hidden = !contact || !!control.rule;
     if (!contact) return;
     el("standing").textContent = "Diplomacy · " + state;
     el("opinions").textContent = world.towns
@@ -684,6 +779,7 @@ export async function openValley(seed: number) {
     const m = world.move;
     showDiplomacy();
     showWar();
+    showControl();
     moveNotice.hidden = !m;
     if (m)
       moveNotice.textContent =
@@ -695,7 +791,15 @@ export async function openValley(seed: number) {
     world.towns.forEach((t, i) => {
       const n = t.people.filter((p) => p.health).length;
       const option = picker.options[i]!;
-      const label = t.name + " · " + n;
+      const label =
+        t.name +
+        " · " +
+        n +
+        (control.ruins.has(t)
+          ? " · Abandoned"
+          : control.rule?.subject === t
+            ? " · " + control.rule.phase
+            : "");
       if (option.text !== label) option.text = label;
       option.disabled = !n;
     });
@@ -795,6 +899,15 @@ export async function openValley(seed: number) {
         : pending
           ? "Decision under review"
           : council.last;
+    if (control.rule?.subject === sim) {
+      el("government").textContent =
+        control.rule.phase + " by " + control.rule.ruler.name;
+      el("law").textContent = "Camp priorities · " + policy;
+      el("outcome").textContent = "Local elections suspended.";
+    } else if (control.ruins.has(sim)) {
+      el("government").textContent = "Abandoned";
+      el("outcome").textContent = "New settlers can rebuild here.";
+    }
     const bank = sim.camp.stock;
     el("stock").textContent =
       "Food " +
@@ -992,6 +1105,7 @@ export async function openValley(seed: number) {
     const delta = Math.min(250, engine.getDeltaTime());
     const frozen =
       paused ||
+      claim.open ||
       invasion.open ||
       talks.open ||
       vote.open ||
@@ -999,6 +1113,7 @@ export async function openValley(seed: number) {
       menu.open ||
       !!placing;
     if (
+      !claim.open &&
       !invasion.open &&
       !talks.open &&
       !vote.open &&

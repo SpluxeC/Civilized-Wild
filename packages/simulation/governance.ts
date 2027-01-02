@@ -225,8 +225,22 @@ export function governance(
       motionAt = now + 1440;
     }
   }
+  let authority: { readonly policy: Policy } | undefined;
+  function setAuthority(next?: { readonly policy: Policy }) {
+    authority = next;
+    office = undefined;
+    pending = undefined;
+    policy = "Balanced";
+    electorate = "";
+    electionAt = now + 30;
+    motionAt = Infinity;
+    announce(
+      next ? "Local government suspended." : "Local elections restored.",
+    );
+  }
   function tick(minute: number) {
     now = minute;
+    if (authority) return;
     const living = people.filter(adult);
     const names = living.map((p) => p.name).join(",");
     if (electorate && electorate !== names) {
@@ -265,11 +279,12 @@ export function governance(
   return {
     tick,
     resolve,
+    setAuthority,
     get office() {
       return office;
     },
     get policy() {
-      return policy;
+      return authority?.policy ?? policy;
     },
     get pending() {
       return pending;

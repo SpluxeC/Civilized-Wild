@@ -471,6 +471,7 @@
 #lineage {
   white-space: pre-line;
 }
+#observer #claimNotice,
 #observer #raidNotice,
 #observer #talkNotice,
 #observer #moveNotice {
@@ -507,6 +508,7 @@
   white-space: pre-line;
   line-height: 1.6;
 }
+#observer #claim,
 #observer #invasion,
 #observer #talks,
 #observer #migration {
@@ -522,11 +524,13 @@
   font-size: 15px;
   line-height: 1.45;
 }
+#claim::backdrop,
 #invasion::backdrop,
 #talks::backdrop,
 #migration::backdrop {
   background: #071d19a8;
 }
+#claim h2,
 #invasion h2,
 #talks h2,
 #migration h2 {
@@ -537,6 +541,7 @@
 #travelers {
   color: #a5e8e4;
 }
+#claim button,
 #invasion button,
 #talks button,
 #migration button {
@@ -548,6 +553,7 @@
   background: #a5e8e4;
   color: #142c21;
 }
+#claim #watchClaim,
 #invasion #watchRaid,
 #talks #dismissTalk,
 #migration #dismissMove {
@@ -563,6 +569,7 @@
   color: #a5e8e4;
   white-space: pre-line;
 }
+#controlLog,
 #warLog,
 #diplomaticLog {
   white-space: pre-line;
@@ -570,12 +577,15 @@
   color: #d2e6db;
 }
 
+#observer #claimNotice,
 #observer #raidNotice,
+#claim #allowClaim,
 #invasion #march {
   background: #ffac87;
   color: #271911;
 }
 #conflict summary,
+#claim small,
 #invasion small,
 #forces {
   color: #ffbd98;
