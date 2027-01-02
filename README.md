@@ -1,8 +1,18 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R11
+## Civilized Wild 2.0 · R12
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five founders choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3×, 6× and 48× to watch a day unfold.
+
+### Trade and shell beads
+
+On [seed 21](https://spluxec.github.io/Civilized-Wild/?mode=observer&seed=21), enable **Auto-build** at Alder Bend on the first morning and let residents decide. In a hands-off run the first swap happened on Day 10, currency talks began on Day 14 and the first purchase followed on Day 15. Tap the resident count after the split and expand **Market** to see the selected camp’s needs, surplus, prices, treasury and trade history.
+
+- At 16:00 camps with a mutual aid treaty or alliance can exchange goods once if a walkable route connects their stores. Exchanges happen directly between inventories. Migration, negotiations, conflict and occupation interrupt trade.
+- The camps prioritize shortages of food and water. Sellers keep three of each or four under the Reserves policy. They keep one of every other good, or two cord and two tools under the Tools policy. Production responds to the resulting stocks.
+- Barter swaps one good for one of equal value. Tools start at four, cord at two and raw goods at one. A shortage across the valley adds one to the price.
+- After two swaps and an alliance, the two speakers can propose shell beads. Tap **Currency** to pause, adopt beads or **Keep bartering** for at least four more days. Without intervention the speakers proceed after 12 game hours if they still represent the camps.
+- Each camp receives ten beads once. Purchases transfer beads to the seller. If no buyer can afford an offer, the camps can still barter.
 
 ### Conquest and independence
 

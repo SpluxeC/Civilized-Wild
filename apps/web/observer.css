@@ -471,6 +471,7 @@
 #lineage {
   white-space: pre-line;
 }
+#observer #currencyNotice,
 #observer #claimNotice,
 #observer #raidNotice,
 #observer #talkNotice,
@@ -508,6 +509,7 @@
   white-space: pre-line;
   line-height: 1.6;
 }
+#observer #currency,
 #observer #claim,
 #observer #invasion,
 #observer #talks,
@@ -524,12 +526,14 @@
   font-size: 15px;
   line-height: 1.45;
 }
+#currency::backdrop,
 #claim::backdrop,
 #invasion::backdrop,
 #talks::backdrop,
 #migration::backdrop {
   background: #071d19a8;
 }
+#currency h2,
 #claim h2,
 #invasion h2,
 #talks h2,
@@ -541,6 +545,7 @@
 #travelers {
   color: #a5e8e4;
 }
+#currency button,
 #claim button,
 #invasion button,
 #talks button,
@@ -553,6 +558,7 @@
   background: #a5e8e4;
   color: #142c21;
 }
+#currency #observeTrade,
 #claim #watchClaim,
 #invasion #watchRaid,
 #talks #dismissTalk,
@@ -569,6 +575,8 @@
   color: #a5e8e4;
   white-space: pre-line;
 }
+#tradeLog,
+#tradeStats,
 #controlLog,
 #warLog,
 #diplomaticLog {
@@ -590,4 +598,20 @@
 #forces {
   color: #ffbd98;
   white-space: pre-line;
+}
+
+#currency small,
+#negotiators,
+#market summary {
+  color: #ffdb94;
+  white-space: pre-line;
+}
+#observer #currencyNotice,
+#currency #issue {
+  background: #ffdb94;
+  color: #142c21;
+}
+#tradeStats {
+  border-bottom: 1px solid #f3dba64d;
+  padding: 6px 0 10px;
 }

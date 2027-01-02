@@ -319,6 +319,9 @@ try {
       mobile ? /Neutral/ : /Mutual aid/,
     );
     console.log("R9", await p.innerText("#diplomaticLog"));
+    await p.click("#marketTitle");
+    await p.getByText(/Barter values/).waitFor();
+    assert.match(await p.innerText("#tradeStats"), /Surplus/);
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     if (mobile) {
@@ -379,8 +382,40 @@ try {
       if (process.env.CAPTURE)
         await p.screenshot({ path: "/tmp/annex390.png" });
     }
+    if (!mobile) {
+      await p.goto(
+        (process.argv[2] || "https://localhost/").split("?")[0] +
+          "?mode=observer&seed=21",
+      );
+      await p.locator("#valley[data-camera]").waitFor();
+      await p.click("#population");
+      await p.locator("#autoBuild").check();
+      await p.click("#population");
+      for (let i = 0; i < 3; i++) await p.click("#speed");
+      await p.locator("#currencyNotice").click({ timeout: 260000 });
+      await p.locator("#currency[open]").waitFor();
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/currency1100.png" });
+      await p.click("#issue");
+      await p.waitForFunction(
+        () =>
+          !document
+            .querySelector("#marketTitle")
+            .textContent.includes("10 beads"),
+        undefined,
+        { timeout: 100000 },
+      );
+      await p.click("#pause");
+      await p.click("#population");
+      await p.click("#marketTitle");
+      await p.getByText(/Prices in beads/).waitFor();
+      assert.match(await p.innerText("#tradeLog"), /bought/);
+      console.log("R12", await p.innerText("#tradeLog"));
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/market1100.png" });
+    }
     assert.deepEqual(errors, []);
-    console.log("PASS R11 autonomous residents and camera", width);
+    console.log("PASS R12 autonomous residents and camera", width);
     await p.close();
   }
 } finally {

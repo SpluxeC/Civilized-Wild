@@ -1,3 +1,4 @@
+import { market as createMarket } from "./market.ts";
 import { conquest } from "./conquest.ts";
 import { warfare } from "./warfare.ts";
 import { diplomacy } from "./diplomacy.ts";
@@ -68,6 +69,11 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   ] as const;
   towns[1].works.auto = true;
   const relations = diplomacy(towns);
+  const market = createMarket(
+    towns,
+    relations,
+    () => !!route(cells, towns[0].start, towns[1].start),
+  );
   const control = conquest(towns, relations);
   const war = warfare(towns, cells, relations, route);
   let move: Move | undefined,
@@ -271,8 +277,18 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   function tick() {
     for (const t of towns) t.tick();
     control.tick();
-    if (control.rule || control.pending) return;
-    relations.tick(!!move || !!war.plan);
+    if (control.rule || control.pending) {
+      market.tick("Trade paused under foreign control.");
+      return;
+    }
+    relations.tick(!!move || !!war.plan || !!market.pending);
+    market.tick(
+      move
+        ? "Trade paused during migration."
+        : war.plan
+          ? "Trade paused during conflict."
+          : "",
+    );
     const returning = war.plan;
     war.tick();
     if (
@@ -313,6 +329,7 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
     } else if (
       now() >= next &&
       !relations.pending &&
+      !market.pending &&
       relations.state !== "Rivalry" &&
       now() % 120 === 0 &&
       now() % day >= 480 &&
@@ -332,6 +349,7 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   return {
     towns,
     relations,
+    market,
     war,
     control,
     records: shared.records,
