@@ -471,6 +471,7 @@
 #lineage {
   white-space: pre-line;
 }
+#observer #raidNotice,
 #observer #talkNotice,
 #observer #moveNotice {
   left: 14px;
@@ -506,6 +507,7 @@
   white-space: pre-line;
   line-height: 1.6;
 }
+#observer #invasion,
 #observer #talks,
 #observer #migration {
   position: fixed;
@@ -520,10 +522,12 @@
   font-size: 15px;
   line-height: 1.45;
 }
+#invasion::backdrop,
 #talks::backdrop,
 #migration::backdrop {
   background: #071d19a8;
 }
+#invasion h2,
 #talks h2,
 #migration h2 {
   font: 26px Georgia;
@@ -533,6 +537,7 @@
 #travelers {
   color: #a5e8e4;
 }
+#invasion button,
 #talks button,
 #migration button {
   font-size: 14px;
@@ -543,6 +548,7 @@
   background: #a5e8e4;
   color: #142c21;
 }
+#invasion #watchRaid,
 #talks #dismissTalk,
 #migration #dismissMove {
   display: block;
@@ -557,8 +563,21 @@
   color: #a5e8e4;
   white-space: pre-line;
 }
+#warLog,
 #diplomaticLog {
   white-space: pre-line;
   line-height: 1.65;
   color: #d2e6db;
+}
+
+#observer #raidNotice,
+#invasion #march {
+  background: #ffac87;
+  color: #271911;
+}
+#conflict summary,
+#invasion small,
+#forces {
+  color: #ffbd98;
+  white-space: pre-line;
 }

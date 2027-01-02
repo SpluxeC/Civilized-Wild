@@ -321,8 +321,43 @@ try {
     console.log("R9", await p.innerText("#diplomaticLog"));
     await p.click("#leave");
     await p.locator("#quick").waitFor();
+    if (mobile) {
+      await p.goto(
+        (process.argv[2] || "https://localhost/").split("?")[0] +
+          "?mode=observer&seed=98",
+      );
+      await p.locator("#valley[data-camera]").waitFor();
+      await p.click("#population");
+      await p.locator("#autoBuild").check();
+      await p.click("#population");
+      for (let i = 0; i < 3; i++) await p.click("#speed");
+      await p.locator("#raidNotice").click({ timeout: 210000 });
+      await p.locator("#invasion[open]").waitFor();
+      assert.match(
+        await p.innerText("#raidTitle"),
+        /Pine Reach plans to invade Alder Bend/,
+      );
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/invasion390.png" });
+      await p.click("#watchRaid");
+      await p.waitForFunction(
+        () =>
+          document
+            .querySelector("#warLog")
+            .textContent.includes("returned home"),
+        undefined,
+        { timeout: 90000 },
+      );
+      await p.click("#pause");
+      await p.click("#population");
+      await p.click("#trailStatus");
+      assert.match(await p.innerText("#warLog"), /controls the trail/);
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/trail390.png" });
+      console.log("R10", await p.innerText("#warLog"));
+    }
     assert.deepEqual(errors, []);
-    console.log("PASS R9 autonomous residents and camera", width);
+    console.log("PASS R10 autonomous residents and camera", width);
     await p.close();
   }
 } finally {

@@ -1,3 +1,4 @@
+import { warfare } from "./warfare.ts";
 import { diplomacy } from "./diplomacy.ts";
 import { tribe, day, stride, type Person, type SharedValley } from "./tribe.ts";
 import { adult, capacity } from "./families.ts";
@@ -66,6 +67,7 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   ] as const;
   towns[1].works.auto = true;
   const relations = diplomacy(towns);
+  const war = warfare(towns, cells, relations, route);
   let move: Move | undefined,
     next = day * 2 + 910,
     latest = "No departures yet.";
@@ -266,7 +268,8 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   }
   function tick() {
     for (const t of towns) t.tick();
-    relations.tick(!!move);
+    relations.tick(!!move || !!war.plan);
+    war.tick();
     if (move?.phase === "Traveling") {
       travel(move);
       return;
@@ -317,6 +320,7 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   return {
     towns,
     relations,
+    war,
     records: shared.records,
     history,
     tick,

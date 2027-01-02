@@ -46,7 +46,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R9</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R10</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -56,6 +56,13 @@ export async function openValley(seed: number) {
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
  <button id="moveNotice" hidden></button>
+ <button id="raidNotice" hidden></button>
+ <dialog id="invasion" aria-labelledby="raidTitle">
+ <small>Valley trail · Paused</small><h2 id="raidTitle"></h2>
+ <p id="forces"></p><p>After repeated shortages, the raiders want control of the trail and a share of their rival’s stores. Both sides risk injury. If nobody intervenes, the party will gather when the timer ends.</p>
+ <button id="march">Let them march</button> <button id="standDown">Call it off</button>
+ <button id="watchRaid">Keep watching</button>
+ </dialog>
  <button id="talkNotice" hidden></button>
  <dialog id="talks" aria-labelledby="talkTitle">
  <small>Diplomacy · Paused</small><h2 id="talkTitle"></h2>
@@ -85,7 +92,7 @@ export async function openValley(seed: number) {
  <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
  <button id="later">Keep watching</button>
  </dialog>
- <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
+ <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="conflict" hidden><summary id="trailStatus"></summary><div id="warLog"></div></details><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -242,6 +249,17 @@ export async function openValley(seed: number) {
   }
   function drawOverview() {
     ctx.drawImage(chart, 0, 0);
+    const { front, owner, plan } = world.war;
+    if (front !== undefined) {
+      ctx.strokeStyle =
+        plan && plan.phase !== "Returning"
+          ? "#ff765f"
+          : owner === world.towns[0]
+            ? "#ffcc67"
+            : "#68eae1";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x(front) - 4, size - z(front) - 5, 9, 9);
+    }
     world.towns.forEach((t, i) => {
       if (!t.people.some((p) => p.health)) return;
       ctx.fillStyle = i ? "#68eae1" : "#ffcc67";
@@ -575,6 +593,57 @@ export async function openValley(seed: number) {
     el("dismissTalk").onclick = () => talks.close();
     talks.showModal();
   };
+  const { war } = world,
+    raidNotice = el("raidNotice"),
+    invasion = el("invasion") as HTMLDialogElement;
+  raidNotice.onclick = () => {
+    const c = war.plan;
+    if (!c) return;
+    if (c.phase !== "Review") {
+      select(c.raiders[0]!, true);
+      return;
+    }
+    el("raidTitle").textContent =
+      c.from.name + " plans to invade " + c.target.name;
+    el("forces").textContent =
+      "Raiders · " +
+      c.raiders.map((p) => p.name).join(", ") +
+      "\nDefense · " +
+      c.guards.map((p) => p.name).join(", ");
+    const respond = (allow: boolean) => {
+      war.resolve(c, allow);
+      invasion.close();
+      display();
+    };
+    el("march").onclick = () => respond(true);
+    el("standDown").onclick = () => respond(false);
+    el("watchRaid").onclick = () => invasion.close();
+    invasion.showModal();
+  };
+  let lastWar = "";
+  function showWar() {
+    const { plan, owner, history } = war;
+    raidNotice.hidden = !plan;
+    if (plan)
+      raidNotice.textContent =
+        plan.phase === "Review"
+          ? "Invasion · " + Math.ceil((plan.deadline - sim.minute) / 60) + "h ›"
+          : plan.phase === "Battle"
+            ? "Battle · " + (plan.round + 1) + "/3 ›"
+            : "Follow · " + plan.phase + " ›";
+    el("conflict").hidden = !history.length;
+    el("trailStatus").textContent =
+      "Valley trail · " +
+      (plan && plan.phase !== "Returning"
+        ? "Contested"
+        : (owner?.name ?? "Open"));
+    el("warLog").textContent = history.join("\n");
+    if (history.length && history[0] !== lastWar) {
+      lastWar = history[0]!;
+      if (!selected && roster.hidden && plan?.phase !== "Review")
+        message(lastWar);
+    }
+  }
   let lastResult = "";
   function showDiplomacy() {
     const { contact, state, pending, opinions, history, expires } = relations;
@@ -609,6 +678,7 @@ export async function openValley(seed: number) {
     views.forEach((v) => v.draw());
     const m = world.move;
     showDiplomacy();
+    showWar();
     moveNotice.hidden = !m;
     if (m)
       moveNotice.textContent =
@@ -917,12 +987,19 @@ export async function openValley(seed: number) {
     const delta = Math.min(250, engine.getDeltaTime());
     const frozen =
       paused ||
+      invasion.open ||
       talks.open ||
       vote.open ||
       migration.open ||
       menu.open ||
       !!placing;
-    if (!talks.open && !vote.open && !migration.open && !menu.open)
+    if (
+      !invasion.open &&
+      !talks.open &&
+      !vote.open &&
+      !migration.open &&
+      !menu.open
+    )
       input(Math.min(0.1, delta / 1000));
     if (!frozen) elapsed += delta * speed;
     const advanced = elapsed >= interval;
@@ -945,6 +1022,13 @@ export async function openValley(seed: number) {
         cells,
         elapsed / interval,
         frozen ? 0 : Math.min(6, speed),
+        world.war.plan?.phase === "Review"
+          ? undefined
+          : world.war.plan?.raiders.includes(p)
+            ? "raid"
+            : world.war.plan?.guards.includes(p)
+              ? "guard"
+              : undefined,
       );
     }
     models.forEach((m, i) => {

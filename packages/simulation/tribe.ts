@@ -32,6 +32,10 @@ type Activity =
   | "Building"
   | "Migrating"
   | "Packing"
+  | "Invading"
+  | "Defending"
+  | "Fighting"
+  | "Withdrawing"
   | "Learning"
   | "Resting at home";
 export interface Person {
@@ -266,6 +270,13 @@ export function tribe(
     return begin(p, "Resting", 15);
   }
   function update(p: Person) {
+    if (
+      p.action === "Invading" ||
+      p.action === "Defending" ||
+      p.action === "Fighting" ||
+      p.action === "Withdrawing"
+    )
+      return;
     if (!p.health) return;
     if (p.life.age < 18) return family.care(p, minute);
     const sleeping = p.action === "Sleeping";
