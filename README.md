@@ -1,8 +1,18 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R8
+## Civilized Wild 2.0 · R9
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five founders choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3×, 6× and 48× to watch a day unfold.
+
+### Diplomacy
+
+Once Pine Reach is settled, tap **Diplomacy** to pause and review talks. Each elected leader speaks for their camp, or an adult represents a camp without a leader. **Let them decide** applies the proposed decision immediately. **Put on hold** stops this proposal for two days. **Keep watching** leaves the decision to the speakers after 12 game hours. A change of speaker invalidates the proposal. Use 6× or slower for more time to respond.
+
+Open the resident list and expand **Diplomacy** under the settlement picker to see both trust scores, the agreement and recent events. Friendships and deliveries build trust. Shortages can strain relations after the first day, especially when neighbors have a surplus. The less willing camp determines whether cooperation can advance.
+
+- **Mutual aid** lasts five days. At noon, a camp can send one food and one water to a neighbor missing those supplies.
+- **Alliance** lasts until relations break down and raises the daily target to two portions of each. Donors always keep at least two of each resource. Transfers happen directly between stores.
+- **Withdrawal** ends sharing. **Rivalry** also blocks new migration until a **Truce** restores neutral relations. Existing households stay in place.
 
 ### Migration and independent settlements
 

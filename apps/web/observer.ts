@@ -1,3 +1,4 @@
+import { terms } from "../../packages/simulation/diplomacy.ts";
 import { valley } from "../../packages/simulation/valley.ts";
 import { stage, capacity, adult } from "../../packages/simulation/families.ts";
 import { structures } from "./buildings.ts";
@@ -45,7 +46,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R8</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R9</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -55,6 +56,13 @@ export async function openValley(seed: number) {
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
  <button id="moveNotice" hidden></button>
+ <button id="talkNotice" hidden></button>
+ <dialog id="talks" aria-labelledby="talkTitle">
+ <small>Diplomacy · Paused</small><h2 id="talkTitle"></h2>
+ <div id="speakers"></div><p id="motive"></p><p id="terms"></p>
+ <button id="agree">Let them decide</button> <button id="defer">Put on hold</button>
+ <button id="dismissTalk">Keep watching</button>
+ </dialog>
  <dialog id="migration" aria-labelledby="moveTitle">
  <small>Migration · Paused</small><h2 id="moveTitle"></h2>
  <p id="moveReason"></p><div id="travelers"></div><p id="moveEffect"></p>
@@ -77,7 +85,7 @@ export async function openValley(seed: number) {
  <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
  <button id="later">Keep watching</button>
  </dialog>
- <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
+ <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -544,10 +552,63 @@ export async function openValley(seed: number) {
     el("dismissMove").onclick = () => migration.close();
     migration.showModal();
   };
+  const relations = world.relations,
+    talks = el("talks") as HTMLDialogElement,
+    talkNotice = el("talkNotice");
+  talkNotice.onclick = () => {
+    const plan = relations.pending;
+    if (!plan) return;
+    el("talkTitle").textContent = plan.kind + "?";
+    el("speakers").textContent = plan.speakers
+      .map((name, i) => name + " · " + world.towns[i]!.name)
+      .join("\n");
+    el("motive").textContent = plan.reason;
+    el("terms").textContent =
+      terms[plan.kind] + " You can delay talks for two days.";
+    function respond(allow: boolean) {
+      relations.resolve(plan!, allow);
+      talks.close();
+      display();
+    }
+    el("agree").onclick = () => respond(true);
+    el("defer").onclick = () => respond(false);
+    el("dismissTalk").onclick = () => talks.close();
+    talks.showModal();
+  };
+  let lastResult = "";
+  function showDiplomacy() {
+    const { contact, state, pending, opinions, history, expires } = relations;
+    talkNotice.hidden = !pending;
+    if (pending)
+      talkNotice.textContent =
+        "Diplomacy · " +
+        Math.ceil((pending.deadline - sim.minute) / 60) +
+        "h ›";
+    el("diplomacy").hidden = !contact;
+    if (!contact) return;
+    el("standing").textContent = "Diplomacy · " + state;
+    el("opinions").textContent = world.towns
+      .map((t, i) => t.name + " trust · " + opinions[i])
+      .join("\n");
+    el("agreement").textContent =
+      (state === "Neutral" ? "No agreement." : terms[state]) +
+      (expires ? " Ends on day " + (1 + Math.floor(expires / 1440)) + "." : "");
+    el("diplomaticLog").textContent = history.join("\n");
+    if (history[0] !== lastResult) {
+      lastResult = history[0]!;
+      if (
+        !selected &&
+        roster.hidden &&
+        /took effect|put on hold|expired|canceled/.test(lastResult)
+      )
+        message(lastResult);
+    }
+  }
   let lastMove = world.latest;
   function display() {
     views.forEach((v) => v.draw());
     const m = world.move;
+    showDiplomacy();
     moveNotice.hidden = !m;
     if (m)
       moveNotice.textContent =
@@ -855,8 +916,13 @@ export async function openValley(seed: number) {
     if (document.hidden) return;
     const delta = Math.min(250, engine.getDeltaTime());
     const frozen =
-      paused || vote.open || migration.open || menu.open || !!placing;
-    if (!vote.open && !migration.open && !menu.open)
+      paused ||
+      talks.open ||
+      vote.open ||
+      migration.open ||
+      menu.open ||
+      !!placing;
+    if (!talks.open && !vote.open && !migration.open && !menu.open)
       input(Math.min(0.1, delta / 1000));
     if (!frozen) elapsed += delta * speed;
     const advanced = elapsed >= interval;

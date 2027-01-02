@@ -299,10 +299,30 @@ try {
       await p.screenshot({ path: "/tmp/pine" + width + ".png" });
     await p.selectOption("#townPicker", "0");
     assert.equal(await p.innerText("#townName"), "Alder Bend");
+    await p.click("#pause");
+    await p.click("#talkNotice");
+    assert.match(await p.innerText("#talkTitle"), /Mutual aid/);
+    const clock = await p.innerText("#clock");
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/talks" + width + ".png" });
+    assert.equal(await p.innerText("#clock"), clock);
+    await p.click(mobile ? "#defer" : "#agree");
+    await p.click("#pause");
+    await p.click("#population");
+    await p.click("#standing");
+    assert.match(
+      await p.innerText("#diplomaticLog"),
+      mobile ? /put on hold/ : /took effect/,
+    );
+    assert.match(
+      await p.innerText("#standing"),
+      mobile ? /Neutral/ : /Mutual aid/,
+    );
+    console.log("R9", await p.innerText("#diplomaticLog"));
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R8 autonomous residents and camera", width);
+    console.log("PASS R9 autonomous residents and camera", width);
     await p.close();
   }
 } finally {
