@@ -1,3 +1,4 @@
+import { valley } from "../../packages/simulation/valley.ts";
 import { stage, capacity, adult } from "../../packages/simulation/families.ts";
 import { structures } from "./buildings.ts";
 import {
@@ -15,7 +16,7 @@ import {
 import { jobs } from "../../packages/simulation/work.ts";
 import { relation, trust } from "../../packages/simulation/social.ts";
 import "./observer.css";
-import { tribe, day, type Person } from "../../packages/simulation/tribe.ts";
+import { day, type Person } from "../../packages/simulation/tribe.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { Vector3, Matrix } from "@babylonjs/core/Maths/math.vector";
@@ -30,9 +31,10 @@ import { Lookout, navigate, pitch } from "./lookout.ts";
 
 export async function openValley(seed: number) {
   const { cells, origins } = generate(seed);
-  const start = origins[0]!,
+  const world = valley(cells, origins);
+  let start = origins[0]!,
     origin = center(cells.get(start)!);
-  const sim = tribe(cells, start),
+  let sim = world.towns[0],
     people = sim.people;
   let models: Awaited<ReturnType<typeof resident>>[];
   let refreshSources: () => void;
@@ -43,7 +45,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R7</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R8</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -52,6 +54,13 @@ export async function openValley(seed: number) {
  <button id="home" title="Return to Alder Bend">⌖ &nbsp; Home</button>
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
+ <button id="moveNotice" hidden></button>
+ <dialog id="migration" aria-labelledby="moveTitle">
+ <small>Migration · Paused</small><h2 id="moveTitle"></h2>
+ <p id="moveReason"></p><div id="travelers"></div><p id="moveEffect"></p>
+ <button id="permit">Let them go</button> <button id="stay">Ask to stay</button>
+ <button id="dismissMove">Keep watching</button>
+ </dialog>
  <button id="project" hidden></button>
  <dialog id="plans" aria-labelledby="builder"><small>Construction · Paused</small><h2 id="builder"></h2>
  <div id="options"></div>
@@ -68,7 +77,7 @@ export async function openValley(seed: number) {
  <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
  <button id="later">Keep watching</button>
  </dialog>
- <aside id="roster" hidden><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
+ <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -140,7 +149,7 @@ export async function openValley(seed: number) {
       canvas.clientWidth,
       canvas.clientHeight,
     );
-    const nearest = people
+    const nearest = world.records
       .filter((p) => p.health && slots.has(p))
       .map((p) => {
         const pos = positions(p).clone();
@@ -167,10 +176,19 @@ export async function openValley(seed: number) {
       tile(Math.floor(point.x / 3), Math.floor(point.z / 3)),
     );
     if (!cell) return;
-    const building = works.done.get(cell.i);
+    const building = world.towns
+      .map((t) => t.works.done.get(cell.i))
+      .find(Boolean);
     if (building)
       return message(plans[building].name + " · " + plans[building].benefit);
-    if (works.site?.at === cell.i) return message(statusText());
+    for (const t of world.towns)
+      if (t.works.site?.at === cell.i)
+        return message(
+          t.name +
+            " · " +
+            plans[t.works.site.kind].name +
+            " under construction",
+        );
     const name = cell.water
       ? "River"
       : cell.feature
@@ -216,12 +234,15 @@ export async function openValley(seed: number) {
   }
   function drawOverview() {
     ctx.drawImage(chart, 0, 0);
-    ctx.fillStyle = "#ffcc67";
-    ctx.beginPath();
-    ctx.arc(origin.x / 3, size - origin.z / 3, 4, 0, Math.PI * 2);
-    ctx.fill();
+    world.towns.forEach((t, i) => {
+      if (!t.people.some((p) => p.health)) return;
+      ctx.fillStyle = i ? "#68eae1" : "#ffcc67";
+      ctx.beginPath();
+      ctx.arc(x(t.start) + 0.5, size - z(t.start) - 0.5, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
     ctx.fillStyle = "#fff1bc";
-    for (const p of people)
+    for (const p of world.records)
       if (p.health) ctx.fillRect(x(p.at) - 0.5, size - z(p.at) - 1.5, 2, 2);
     ctx.strokeStyle = "#fff7db";
     ctx.lineWidth = 2;
@@ -242,20 +263,22 @@ export async function openValley(seed: number) {
     ctx.closePath();
     ctx.stroke();
   }
-  const works = sim.works;
+  let works = sim.works;
+  let views: Awaited<ReturnType<typeof structures>>[];
   let structuresView: Awaited<ReturnType<typeof structures>>;
   try {
-    [refreshSources, structuresView, models] = await Promise.all([
+    [refreshSources, views, models] = await Promise.all([
       landscape(scene, cells),
-      structures(scene, cells, works),
+      Promise.all(world.towns.map((t) => structures(scene, cells, t.works))),
       childModel(scene).then((template) =>
         Promise.all(
-          Array.from({ length: capacity }, (_, i) =>
+          Array.from({ length: capacity * world.towns.length }, (_, i) =>
             resident(scene, cells.get(start)!, i, template),
           ),
         ),
       ),
     ]);
+    structuresView = views[0]!;
     await scene.whenReadyAsync();
   } catch (e) {
     engine.dispose();
@@ -297,13 +320,13 @@ export async function openValley(seed: number) {
   household.innerHTML =
     '<strong>Families</strong><div id="ages"></div><div id="milestone"></div><details><summary>Family records</summary><div id="lineage"></div></details>';
   roster.insertBefore(household, el("leadership"));
-  const rows: HTMLButtonElement[] = [];
+  const rows = new Map<Person, HTMLButtonElement>();
   function addRow(person: Person) {
     const button = document.createElement("button");
     button.setAttribute("aria-label", person.name);
     button.onclick = () => select(person, true);
     roster.insertBefore(button, supplies);
-    rows.push(button);
+    rows.set(person, button);
   }
   const supplies = document.createElement("section");
   supplies.id = "supplies";
@@ -319,7 +342,7 @@ export async function openValley(seed: number) {
   }
   const decision = el("decision"),
     vote = el("vote") as HTMLDialogElement;
-  const council = sim.council;
+  let council = sim.council;
   decision.onclick = () => {
     const proposal = council.pending;
     if (!proposal) return;
@@ -464,8 +487,87 @@ export async function openValley(seed: number) {
     menu.showModal();
   };
   let completed = 0;
+  const picker = el("townPicker") as HTMLSelectElement;
+  const moveNotice = el("moveNotice"),
+    migration = el("migration") as HTMLDialogElement;
+  for (const [i, t] of world.towns.entries())
+    picker.add(new Option(t.name, String(i)));
+  function visit(index: number) {
+    const town = world.towns[index]!;
+    sim = town;
+    people = sim.people;
+    start = sim.start;
+    origin = center(cells.get(start)!);
+    council = sim.council;
+    works = sim.works;
+    structuresView = views[index]!;
+    autoBuild.checked = works.auto;
+    completed = works.done.size;
+    picker.value = String(index);
+    el("townName").textContent = sim.name;
+    el("home").title = "Return to " + sim.name;
+    journal.replaceChildren();
+    reset();
+    roster.scrollTop = 0;
+    display();
+  }
+  picker.onchange = () => visit(Number(picker.value));
+  moveNotice.onclick = () => {
+    const m = world.move;
+    if (!m) return;
+    if (m.phase !== "Review") {
+      select(m.group[0]!, true);
+      return;
+    }
+    el("moveTitle").textContent =
+      (m.founding ? "Found " : "Join ") + m.to.name + "?";
+    el("moveReason").textContent =
+      m.group[0]!.name + " wants to leave " + m.from.name + ". " + m.reason;
+    el("travelers").textContent = m.group
+      .map(
+        (p, i) =>
+          (i === 0 ? "Organizer" : adult(p) ? "Follower" : "Child") +
+          " · " +
+          p.name,
+      )
+      .join("\n");
+    el("moveEffect").textContent = m.founding
+      ? "The group will start a separate camp with its own supplies and leadership."
+      : "The travelers will join the existing community.";
+    const respond = (allow: boolean) => {
+      world.resolve(m, allow);
+      migration.close();
+      display();
+    };
+    el("permit").onclick = () => respond(true);
+    el("stay").onclick = () => respond(false);
+    el("dismissMove").onclick = () => migration.close();
+    migration.showModal();
+  };
+  let lastMove = world.latest;
   function display() {
-    structuresView.draw();
+    views.forEach((v) => v.draw());
+    const m = world.move;
+    moveNotice.hidden = !m;
+    if (m)
+      moveNotice.textContent =
+        m.phase === "Review"
+          ? "Migration · " + Math.ceil((m.deadline - sim.minute) / 60) + "h ›"
+          : "Follow group ›";
+    el("settlements").hidden = !world.history.length;
+    el("journeys").textContent = world.history.join("\n");
+    world.towns.forEach((t, i) => {
+      const n = t.people.filter((p) => p.health).length;
+      const option = picker.options[i]!;
+      const label = t.name + " · " + n;
+      if (option.text !== label) option.text = label;
+      option.disabled = !n;
+    });
+    if (lastMove !== world.latest) {
+      lastMove = world.latest;
+      if (!m && roster.hidden && !selected) message(lastMove);
+    }
+
     if (works.done.size > completed) {
       completed = works.done.size;
       if (!selected && roster.hidden)
@@ -509,7 +611,7 @@ export async function openValley(seed: number) {
       " elders";
     el("milestone").textContent = sim.family.latest;
     if (household.querySelector("details")!.open)
-      el("lineage").textContent = people
+      el("lineage").textContent = world.records
         .map((p) => {
           const l = p.life;
           return [
@@ -551,7 +653,12 @@ export async function openValley(seed: number) {
         " · " +
         effects[policy]
       : "";
-    el("outcome").textContent = council.last;
+    el("outcome").textContent =
+      living.filter(adult).length < 3
+        ? "Three adults are needed for a vote."
+        : pending
+          ? "Decision under review"
+          : council.last;
     const bank = sim.camp.stock;
     el("stock").textContent =
       "Food " +
@@ -569,9 +676,10 @@ export async function openValley(seed: number) {
       "  ·  Tools " +
       bank.tool;
     el("delivery").textContent = sim.camp.latest;
-    people.forEach((p, i) => {
-      if (!rows[i]) addRow(p);
-      const row = rows[i]!;
+    for (const [p, row] of rows) if (!people.includes(p)) row.hidden = true;
+    people.forEach((p) => {
+      if (!rows.has(p)) addRow(p);
+      const row = rows.get(p)!;
       row.hidden = !p.health;
       row.dataset.age = String(p.life.age);
       row.textContent =
@@ -648,7 +756,9 @@ export async function openValley(seed: number) {
             " water"
           : "");
       if (details) {
-        const ties = people
+        const location =
+          world.towns.find((t) => t.people.includes(p))?.name ?? "Traveling";
+        const ties = world.records
           .filter((q) => q !== p && q.health)
           .sort((a, b) => trust(p, b) - trust(p, a))
           .map(
@@ -661,6 +771,7 @@ export async function openValley(seed: number) {
           );
         info.textContent = [
           p.name + " · " + p.social.trait,
+          location,
           stage(p) + " · " + p.life.age + " · Generation " + p.life.generation,
           ...(p.life.parents.length
             ? ["Parents · " + p.life.parents.join(" & ")]
@@ -683,7 +794,7 @@ export async function openValley(seed: number) {
     }
     const phase = Math.cos(((t - 720) * 2 * Math.PI) / day);
     light.intensity = 1.22 + 0.47 * phase;
-    if (!living.length) {
+    if (!world.records.some((p) => p.health)) {
       paused = true;
       message("The last resident has died.");
     }
@@ -698,6 +809,22 @@ export async function openValley(seed: number) {
     if (/^(Key[WASD]|Arrow)/.test(e.code)) release();
   });
   overview.onclick = (e) => {
+    if (!placing)
+      for (const [i, t] of world.towns.entries()) {
+        if (
+          t.people.some((p) => p.health) &&
+          Math.hypot(
+            (e.offsetX / overview.clientWidth) * size - x(t.start) - 0.5,
+            (e.offsetY / overview.clientHeight) * size -
+              size +
+              z(t.start) +
+              0.5,
+          ) < 7
+        ) {
+          visit(i);
+          return;
+        }
+      }
     list(false);
     view.move(
       (e.offsetX / overview.clientWidth) * size * 3,
@@ -727,18 +854,20 @@ export async function openValley(seed: number) {
   engine.runRenderLoop(() => {
     if (document.hidden) return;
     const delta = Math.min(250, engine.getDeltaTime());
-    const frozen = paused || vote.open || menu.open || !!placing;
-    if (!vote.open && !menu.open) input(Math.min(0.1, delta / 1000));
+    const frozen =
+      paused || vote.open || migration.open || menu.open || !!placing;
+    if (!vote.open && !migration.open && !menu.open)
+      input(Math.min(0.1, delta / 1000));
     if (!frozen) elapsed += delta * speed;
     const advanced = elapsed >= interval;
     while (elapsed >= interval) {
-      sim.tick();
+      world.tick();
       elapsed -= interval;
     }
     for (const [person, slot] of slots)
       if (!person.health) slots.delete(person);
     const used = new Set(slots.values());
-    for (const p of people) {
+    for (const p of world.records) {
       if (!p.health) continue;
       if (!slots.has(p)) {
         const slot = models.findIndex((_, i) => !used.has(i));

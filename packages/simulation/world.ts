@@ -30,6 +30,7 @@ export type Cell = {
   visible: boolean;
   feature?: Feature;
   occupied?: boolean;
+  transit?: boolean;
   depleted?: boolean;
 };
 export type Frame = { at: number; revision: number; cells: Cell[] };

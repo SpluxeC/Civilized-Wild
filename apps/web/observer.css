@@ -471,3 +471,75 @@
 #lineage {
   white-space: pre-line;
 }
+#observer #moveNotice {
+  left: 14px;
+  top: calc(var(--gap) + 150px);
+  min-height: 42px;
+  background: #a5e8e4;
+  color: #142c21;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+#settlements {
+  margin: 6px 10px;
+  font-size: 14px;
+}
+#townPicker {
+  display: block;
+  font: 600 15px system-ui;
+  color: #fff7db;
+  background: #244538;
+  border: 1px solid #89c8be;
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  margin: 5px 0;
+}
+#settlements summary {
+  padding: 8px 0;
+  color: #a5e8e4;
+  cursor: pointer;
+}
+#journeys,
+#travelers {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+#observer #migration {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 22px;
+  width: min(370px, calc(100vw - 32px));
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  touch-action: pan-y;
+  background: #142c23;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#migration::backdrop {
+  background: #071d19a8;
+}
+#migration h2 {
+  font: 26px Georgia;
+  margin: 10px 0;
+}
+#migration small,
+#travelers {
+  color: #a5e8e4;
+}
+#migration button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+#migration #permit {
+  background: #a5e8e4;
+  color: #142c21;
+}
+#migration #dismissMove {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+}

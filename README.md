@@ -1,8 +1,18 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R7
+## Civilized Wild 2.0 · R8
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five founders choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3×, 6× and 48× to watch a day unfold.
+
+### Migration and independent settlements
+
+Starting on day three, adults can propose leaving Alder Bend. Tap **Migration** to pause, see the travelers and reason, then choose **Let them go** or **Ask to stay**. **Keep watching** returns to the map. If you do nothing, the group starts preparing after eight game hours. Use 6× or slower for more time to review proposals. **Follow group** tracks the organizer during packing and travel.
+
+Founding Pine Reach requires an organizer and at least one trusted adult follower. Children cannot count as founders. Partners and children in their care travel together. A new group must leave at least two adults behind. Later moves to an established camp can include a single adult but must leave at least three adults behind. Residents consider friendships, unrelated peers, shortages and crowding. They wait for safe routes and available home sites. Camp supplies stay behind and personal supplies travel with each resident.
+
+When a group arrives, tap its minimap marker or open the resident list and use **Settlement** to switch camps. **Migration history** shows the last 12 updates. The gold marker is Alder Bend and the teal marker is Pine Reach. Each camp has its own supplies, construction, customs and elections. Three adults are needed to hold a vote. Auto-build starts on in Pine Reach. Both camps keep running while you watch one. Family records cover the entire valley.
+
+The preview supports these two settlement sites with up to 12 living residents each. Refreshing starts the valley over.
 
 ### Families and generations
 

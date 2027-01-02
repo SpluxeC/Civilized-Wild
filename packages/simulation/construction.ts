@@ -77,7 +77,7 @@ export function construction(
       Math.max(Math.abs(x(at) - x(origin)), Math.abs(z(at) - z(origin))) > 5
     )
       return "Choose a site within five tiles of camp.";
-    if (blocked(c) || (c.feature && c.feature !== "grass"))
+    if (c.transit || blocked(c) || (c.feature && c.feature !== "grass"))
       return "Choose open ground.";
     if (Math.max(...c.heights) - Math.min(...c.heights) > 50)
       return "This slope is too steep.";
@@ -142,7 +142,12 @@ export function construction(
       if (site.builder && !site.builder.health) site.builder = undefined;
       return;
     }
-    if (offer && (!offer.person.health || !available(offer.kind)))
+    if (
+      offer &&
+      (!people.includes(offer.person) ||
+        !offer.person.health ||
+        !available(offer.kind))
+    )
       offer = undefined;
     if (
       !offer &&
