@@ -30,9 +30,12 @@ type Activity =
   | "Knapping a tool"
   | "Going to site"
   | "Building"
+  | "Migrating"
+  | "Packing"
   | "Learning"
   | "Resting at home";
 export interface Person {
+  leaving?: boolean;
   life: ReturnType<typeof life>;
   work: ReturnType<typeof worker>;
   social: ReturnType<typeof personality>;
@@ -52,52 +55,65 @@ export interface Person {
 }
 export type Source = { kind: Raw; stock: number; ready: number };
 const limit = (v: number) => Math.max(0, Math.min(100, v));
-export function tribe(cells: Map<number, Cell>, start: number) {
-  const people: Person[] = ["Aren", "Mira", "Tala", "Oren", "Sela"].map(
-    (name, k) => {
-      const home = start + [0, 1, -1, size, -size][k]!;
-      return {
-        name,
-        life: life([23, 22, 26, 30, 24][k]!, k),
-        work: worker(),
-        social: personality(k),
-        home,
-        at: home,
-        path: [],
-        progress: 0,
-        food: [53, 76, 37, 65, 46][k]!,
-        water: [32, 44, 69, 51, 62][k]!,
-        energy: 88 - k * 4,
-        health: 100,
-        bag: { food: 0, water: 0 },
-        action: "Resting",
-        remaining: k * 3,
-      };
-    },
-  );
+export type SharedValley = {
+  records: Person[];
+  sources: Map<number, Source>;
+  exhausted: Set<number>;
+};
+export function tribe(
+  cells: Map<number, Cell>,
+  start: number,
+  shared?: SharedValley,
+  empty = false,
+) {
+  const people: Person[] = empty
+    ? []
+    : ["Aren", "Mira", "Tala", "Oren", "Sela"].map((name, k) => {
+        const home = start + [0, 1, -1, size, -size][k]!;
+        return {
+          name,
+          life: life([23, 22, 26, 30, 24][k]!, k),
+          work: worker(),
+          social: personality(k),
+          home,
+          at: home,
+          path: [],
+          progress: 0,
+          food: [53, 76, 37, 65, 46][k]!,
+          water: [32, 44, 69, 51, 62][k]!,
+          energy: 88 - k * 4,
+          health: 100,
+          bag: { food: 0, water: 0 },
+          action: "Resting",
+          remaining: k * 3,
+        };
+      });
   const camp = economy(people);
   const society = community(people);
   const works = construction(cells, start, people, camp, society.record);
-  const family = families(people, camp, works, society.record);
+  const records = shared?.records ?? people;
+  if (shared) records.push(...people);
+  const family = families(people, camp, works, society.record, records);
   const council = governance(people, camp.stock, society.record);
-  const sources = new Map<number, Source>();
-  for (const c of cells.values()) {
-    const f = c.feature;
-    if (
-      f === "food" ||
-      f === "spring" ||
-      f === "wood" ||
-      f === "stone" ||
-      f === "fiber"
-    ) {
-      sources.set(c.i, {
-        kind: f === "spring" ? "water" : f,
-        stock: f === "spring" ? supply.spring / 1000 : supply[f],
-        ready: 0,
-      });
+  const sources = shared?.sources ?? new Map<number, Source>();
+  if (!sources.size)
+    for (const c of cells.values()) {
+      const f = c.feature;
+      if (
+        f === "food" ||
+        f === "spring" ||
+        f === "wood" ||
+        f === "stone" ||
+        f === "fiber"
+      ) {
+        sources.set(c.i, {
+          kind: f === "spring" ? "water" : f,
+          stock: f === "spring" ? supply.spring / 1000 : supply[f],
+          ready: 0,
+        });
+      }
     }
-  }
-  const exhausted = new Set<number>();
+  const exhausted = shared?.exhausted ?? new Set<number>();
   let minute = 360;
   function begin(
     p: Person,
@@ -235,6 +251,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       const trip = find(p);
       if (trip) return begin(p, "Going home", 0, trip.path);
     }
+    if (p.leaving && p.at === p.home) return begin(p, "Packing", 10);
     if (
       works.site &&
       p.at === p.home &&
@@ -351,6 +368,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     council.tick(minute);
   }
   return {
+    start,
     people,
     sources,
     society,

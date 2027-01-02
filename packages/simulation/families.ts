@@ -59,8 +59,10 @@ export function families(
   camp: ReturnType<typeof economy>,
   works: ReturnType<typeof construction>,
   record: (n: number, t: string) => void,
+  records: Person[] = people,
 ) {
-  const lookup = (name: string) => people.find((p) => p.name === name);
+  let inbound = 0;
+  const lookup = (name: string) => records.find((p) => p.name === name);
   function ancestors(p: Person) {
     return [
       p.name,
@@ -154,7 +156,7 @@ export function families(
   }
   function pair(now: number) {
     const singles = people.filter(
-      (p) => adult(p) && !p.life.partner && p.at === p.home,
+      (p) => adult(p) && !p.leaving && !p.life.partner && p.at === p.home,
     );
     for (const a of singles) {
       if (a.life.partner) continue;
@@ -174,11 +176,12 @@ export function families(
       !works.built("lean_to") ||
       camp.stock.food < 2 ||
       camp.stock.water < 2 ||
-      people.filter((p) => p.health).length >= capacity
+      people.filter((p) => p.health).length + inbound >= capacity
     )
       return;
     const ready = (p: Person) =>
       adult(p) &&
+      !p.leaving &&
       p.life.age <= 49 &&
       now >= p.life.nextBirth &&
       p.life.children.length < 3 &&
@@ -190,7 +193,7 @@ export function families(
         continue;
       const home = works.plots.find((i) => !works.problem(i));
       if (home === undefined) return;
-      const i = people.length - 5;
+      const i = records.length - 5;
       const name =
         names[i % names.length]! +
         (i < names.length ? "" : " " + (1 + Math.floor(i / names.length)));
@@ -211,7 +214,7 @@ export function families(
         work: worker(),
         life: life(
           0,
-          people.length,
+          records.length,
           [a.name, b.name],
           Math.max(a.life.generation, b.life.generation) + 1,
         ),
@@ -227,6 +230,7 @@ export function families(
       camp.spend("food");
       camp.spend("water");
       people.push(child);
+      if (records !== people) records.push(child);
       note(now, name + " was born to " + a.name + " and " + b.name + ".");
       return;
     }
@@ -263,6 +267,9 @@ export function families(
     tick,
     care,
     related,
+    reserve(count: number) {
+      inbound = count;
+    },
     get latest() {
       return latest;
     },

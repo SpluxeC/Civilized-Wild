@@ -270,10 +270,39 @@ try {
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/family" + width + ".png" });
     console.log("R7 family", await p.innerText("#info"));
+    await p.click("#home");
+    await p.click("#pause");
+    if (mobile) {
+      await p.locator("#moveNotice").filter({ hasText: "Migration" }).click();
+      await p.locator("#migration[open]").waitFor();
+      assert.match(await p.innerText("#travelers"), /Follower/);
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/migration390.png" });
+      await p.click("#permit");
+    }
+    await p.waitForFunction(
+      () =>
+        /founded Pine Reach/.test(
+          document.querySelector("#journeys").textContent,
+        ),
+      undefined,
+      { timeout: 120000 },
+    );
+    await p.click("#pause");
+    await p.click("#population");
+    await p.selectOption("#townPicker", "1");
+    await p.getByText("Pine Reach", { exact: true }).first().waitFor();
+    await p.click("#population");
+    assert.ok((await p.locator("#roster button:visible").count()) >= 2);
+    console.log("R8", await p.locator("#journeys").textContent());
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/pine" + width + ".png" });
+    await p.selectOption("#townPicker", "0");
+    assert.equal(await p.innerText("#townName"), "Alder Bend");
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R7 autonomous residents and camera", width);
+    console.log("PASS R8 autonomous residents and camera", width);
     await p.close();
   }
 } finally {
