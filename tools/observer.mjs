@@ -217,10 +217,43 @@ try {
     assert.match(outcome, /Council|Chief|Assembly/);
     assert.equal(outcome.includes(nominee), !mobile);
     console.log("R5 leadership", outcome);
+    if (mobile) {
+      await p.click("#population");
+      await p.click("#home");
+      await p.click("#speed");
+      await p.click("#pause");
+      await p.click("#project");
+      await p.locator("#options button:enabled").first().click();
+      await p.mouse.click(width / 2, height / 2);
+      assert.ok(await p.isDisabled("#confirmSite"));
+      await p.click("#cancelSite");
+      await p.locator("#options button:enabled").first().click();
+      // Select a different open tile above camp and check that the controls stay clear.
+      await p.mouse.click(width / 2 - 54, height / 2 - 154);
+      assert.ok(await p.isEnabled("#confirmSite"));
+      const hint = await p.locator("#siteHint").boundingBox();
+      const confirm = await p.locator("#confirmSite").boundingBox();
+      assert.ok(hint.y + hint.height <= confirm.y);
+      if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/site390.png" });
+      await p.click("#confirmSite");
+    } else {
+      await p.locator("#autoBuild").check();
+      await p.click("#population");
+      await p.click("#home");
+      await p.click("#speed");
+      await p.click("#pause");
+    }
+    await p.waitForFunction(
+      () => Number(document.querySelector("#progress").dataset.completed) > 0,
+    );
+    await p.click("#pause");
+    console.log("R6 completed", await p.locator("#progress").textContent());
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/built" + width + ".png" });
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R5 autonomous residents and camera", width);
+    console.log("PASS R6 autonomous residents and camera", width);
     await p.close();
   }
 } finally {

@@ -1,8 +1,25 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R5
+## Civilized Wild 2.0 · R6
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3× and 6× to watch a day unfold.
+
+### Construction
+
+Starting at 10:00 on day one, a rested resident with enough camp supplies can propose a project. Tap **can build** to pause and compare the costs and benefits of the available buildings. Pick a plan, tap a green square to move the preview, then tap **Build here**. Drag and pinch to inspect the site. **Back** costs nothing. **Ask later** defers requests by six game hours. **Close** leaves the proposal available while the camp still has the supplies.
+
+Each project uses one clear tile within five tiles of camp. Homes, paths in use, blocked ground, resources and steep slopes are protected. Confirmation spends shared supplies once. A resident volunteers, walks to the site and spends 50 game minutes building. Another resident can take over if the builder dies. Tap a finished building for its effect.
+
+Open the resident list for progress and **Auto-build**. It starts off. Turn it on to let the camp choose a project and the nearest suitable site without asking. Turning it off leaves work already approved in place. Leadership votes stay independent of this setting.
+
+| Building | Supplies | Effect |
+| --- | --- | --- |
+| Campfire | 2 wood, 1 stone | Meals restore 10 more food |
+| Lean-to | 3 wood, 2 fiber | Sleeping at home restores energy 50% faster |
+| Covered stockpile | 2 wood, 2 fiber, 1 stone | The camp targets two extra portions each of food and water |
+| Craft bench | 2 wood, 2 stone | Cord and tools take 10 fewer minutes to make |
+
+The preview supports one of each building, one active site at a time. Refreshing resets the camp and Auto-build.
 
 ### Leadership and camp decisions
 
