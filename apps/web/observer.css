@@ -471,6 +471,7 @@
 #lineage {
   white-space: pre-line;
 }
+#observer #talkNotice,
 #observer #moveNotice {
   left: 14px;
   top: calc(var(--gap) + 150px);
@@ -505,6 +506,7 @@
   white-space: pre-line;
   line-height: 1.6;
 }
+#observer #talks,
 #observer #migration {
   position: fixed;
   inset: 0;
@@ -518,9 +520,11 @@
   font-size: 15px;
   line-height: 1.45;
 }
+#talks::backdrop,
 #migration::backdrop {
   background: #071d19a8;
 }
+#talks h2,
 #migration h2 {
   font: 26px Georgia;
   margin: 10px 0;
@@ -529,17 +533,32 @@
 #travelers {
   color: #a5e8e4;
 }
+#talks button,
 #migration button {
   font-size: 14px;
   padding: 8px 12px;
 }
+#talks #agree,
 #migration #permit {
   background: #a5e8e4;
   color: #142c21;
 }
+#talks #dismissTalk,
 #migration #dismissMove {
   display: block;
   width: 100%;
   background: transparent;
   border: none;
+}
+
+#speakers,
+#talks small,
+#opinions {
+  color: #a5e8e4;
+  white-space: pre-line;
+}
+#diplomaticLog {
+  white-space: pre-line;
+  line-height: 1.65;
+  color: #d2e6db;
 }
