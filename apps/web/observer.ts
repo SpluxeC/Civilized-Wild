@@ -46,7 +46,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R11</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R12</small><strong id="townName">Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -56,6 +56,15 @@ export async function openValley(seed: number) {
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
  <button id="moveNotice" hidden></button>
+ <button id="currencyNotice" hidden></button>
+ <dialog id="currency" aria-labelledby="currencyTitle">
+ <small>Trade · Paused</small><h2 id="currencyTitle">Adopt shell beads?</h2>
+ <p id="negotiators"></p>
+ <p>Each camp gets 10 beads once. Traders can buy supplies without a matching swap. Scarce goods cost more. Barter stays available.</p>
+ <p>Keep bartering to delay this decision for four days. If you keep watching, the camps will adopt beads when the timer ends.</p>
+ <button id="issue">Adopt beads</button> <button id="barter">Keep bartering</button>
+ <button id="observeTrade">Keep watching</button>
+ </dialog>
  <button id="claimNotice" hidden></button>
  <dialog id="claim" aria-labelledby="claimTitle">
  <small>Settlement control · Paused</small><h2 id="claimTitle"></h2>
@@ -99,7 +108,7 @@ export async function openValley(seed: number) {
  <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
  <button id="later">Keep watching</button>
  </dialog>
- <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="control" hidden><summary id="controlTitle"></summary><p id="controlDetails"></p><div id="controlLog"></div></details><details id="conflict" hidden><summary id="trailStatus"></summary><div id="warLog"></div></details><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
+ <aside id="roster" hidden><section id="settlements" hidden><label for="townPicker">Settlement</label><select id="townPicker"></select><details id="market"><summary id="marketTitle">Market</summary><div id="tradeStats"></div><p id="tradeLog"></p></details><details id="control" hidden><summary id="controlTitle"></summary><p id="controlDetails"></p><div id="controlLog"></div></details><details id="conflict" hidden><summary id="trailStatus"></summary><div id="warLog"></div></details><details id="diplomacy" hidden><summary id="standing"></summary><div id="opinions"></div><p id="agreement"></p><div id="diplomaticLog"></div></details><details><summary>Migration history</summary><div id="journeys"></div></details></section><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -709,6 +718,38 @@ export async function openValley(seed: number) {
     el("watchClaim").onclick = () => claim.close();
     claim.showModal();
   };
+  const { market } = world,
+    currency = el("currency") as HTMLDialogElement,
+    currencyNotice = el("currencyNotice");
+  currencyNotice.onclick = () => {
+    const plan = market.pending;
+    if (!plan) return;
+    el("negotiators").textContent = plan.speakers
+      .map((name, i) => name + " · " + world.towns[i]!.name)
+      .join("\n");
+    const respond = (allow: boolean) => {
+      market.resolve(plan, allow);
+      currency.close();
+      display();
+    };
+    el("issue").onclick = () => respond(true);
+    el("barter").onclick = () => respond(false);
+    el("observeTrade").onclick = () => currency.close();
+    currency.showModal();
+  };
+  function showMarket() {
+    const { pending, beads, history } = market;
+    currencyNotice.hidden = !pending;
+    if (pending)
+      currencyNotice.textContent =
+        "Currency · " + Math.ceil((pending.deadline - sim.minute) / 60) + "h ›";
+    el("marketTitle").textContent =
+      "Market · " + (beads ? market.balance(sim) + " beads" : "Barter");
+    if (!(el("market") as HTMLDetailsElement).open) return;
+    el("tradeStats").textContent = market.report(sim);
+    el("tradeLog").textContent = history.join("\n") || "No exchanges yet.";
+  }
+  el("market").ontoggle = showMarket;
   let lastControl = "";
   function showControl() {
     const { pending, rule, history } = control;
@@ -780,6 +821,7 @@ export async function openValley(seed: number) {
     showDiplomacy();
     showWar();
     showControl();
+    showMarket();
     moveNotice.hidden = !m;
     if (m)
       moveNotice.textContent =
@@ -1105,6 +1147,7 @@ export async function openValley(seed: number) {
     const delta = Math.min(250, engine.getDeltaTime());
     const frozen =
       paused ||
+      currency.open ||
       claim.open ||
       invasion.open ||
       talks.open ||
@@ -1113,6 +1156,7 @@ export async function openValley(seed: number) {
       menu.open ||
       !!placing;
     if (
+      !currency.open &&
       !claim.open &&
       !invasion.open &&
       !talks.open &&
