@@ -332,3 +332,118 @@
   background: transparent;
   color: #cde3d7;
 }
+#observer #project {
+  right: 14px;
+  top: calc(var(--gap) + 150px);
+  min-height: 42px;
+  background: #c1eac8;
+  color: #132820;
+  padding: 8px 12px;
+}
+#projects {
+  margin: 0 10px 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f3dba64d;
+  font-size: 14px;
+}
+#projects label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#autoBuild {
+  width: 20px;
+  height: 20px;
+  accent-color: #fada97;
+}
+#progress {
+  white-space: pre-line;
+  color: #c1eac8;
+  line-height: 1.5;
+}
+#observer #plans {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(388px, calc(100vw - 26px));
+  padding: 18px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  touch-action: pan-y;
+  background: #122c23;
+}
+#plans::backdrop {
+  background: #081c16aa;
+}
+#plans h2 {
+  font: 24px Georgia;
+  margin: 8px 0 14px;
+}
+#plans small,
+#options span {
+  color: #ffdc98;
+}
+#options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+}
+#options button:disabled {
+  opacity: 0.7;
+}
+#options button:first-child {
+  border-color: #ffdc98;
+  background: #254538;
+}
+#options strong,
+#options span {
+  display: block;
+}
+#options strong {
+  font-size: 16px;
+}
+#options span {
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+#plans #closePlans {
+  float: right;
+}
+#observer.placing > :not(#valley, #siting) {
+  display: none !important;
+}
+#observer #siting {
+  bottom: var(--foot);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 12px;
+  width: min(355px, 94vw);
+  font-size: 14px;
+}
+#hint {
+  margin: 6px 0 10px;
+  color: #c1eac8;
+}
+#confirmSite {
+  background: #ffdc98;
+  color: #10271f;
+}
+@media (max-height: 480px) {
+  #observer #siting {
+    left: 12px;
+    transform: none;
+    width: 210px;
+  }
+  #siting button {
+    padding: 6px;
+  }
+}

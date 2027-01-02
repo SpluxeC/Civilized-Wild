@@ -46,6 +46,7 @@ const preferences: Record<string, Good> = {
   Peacemaker: "food",
 };
 export function economy(people: Person[]) {
+  const upgrades = { storage: false, bench: false };
   const stock = empty(),
     delivered = empty(),
     used = empty();
@@ -69,6 +70,7 @@ export function economy(people: Person[]) {
       ).length;
       const target =
         targets[kind] +
+        (upgrades.storage && (kind === "food" || kind === "water") ? 2 : 0) +
         (policy === "Reserves" && (kind === "food" || kind === "water")
           ? 2
           : policy === "Tools" && (kind === "cord" || kind === "tool")
@@ -110,7 +112,8 @@ export function economy(people: Person[]) {
     const craft = kind === "tool" || kind === "cord";
     const aided = p.work.aided;
     return (
-      (craft ? 38 : aided ? 16 : 26) - Math.min(8, p.work.experience[kind])
+      (craft ? (upgrades.bench ? 28 : 38) : aided ? 16 : 26) -
+      Math.min(8, p.work.experience[kind])
     );
   }
   function deliver(p: Person, minute: number) {
@@ -125,6 +128,7 @@ export function economy(people: Person[]) {
     w.cargo = 0;
   }
   return {
+    upgrades,
     stock,
     delivered,
     used,

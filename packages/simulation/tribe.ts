@@ -1,3 +1,4 @@
+import { construction, buildTime } from "./construction.ts";
 import { governance } from "./governance.ts";
 import { economy, worker, type Raw } from "./work.ts";
 import { community, personality } from "./social.ts";
@@ -25,7 +26,9 @@ type Activity =
   | "Gathering"
   | "Returning to camp"
   | "Twisting cord"
-  | "Knapping a tool";
+  | "Knapping a tool"
+  | "Going to site"
+  | "Building";
 export interface Person {
   work: ReturnType<typeof worker>;
   social: ReturnType<typeof personality>;
@@ -69,6 +72,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
   );
   const camp = economy(people);
   const society = community(people);
+  const works = construction(cells, start, people, camp, society.record);
   const council = governance(people, camp.stock, society.record);
   const sources = new Map<number, Source>();
   for (const c of cells.values()) {
@@ -225,6 +229,16 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       const trip = find(p);
       if (trip) return begin(p, "Going home", 0, trip.path);
     }
+    if (
+      works.site &&
+      p.at === p.home &&
+      p.energy >= 25 &&
+      minute % day >= 420 &&
+      minute % day < 1190
+    ) {
+      const steps = works.volunteer(p);
+      if (steps) return begin(p, "Going to site", 0, steps);
+    }
     if (chooseWork(p)) return;
     return begin(p, "Resting", 15);
   }
@@ -234,7 +248,14 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     p.food = limit(p.food - (sleeping ? 0.045 : 0.079));
     p.water = limit(p.water - (sleeping ? 0.065 : 0.115));
     p.energy = limit(
-      p.energy + (sleeping ? 0.24 : p.path.length ? -0.109 : -0.075),
+      p.energy +
+        (sleeping
+          ? p.at === p.home && works.built("lean_to")
+            ? 0.36
+            : 0.24
+          : p.path.length
+            ? -0.109
+            : -0.075),
     );
     p.health = limit(
       p.health - (!p.water ? 0.38 : !p.food ? 0.2 : !p.energy ? 0.06 : -0.055),
@@ -247,10 +268,18 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       if (p.path.length) return;
     }
     if (p.remaining > 0 && --p.remaining > 0) return;
+    if (p.action === "Going to site") {
+      begin(p, "Building", buildTime);
+      p.social.facing = works.site?.at;
+      return;
+    }
+    if (p.action === "Building") works.finish(p);
     if (p.action === "Eating" || p.action === "Drinking") {
       const kind = p.action === "Eating" ? "food" : "water";
       p.bag[kind]--;
-      p[kind] = limit(p[kind] + 45);
+      p[kind] = limit(
+        p[kind] + 45 + (kind === "food" && works.built("campfire") ? 10 : 0),
+      );
     }
     if (p.action === "Twisting cord" || p.action === "Knapping a tool")
       p.work.cargo = 1;
@@ -308,6 +337,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       exhausted.delete(i);
       cells.get(i)!.depleted = false;
     }
+    works.tick(minute);
     for (const p of people) update(p);
     if (minute % 5 === 0) society.talk(minute);
     council.tick(minute);
@@ -318,6 +348,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     society,
     camp,
     council,
+    works,
     tick,
     get minute() {
       return minute;

@@ -1,3 +1,11 @@
+import { structures } from "./buildings.ts";
+import {
+  plans,
+  buildings,
+  buildTime,
+  costText,
+  type Building,
+} from "../../packages/simulation/construction.ts";
 import {
   describe,
   rules,
@@ -33,7 +41,7 @@ export async function openValley(seed: number) {
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R5</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R6</small><strong>Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -42,6 +50,13 @@ export async function openValley(seed: number) {
  <button id="home" title="Return to Alder Bend">⌖ &nbsp; Home</button>
  <button id="right" aria-label="Rotate right">↷</button></nav>
  <button id="population" aria-expanded="false" aria-controls="roster">5 residents</button>
+ <button id="project" hidden></button>
+ <dialog id="plans" aria-labelledby="builder"><small>Construction · Paused</small><h2 id="builder"></h2>
+ <div id="options"></div>
+ <button id="defer">Ask later</button><button id="closePlans">Close</button>
+ </dialog>
+ <section id="siting" hidden><strong id="where"></strong><div id="hint"></div>
+ <button id="cancelSite">Back</button><button id="confirmSite">Build here</button></section>
  <button id="decision" hidden></button>
  <dialog id="vote" aria-labelledby="proposal">
  <small id="subject"></small>
@@ -51,7 +66,7 @@ export async function openValley(seed: number) {
  <div id="response"><button id="accept">Let it stand</button><button id="intervene"></button></div>
  <button id="later">Keep watching</button>
  </dialog>
- <aside id="roster" hidden><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
+ <aside id="roster" hidden><section id="projects"><label><input id="autoBuild" type="checkbox"> Auto-build</label><div id="progress"></div></section><section id="leadership"><strong id="government"></strong><div id="law"></div><div id="outcome"></div></section><small>Focus camera</small></aside>
  <button id="info" disabled>Opening the valley…</button>
  </section>`;
   const el = (id: string) => document.getElementById(id)!;
@@ -112,6 +127,12 @@ export async function openValley(seed: number) {
   }
   const identity = Matrix.Identity();
   function inspect(px: number, py: number) {
+    if (placing) {
+      const point = scene.pick(px, py, (m) => m.name === "ground")?.pickedPoint;
+      if (point)
+        pickSite(tile(Math.floor(point.x / 3), Math.floor(point.z / 3)));
+      return;
+    }
     list(false);
     const viewport = cam.viewport.toGlobal(
       canvas.clientWidth,
@@ -140,6 +161,10 @@ export async function openValley(seed: number) {
       tile(Math.floor(point.x / 3), Math.floor(point.z / 3)),
     );
     if (!cell) return;
+    const building = works.done.get(cell.i);
+    if (building)
+      return message(plans[building].name + " · " + plans[building].benefit);
+    if (works.site?.at === cell.i) return message(statusText());
     const name = cell.water
       ? "River"
       : cell.feature
@@ -211,9 +236,12 @@ export async function openValley(seed: number) {
     ctx.closePath();
     ctx.stroke();
   }
+  const works = sim.works;
+  let structuresView: Awaited<ReturnType<typeof structures>>;
   try {
-    [refreshSources, models] = await Promise.all([
+    [refreshSources, structuresView, models] = await Promise.all([
       landscape(scene, cells),
+      structures(scene, cells, works),
       Promise.all(people.map((p, i) => resident(scene, cells.get(p.at)!, i))),
     ]);
     await scene.whenReadyAsync();
@@ -308,7 +336,128 @@ export async function openValley(seed: number) {
     el("later").onclick = () => vote.close();
     vote.showModal();
   };
+  const project = el("project"),
+    menu = el("plans") as HTMLDialogElement,
+    autoBuild = el("autoBuild") as HTMLInputElement;
+  const confirmSite = el("confirmSite") as HTMLButtonElement;
+  let placing: Building | undefined, plot: number | undefined;
+  function statusText() {
+    const site = works.site;
+    if (site) {
+      const b = site.builder;
+      return (
+        plans[site.kind].name +
+        " · " +
+        (!b
+          ? "Waiting for a builder"
+          : b.name +
+            (b.action === "Building"
+              ? " · " + Math.floor(100 * (1 - b.remaining / buildTime)) + "%"
+              : " is on the way"))
+      );
+    }
+    return works.done.size === buildings.length
+      ? "Camp complete"
+      : works.offer
+        ? "Ready to build"
+        : "Waiting for supplies or a builder";
+  }
+  function pickSite(at: number) {
+    if (!placing) return;
+    const reason = works.problem(at);
+    plot = reason ? undefined : at;
+    confirmSite.disabled = !!reason;
+    el("where").textContent = plans[placing].name + " · " + costText(placing);
+    el("hint").textContent =
+      reason || "Tap a green square to move the preview.";
+    structuresView.preview(placing, plot);
+  }
+  function endPlacement() {
+    placing = undefined;
+    plot = undefined;
+    el("observer").classList.remove("placing");
+    el("siting").hidden = true;
+    structuresView.preview();
+    display();
+  }
+  confirmSite.onclick = () => {
+    if (!placing || plot === undefined) return;
+    const error = works.approve(placing, plot);
+    if (error) {
+      el("hint").textContent = error;
+      return;
+    }
+    endPlacement();
+    message(
+      paused
+        ? "Site marked · Resume to start building"
+        : "Site marked · A resident will start soon",
+    );
+  };
+  el("cancelSite").onclick = () => {
+    endPlacement();
+    project.click();
+  };
+  autoBuild.checked = false;
+  autoBuild.onchange = () => {
+    works.auto = autoBuild.checked;
+    display();
+  };
+  el("defer").onclick = () => {
+    works.decline();
+    menu.close();
+    display();
+  };
+  el("closePlans").onclick = () => menu.close();
+  project.onclick = () => {
+    const offer = works.offer;
+    if (!offer) return;
+    list(false);
+    el("builder").textContent =
+      offer.person.name + " proposes a " + plans[offer.kind].name.toLowerCase();
+    const options = el("options");
+    options.replaceChildren();
+    for (const kind of [
+      offer.kind,
+      ...buildings.filter((k) => k !== offer.kind && !works.built(k)),
+    ]) {
+      const button = document.createElement("button");
+      button.dataset.kind = kind;
+      button.disabled = !works.available(kind);
+      const title = document.createElement("strong");
+      title.textContent = plans[kind].name;
+      const price = document.createElement("span");
+      price.textContent =
+        costText(kind) + (button.disabled ? " · Need supplies" : "");
+      button.append(title, price, plans[kind].benefit);
+      button.onclick = () => {
+        menu.close();
+        reset();
+        placing = kind;
+        el("observer").classList.add("placing");
+        el("siting").hidden = false;
+        const first = works.plots.find((i) => !works.problem(i));
+        pickSite(first ?? -1);
+        if (first === undefined)
+          el("hint").textContent = "No clear sites. Try again later.";
+      };
+      options.append(button);
+    }
+    menu.showModal();
+  };
   function display() {
+    structuresView.draw();
+    project.hidden = !works.offer || works.auto;
+    if (works.offer)
+      project.textContent = works.offer.person.name + " can build ›";
+    el("progress").textContent = [
+      statusText(),
+      [...works.done.values()].map((k) => plans[k].name).join(" · "),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    el("progress").dataset.completed = String(works.done.size);
+
     const living = people.filter((p) => p.health > 0);
     const hhmm = (n: number) => String(Math.floor(n)).padStart(2, "0");
     const t = sim.minute % day;
@@ -499,20 +648,16 @@ export async function openValley(seed: number) {
   engine.runRenderLoop(() => {
     if (document.hidden) return;
     const delta = Math.min(250, engine.getDeltaTime());
-    if (!vote.open) input(Math.min(0.1, delta / 1000));
-    if (!paused && !vote.open) elapsed += delta * speed;
+    const frozen = paused || vote.open || menu.open || !!placing;
+    if (!vote.open && !menu.open) input(Math.min(0.1, delta / 1000));
+    if (!frozen) elapsed += delta * speed;
     const advanced = elapsed >= interval;
     while (elapsed >= interval) {
       sim.tick();
       elapsed -= interval;
     }
     models.forEach((model, i) =>
-      model.update(
-        people[i]!,
-        cells,
-        elapsed / interval,
-        paused || vote.open ? 0 : speed,
-      ),
+      model.update(people[i]!, cells, elapsed / interval, frozen ? 0 : speed),
     );
     if (advanced) {
       display();
