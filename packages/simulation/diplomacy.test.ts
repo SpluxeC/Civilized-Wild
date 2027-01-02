@@ -109,6 +109,6 @@ test("a valley can reach rivalry, truce and alliance without intervention", () =
     "Alliance",
   ]);
   for (const t of w.towns)
-    for (const k of ["food", "water"])
+    for (const k of ["food", "water"] as const)
       assert.equal(t.camp.stock[k], t.camp.delivered[k] - t.camp.used[k]);
 });
