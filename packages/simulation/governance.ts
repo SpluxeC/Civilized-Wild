@@ -1,3 +1,4 @@
+import { adult } from "./families.ts";
 import { trust } from "./social.ts";
 import type { Person } from "./tribe.ts";
 import type { Good } from "./work.ts";
@@ -195,10 +196,7 @@ export function governance(
     pending = undefined;
     if (proposal.kind === "Leadership") {
       office = challenge
-        ? elect(
-            people.filter((p) => p.health > 0),
-            proposal.mandate.leader,
-          ).mandate
+        ? elect(people.filter(adult), proposal.mandate.leader).mandate
         : proposal.mandate;
       announce(
         (challenge ? "After a new vote, " : "") +
@@ -229,7 +227,7 @@ export function governance(
   }
   function tick(minute: number) {
     now = minute;
-    const living = people.filter((p) => p.health > 0);
+    const living = people.filter(adult);
     const names = living.map((p) => p.name).join(",");
     if (electorate && electorate !== names) {
       pending = undefined;
@@ -247,7 +245,7 @@ export function governance(
       motionAt = Infinity;
       announce(
         living.length < 3
-          ? "Too few residents for a government."
+          ? "Too few adults for a government."
           : "The camp will vote again.",
       );
     }

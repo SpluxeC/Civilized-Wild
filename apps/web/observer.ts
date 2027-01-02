@@ -1,3 +1,4 @@
+import { stage, capacity, adult } from "../../packages/simulation/families.ts";
 import { structures } from "./buildings.ts";
 import {
   plans,
@@ -24,7 +25,7 @@ import { Camera } from "@babylonjs/core/Cameras/camera";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import "@babylonjs/core/Culling/ray";
 import { generate, x, z, size, tile } from "../../packages/simulation/world.ts";
-import { landscape, resident, center } from "./landscape.ts";
+import { landscape, resident, center, childModel } from "./landscape.ts";
 import { Lookout, navigate, pitch } from "./lookout.ts";
 
 export async function openValley(seed: number) {
@@ -37,11 +38,12 @@ export async function openValley(seed: number) {
   let refreshSources: () => void;
   let selected: Person | undefined,
     follow = false;
-  const positions = (p: Person) => models[people.indexOf(p)]!.position;
+  const slots = new Map<Person, number>();
+  const positions = (p: Person) => models[slots.get(p)!]!.position;
   const main = document.querySelector("main")!;
   main.innerHTML = `<section id="observer">
  <canvas id="valley" aria-label="Valley map" tabindex="0"></canvas>
- <div id="lookoutTitle"><small>Prehistoric · R6</small><strong>Alder Bend</strong><div id="clock"></div></div>
+ <div id="lookoutTitle"><small>Prehistoric · R7</small><strong>Alder Bend</strong><div id="clock"></div></div>
  <div id="pace"><button id="pause" aria-label="Pause simulation"></button><button id="speed" aria-label="Change speed">1×</button></div>
  <div id="carried" title="Combined personal supplies"></div>
  <a id="leave" href="./" aria-label="Return to title" title="Return to title">×</a>
@@ -139,6 +141,7 @@ export async function openValley(seed: number) {
       canvas.clientHeight,
     );
     const nearest = people
+      .filter((p) => p.health && slots.has(p))
       .map((p) => {
         const pos = positions(p).clone();
         pos.y += 0.9;
@@ -151,7 +154,10 @@ export async function openValley(seed: number) {
         return { p, d: !p.health ? Infinity : Math.hypot(q.x - px, q.y - py) };
       })
       .sort((a, b) => a.d - b.d)[0]!;
-    if (nearest.d < Math.max(18, (canvas.clientHeight / view.span) * 0.85)) {
+    if (
+      nearest &&
+      nearest.d < Math.max(18, (canvas.clientHeight / view.span) * 0.85)
+    ) {
       select(nearest.p, false);
       return;
     }
@@ -242,7 +248,13 @@ export async function openValley(seed: number) {
     [refreshSources, structuresView, models] = await Promise.all([
       landscape(scene, cells),
       structures(scene, cells, works),
-      Promise.all(people.map((p, i) => resident(scene, cells.get(p.at)!, i))),
+      childModel(scene).then((template) =>
+        Promise.all(
+          Array.from({ length: capacity }, (_, i) =>
+            resident(scene, cells.get(start)!, i, template),
+          ),
+        ),
+      ),
     ]);
     await scene.whenReadyAsync();
   } catch (e) {
@@ -266,7 +278,7 @@ export async function openValley(seed: number) {
     );
   };
   el("speed").onclick = () => {
-    speed = speed === 1 ? 3 : speed === 3 ? 6 : 1;
+    speed = speed === 1 ? 3 : speed === 3 ? 6 : speed === 6 ? 48 : 1;
     el("speed").textContent = speed + "×";
   };
   function select(person: Person, track: boolean) {
@@ -280,13 +292,19 @@ export async function openValley(seed: number) {
     info.hidden = false;
     display();
   }
-  const rows = people.map((person) => {
+  const household = document.createElement("section");
+  household.id = "families";
+  household.innerHTML =
+    '<strong>Families</strong><div id="ages"></div><div id="milestone"></div><details><summary>Family records</summary><div id="lineage"></div></details>';
+  roster.insertBefore(household, el("leadership"));
+  const rows: HTMLButtonElement[] = [];
+  function addRow(person: Person) {
     const button = document.createElement("button");
     button.setAttribute("aria-label", person.name);
     button.onclick = () => select(person, true);
-    roster.append(button);
-    return button;
-  });
+    roster.insertBefore(button, supplies);
+    rows.push(button);
+  }
   const supplies = document.createElement("section");
   supplies.id = "supplies";
   supplies.innerHTML =
@@ -478,7 +496,38 @@ export async function openValley(seed: number) {
     const food = living.reduce((sum, p) => sum + p.bag.food, 0),
       water = living.reduce((sum, p) => sum + p.bag.water, 0);
     el("carried").textContent = "Food " + food + "  ·  Water " + water;
-    pop.textContent = living.length + " residents";
+    pop.textContent =
+      living.length + (living.length === 1 ? " resident" : " residents");
+    const children = living.filter((p) => !adult(p)).length,
+      elders = living.filter((p) => stage(p) === "Elder").length;
+    el("ages").textContent =
+      children +
+      " young · " +
+      (living.length - children - elders) +
+      " adults · " +
+      elders +
+      " elders";
+    el("milestone").textContent = sim.family.latest;
+    if (household.querySelector("details")!.open)
+      el("lineage").textContent = people
+        .map((p) => {
+          const l = p.life;
+          return [
+            p.name +
+              " · Gen " +
+              l.generation +
+              " · " +
+              (p.health
+                ? stage(p) + ", " + l.age
+                : "Died at " + l.age + " (" + l.death + ")"),
+            l.parents.length ? "Parents · " + l.parents.join(" & ") : "",
+            l.partner ? "Partner · " + l.partner : "",
+            l.children.length ? "Children · " + l.children.join(", ") : "",
+          ]
+            .filter(Boolean)
+            .join("\n");
+        })
+        .join("\n\n");
     const { pending, office, policy } = council;
     decision.hidden = !pending;
     if (pending) {
@@ -521,10 +570,16 @@ export async function openValley(seed: number) {
       bank.tool;
     el("delivery").textContent = sim.camp.latest;
     people.forEach((p, i) => {
+      if (!rows[i]) addRow(p);
       const row = rows[i]!;
+      row.hidden = !p.health;
+      row.dataset.age = String(p.life.age);
       row.textContent =
         p.name +
         " · " +
+        p.life.age +
+        " · " +
+        (p.life.age < 18 ? stage(p) + " · " : "") +
         (p.name === office?.leader ? "Leader · " : "") +
         (p.work.role && p.health ? jobs[p.work.role] + "\n" : "") +
         activity(p);
@@ -560,6 +615,10 @@ export async function openValley(seed: number) {
         p.name +
         " · Resident · " +
         activity(p) +
+        "\n" +
+        stage(p) +
+        " · Age " +
+        p.life.age +
         (p.health && p.work.role
           ? "\n" +
             jobs[p.work.role] +
@@ -590,7 +649,7 @@ export async function openValley(seed: number) {
           : "");
       if (details) {
         const ties = people
-          .filter((q) => q !== p)
+          .filter((q) => q !== p && q.health)
           .sort((a, b) => trust(p, b) - trust(p, a))
           .map(
             (q) =>
@@ -602,10 +661,23 @@ export async function openValley(seed: number) {
           );
         info.textContent = [
           p.name + " · " + p.social.trait,
+          stage(p) + " · " + p.life.age + " · Generation " + p.life.generation,
+          ...(p.life.parents.length
+            ? ["Parents · " + p.life.parents.join(" & ")]
+            : []),
+          ...(p.life.guardian ? ["Caregiver · " + p.life.guardian] : []),
+          ...(p.life.partner ? ["Partner · " + p.life.partner] : []),
+          ...(p.life.children.length
+            ? ["Children · " + p.life.children.join(", ")]
+            : []),
+          ...(p.life.mentor ? ["Learned from " + p.life.mentor] : []),
           ...ties,
-          p.social.memory || "No encounters yet.",
+          p.social.memory ||
+            (p.life.parents.length ? "" : "No encounters yet."),
           "Back to needs",
-        ].join("\n");
+        ]
+          .filter(Boolean)
+          .join("\n");
       } else
         info.textContent += "\n" + p.social.trait + " · View relationships ›";
     }
@@ -616,6 +688,7 @@ export async function openValley(seed: number) {
       message("The last resident has died.");
     }
   }
+  household.querySelector("details")!.ontoggle = display;
   display();
   const release = () => {
     follow = false;
@@ -662,9 +735,26 @@ export async function openValley(seed: number) {
       sim.tick();
       elapsed -= interval;
     }
-    models.forEach((model, i) =>
-      model.update(people[i]!, cells, elapsed / interval, frozen ? 0 : speed),
-    );
+    for (const [person, slot] of slots)
+      if (!person.health) slots.delete(person);
+    const used = new Set(slots.values());
+    for (const p of people) {
+      if (!p.health) continue;
+      if (!slots.has(p)) {
+        const slot = models.findIndex((_, i) => !used.has(i));
+        slots.set(p, slot);
+        used.add(slot);
+      }
+      models[slots.get(p)!]!.update(
+        p,
+        cells,
+        elapsed / interval,
+        frozen ? 0 : Math.min(6, speed),
+      );
+    }
+    models.forEach((m, i) => {
+      if (!used.has(i)) m.hide();
+    });
     if (advanced) {
       display();
       refreshSources();

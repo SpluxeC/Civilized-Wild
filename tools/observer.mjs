@@ -250,10 +250,30 @@ try {
     console.log("R6 completed", await p.locator("#progress").textContent());
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/built" + width + ".png" });
+    await p.click("#population");
+    await p.locator("#autoBuild").check();
+    await p.click("#population");
+    await p.click("#speed");
+    assert.equal(await p.innerText("#speed"), "48×");
+    await p.click("#pause");
+    await p.waitForFunction(
+      () => document.querySelectorAll("#roster button").length > 5,
+    );
+    await p.click("#pause");
+    await p.click("#population");
+    await p.locator("#families summary").click();
+    await p.getByText(/Luma · Gen 2/).waitFor();
+    assert.match(await p.innerText("#lineage"), /Parents ·/);
+    await p.getByRole("button", { name: "Luma", exact: true }).click();
+    await p.click("#info");
+    assert.match(await p.innerText("#info"), /Caregiver ·/);
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/family" + width + ".png" });
+    console.log("R7 family", await p.innerText("#info"));
     await p.click("#leave");
     await p.locator("#quick").waitFor();
     assert.deepEqual(errors, []);
-    console.log("PASS R6 autonomous residents and camera", width);
+    console.log("PASS R7 autonomous residents and camera", width);
     await p.close();
   }
 } finally {

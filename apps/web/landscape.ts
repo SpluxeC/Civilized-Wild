@@ -183,7 +183,21 @@ export async function landscape(scene: Scene, cells: Map<number, Cell>) {
   );
   return () => visibility.forEach((update) => update());
 }
-export async function resident(scene: Scene, cell: Cell, index: number) {
+export async function childModel(scene: Scene) {
+  const mesh = (await ImportMeshAsync("./camp/child.glb", scene)).meshes[0]!;
+  mesh.setEnabled(false);
+  return mesh;
+}
+export async function resident(
+  scene: Scene,
+  cell: Cell,
+  index: number,
+  template: Awaited<ReturnType<typeof childModel>>,
+) {
+  const child = template.clone("young" + index, null)!;
+  child.setEnabled(false);
+  const scale = child.scaling.clone();
+  child.rotate(Vector3.Up(), index * 1.46);
   const body = await ImportMeshAsync("./world/founder2.glb", scene);
   const root = body.meshes[0]!;
   root.position.copyFrom(center(cell));
@@ -209,7 +223,7 @@ export async function resident(scene: Scene, cell: Cell, index: number) {
     [1.4, 1.6, 1],
     [0.5, 1, 2],
     [0.45, 1.2, 0.55],
-  ][index]!;
+  ][index % 5]!;
   const stride = colors.length / mesh.getTotalVertices();
   // Cloth ranges in the existing light-detail resident model.
   let vertex = 0;
@@ -227,16 +241,36 @@ export async function resident(scene: Scene, cell: Cell, index: number) {
   for (const group of body.animationGroups) group.stop();
   const [idle, walk] = body.animationGroups;
   let walking = false;
-  idle!.start(true, 0.8 + 0.08 * index);
+  idle!.start(true, 0.8 + 0.08 * (index % 5));
   return {
     position: root.position,
+    hide() {
+      root.setEnabled(false);
+      shade.setEnabled(false);
+      child.setEnabled(false);
+      walk!.speedRatio = idle!.speedRatio = 0;
+    },
     update(
       p: Person,
       cells: Map<number, Cell>,
       fraction: number,
       speed: number,
     ) {
-      root.setEnabled(p.health > 0);
+      const young = p.life.age < 18;
+      child.setEnabled(young);
+      root.setEnabled(!young);
+      if (young) {
+        root.position.copyFrom(center(cells.get(p.at)!));
+        child.position.copyFrom(root.position);
+        scale.scaleToRef(0.52 + p.life.age * 0.045, child.scaling);
+        shade.position.copyFrom(root.position);
+        shade.position.y += 0.035;
+        shade.setEnabled(true);
+        shade.scaling.x = 0.6;
+        idle!.speedRatio = walk!.speedRatio = 0;
+        return;
+      }
+      shade.scaling.x = 1;
       shade.setEnabled(p.health > 0);
       if (!p.health) return;
       const from = center(cells.get(p.at)!);
@@ -248,7 +282,7 @@ export async function resident(scene: Scene, cell: Cell, index: number) {
         walking = moving;
       }
       walk!.speedRatio = speed;
-      idle!.speedRatio = speed ? 0.8 + 0.08 * index : 0;
+      idle!.speedRatio = speed ? 0.8 + 0.08 * (index % 5) : 0;
       if (next !== undefined) {
         const end = center(cells.get(next)!);
         Vector3.LerpToRef(

@@ -1,3 +1,4 @@
+import { families, life } from "./families.ts";
 import { construction, buildTime } from "./construction.ts";
 import { governance } from "./governance.ts";
 import { economy, worker, type Raw } from "./work.ts";
@@ -28,8 +29,11 @@ type Activity =
   | "Twisting cord"
   | "Knapping a tool"
   | "Going to site"
-  | "Building";
+  | "Building"
+  | "Learning"
+  | "Resting at home";
 export interface Person {
+  life: ReturnType<typeof life>;
   work: ReturnType<typeof worker>;
   social: ReturnType<typeof personality>;
   name: string;
@@ -54,6 +58,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       const home = start + [0, 1, -1, size, -size][k]!;
       return {
         name,
+        life: life([23, 22, 26, 30, 24][k]!, k),
         work: worker(),
         social: personality(k),
         home,
@@ -73,6 +78,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
   const camp = economy(people);
   const society = community(people);
   const works = construction(cells, start, people, camp, society.record);
+  const family = families(people, camp, works, society.record);
   const council = governance(people, camp.stock, society.record);
   const sources = new Map<number, Source>();
   for (const c of cells.values()) {
@@ -244,6 +250,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
   }
   function update(p: Person) {
     if (!p.health) return;
+    if (p.life.age < 18) return family.care(p, minute);
     const sleeping = p.action === "Sleeping";
     p.food = limit(p.food - (sleeping ? 0.045 : 0.079));
     p.water = limit(p.water - (sleeping ? 0.065 : 0.115));
@@ -305,7 +312,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
             node.stock > 0 &&
             p.bag[node.kind] === 1 &&
             p[node.kind] > 20 &&
-            node.stock > people.length
+            node.stock > people.filter((q) => q.health).length
           )
             return begin(p, work, 12, [], site);
         }
@@ -337,6 +344,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
       exhausted.delete(i);
       cells.get(i)!.depleted = false;
     }
+    family.tick(minute);
     works.tick(minute);
     for (const p of people) update(p);
     if (minute % 5 === 0) society.talk(minute);
@@ -349,6 +357,7 @@ export function tribe(cells: Map<number, Cell>, start: number) {
     camp,
     council,
     works,
+    family,
     tick,
     get minute() {
       return minute;
