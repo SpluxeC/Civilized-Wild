@@ -1,8 +1,16 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R6
+## Civilized Wild 2.0 · R7
 
-Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five residents choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3× and 6× to watch a day unfold.
+Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five founders choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3×, 6× and 48× to watch a day unfold.
+
+### Families and generations
+
+Tap the resident count and open **Families → Family records** to see parents, partners, children, generations and deceased residents. Choose a resident and tap their card to see their caregiver or mentor. One game day represents one year of aging. Use 48× to follow generations and slow down for votes or placement.
+
+Adults form households through mutual trust. Direct relatives and people with a shared parent or grandparent cannot pair. Build a **lean-to** or turn on **Auto-build**. Births require a safe home tile, healthy parents under 50, and at least two portions each of food and water in camp. A birth spends one of each. Families wait at least a year before the first birth and four years between births. This preview limits each parent to three children and the settlement to 12 living residents.
+
+Children stay home, draw on shared supplies and learn a caregiver’s strongest practiced skill at ages 6, 12 and 16. A surviving parent or another adult can take over care. At 18 residents can work, build, vote and form households. Elders are 60 or older. Lifespans range from 68 to 83 years unless hardship ends a life sooner. Records last for the current session.
 
 ### Construction
 
@@ -25,9 +33,9 @@ The preview supports one of each building, one active site at a time. Refreshing
 
 The first **Leadership vote** appears at 09:00 on day one. Tap the gold notice to pause and review the proposal, including each resident’s vote. **Let it stand** adopts the result immediately. **Elect someone else** sends residents back to vote with the leading nominee excluded from the leadership race. **Block plan** keeps the current supply policy. **Keep watching** closes the review. If you leave the decision alone, it takes effect after six game hours. The resident list shows the current leadership and priorities. **Camp life** records outcomes.
 
-With at least three residents, the camp nominates a leader based on trust, experience and personality. Each person votes on a form of government. Strong loyalty and poor health or shortages favor a chief. The most votes win, with the existing form favored in a tie and a council favored initially. Leadership comes up for review three days after each election. A death cancels pending ballots and triggers a fresh vote if enough residents remain.
+With at least three adults, the camp nominates a leader based on trust, experience and personality. Each person votes on a form of government. Strong loyalty and poor health or shortages favor a chief. The most votes win, with the existing form favored in a tie and a council favored initially. Leadership comes up for review three days after each election. A death cancels pending ballots and triggers a fresh vote if enough residents remain.
 
-- In an **Assembly**, all living residents vote on priorities and choose their own work.
+- In an **Assembly**, all living adults vote on priorities and choose their own work.
 - In a **Council**, the three highest ranked candidates vote on priorities. Everyone chooses their own work.
 - A **Chief** decides priorities and assigns others to available work based on shortages and experience. Personal survival still comes first.
 
@@ -35,7 +43,7 @@ The **Reserves** plan raises the food and water targets by two each. **Tools** r
 
 ### Work and supplies
 
-From 08:00 until 18:40, rested and fed residents can choose work. Tap **5 residents** to see their professions, activities and **Camp supplies**. Residents take personal supplies or gifts before drawing from camp. Gatherers travel up to 12 steps, remove real resources and deposit their loads on return. Wood and stone deposits run out permanently. Fiber grows back in three days.
+From 08:00 until 18:40, rested and fed residents can choose work. Tap the **resident count** to see their professions, activities and **Camp supplies**. Residents take personal supplies or gifts before drawing from camp. Gatherers travel up to 12 steps, remove real resources and deposit their loads on return. Wood and stone deposits run out permanently. Fiber grows back in three days.
 
 Seven Prehistoric roles are active. Berry pickers and spring tenders supply food and water. Branch collectors, fiber gatherers and stone gatherers bring back materials. Cord makers twist two fiber into one cord. Flint knappers use a cord, wood and stone to make a tool that speeds up six gathering trips. People change jobs as shortages shift, accounting for pending deliveries, personality and experience. Each completed job reduces that resident’s work time in that profession by one game minute, up to eight minutes.
 
@@ -47,7 +55,7 @@ Aren is outgoing, Mira generous, Tala reserved, Oren cautious and Sela a peacema
 
 Residents search up to 24 steps for supplies and can take a spare portion. An empty spring refills after three game hours and picked bushes return after three game days. Prolonged shortages can kill residents. You observe their choices without assigning jobs. Reloading starts the preview over.
 
-Drag the landscape, pinch or scroll to zoom, and tap the minimap to jump. Tap a person or tile to inspect it. Choose **5 residents** to focus on an individual. On desktop, use WASD or arrows to pan, Q/E or right drag to turn, and Home or R to return to Alder Bend. The camera stays within the valley. Add `&seed=42` to explore a different layout.
+Drag the landscape, pinch or scroll to zoom, and tap the minimap to jump. Tap a person or tile to inspect it. Choose the **resident count** to focus on an individual. On desktop, use WASD or arrows to pan, Q/E or right drag to turn, and Home or R to return to Alder Bend. The camera stays within the valley. Add `&seed=42` to explore a different layout.
 
 The preview does not read or write Classic saves. Exit with × and choose **Play classic** or **Classic saves** to use the original game.
 

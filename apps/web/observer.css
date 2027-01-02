@@ -447,3 +447,27 @@
     padding: 6px;
   }
 }
+#families {
+  margin: 4px 10px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f3dba64d;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#families strong {
+  font: 21px Georgia;
+}
+#families summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: #ffdc98;
+}
+#ages {
+  margin: 4px 0;
+}
+#milestone {
+  color: #c1eac8;
+}
+#lineage {
+  white-space: pre-line;
+}

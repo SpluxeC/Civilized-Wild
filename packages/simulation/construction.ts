@@ -84,7 +84,8 @@ export function construction(
     if (
       people.some(
         (p) =>
-          p.home === at || (p.health && (p.at === at || p.path.includes(at))),
+          (p.health && p.home === at) ||
+          (p.health && (p.at === at || p.path.includes(at))),
       )
     )
       return "Keep homes and active paths clear.";
@@ -152,6 +153,7 @@ export function construction(
     ) {
       const person = people.find(
         (p) =>
+          p.life.age >= 18 &&
           p.health &&
           p.action === "Resting" &&
           p.at === p.home &&
