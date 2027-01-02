@@ -1,3 +1,4 @@
+import { conquest } from "./conquest.ts";
 import { warfare } from "./warfare.ts";
 import { diplomacy } from "./diplomacy.ts";
 import { tribe, day, stride, type Person, type SharedValley } from "./tribe.ts";
@@ -67,6 +68,7 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   ] as const;
   towns[1].works.auto = true;
   const relations = diplomacy(towns);
+  const control = conquest(towns, relations);
   const war = warfare(towns, cells, relations, route);
   let move: Move | undefined,
     next = day * 2 + 910,
@@ -268,8 +270,18 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
   }
   function tick() {
     for (const t of towns) t.tick();
+    control.tick();
+    if (control.rule || control.pending) return;
     relations.tick(!!move || !!war.plan);
+    const returning = war.plan;
     war.tick();
+    if (
+      returning?.phase === "Returning" &&
+      !war.plan &&
+      war.owner === returning.from
+    ) {
+      control.victory(returning.from, returning.target);
+    }
     if (move?.phase === "Traveling") {
       travel(move);
       return;
@@ -321,6 +333,7 @@ export function valley(cells: Map<number, Cell>, origins: number[]) {
     towns,
     relations,
     war,
+    control,
     records: shared.records,
     history,
     tick,

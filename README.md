@@ -1,8 +1,20 @@
 # Civilized Wild
 
-## Civilized Wild 2.0 · R10
+## Civilized Wild 2.0 · R11
 
 Choose **Explore 2.0** on the title screen or visit `?mode=observer`. This preview loads a full 128 × 128 valley independently of the Classic simulation. Five founders choose when to collect berries, fetch water, eat, drink and sleep. Tap the resident count and choose a name to follow someone. Check their activity, needs, health and carried supplies. Drag to stop following. The food and water totals count portions the residents are carrying. Use pause or cycle through 1×, 3×, 6× and 48× to watch a day unfold.
+
+### Conquest and independence
+
+On [seed 98](https://spluxec.github.io/Civilized-Wild/?mode=observer&seed=98), enable Alder Bend’s **Auto-build** on the first morning and leave decisions to the camps. In a hands-off run Pine Reach occupied Alder Bend on Day 13 and annexed it on Day 16. Alder Bend regained independence on Day 21. Choices and population changes can alter these outcomes.
+
+Tap an **Occupation**, **Annexation** or **Independence** alert to pause and review it. Ignored proposals proceed after 12 game hours. Open the resident list to see the settlement history, tribute and next review. A ring on the minimap shows the ruling camp’s color.
+
+- After a successful invasion, the returning side needs at least three adults and more adults than its rival to propose occupation. **Withdraw** leaves the defeated camp independent.
+- Occupation pauses local elections, migration and diplomacy between the camps. Both settlements keep their residents, buildings, construction and inventories. The ruling camp sets work priorities. At noon the subject pays one portion from its larger food or water reserve only if that reserve exceeds three.
+- After two days the camps review control. Annexation ends the defeated government. **Free camp** prevents annexation and restores self-rule. An annexed settlement gets another review after three days and daily thereafter.
+- With at least three adults and as many as the ruler, residents can reclaim independence. A player can delay that decision for three days. Control ends automatically if the ruler falls below two adults. Independence reopens the trail and restores elections and diplomacy.
+- A settlement with no survivors is abandoned. A new group can resettle the site under the usual founding rules.
 
 ### Invasions and the valley trail
 
@@ -12,7 +24,7 @@ A camp in a rivalry can send two healthy adults if at least one other adult can 
 
 Tap **Follow** during the march or **Battle** during combat. Orange marks raiders, teal marks defenders. The minimap outlines the contested ground. Both groups walk home after three rounds. Health, energy, tools, home defense and prior trail control affect the outcome. Combat wounds are nonlethal. Successful invaders take up to one food and one water, leaving at least two of each in the defending stores.
 
-Expand **Valley trail** in the resident list for the outcome and current controller. The winner holds the trail until a truce or a later defeat. Settlements remain independent.
+Expand **Valley trail** in the resident list for the outcome and current controller. The winner holds the trail until a truce or a later defeat. A successful raid can lead to a separate occupation proposal.
 
 ### Diplomacy
 

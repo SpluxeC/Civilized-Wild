@@ -162,6 +162,14 @@ export function diplomacy(towns: readonly [Town, Town]) {
     tick,
     resolve,
     history,
+    restore() {
+      state = "Neutral";
+      opinions.fill(0);
+      pending = undefined;
+      expires = 0;
+      next = now() + day;
+      record("Independent relations restored.");
+    },
     get opinions() {
       return [...opinions];
     },

@@ -90,13 +90,14 @@ test("unequal shortages can cause rivalry and restored supplies permit a truce",
   until(9 * day + 5);
   assert.ok(d.history.some((e) => e.includes("Truce took effect")));
 });
-test("a valley can reach rivalry, truce and alliance without intervention", () => {
+test("a raid without occupation can lead to truce and alliance", () => {
   const { cells, origins } = generate(98);
   const w = valley(cells, origins);
   w.towns[0].works.auto = true;
   const states: string[] = [];
   for (let i = 0; i < day * 22; i++) {
     w.tick();
+    if (w.control.pending) w.control.resolve(w.control.pending, false);
     const state = w.relations.state;
     if (states.at(-1) !== state) states.push(state);
     if (state === "Rivalry") assert.equal(w.move, undefined);

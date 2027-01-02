@@ -355,9 +355,32 @@ try {
       if (process.env.CAPTURE)
         await p.screenshot({ path: "/tmp/trail390.png" });
       console.log("R10", await p.innerText("#warLog"));
+      await p.click("#population");
+      await p.click("#claimNotice");
+      assert.match(await p.innerText("#claimTitle"), /occupy Alder Bend/);
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/occupation390.png" });
+      await p.click("#allowClaim");
+      await p.click("#population");
+      assert.match(await p.innerText("#government"), /Occupied by Pine Reach/);
+      await p.click("#population");
+      await p.click("#pause");
+      await p.waitForFunction(
+        () =>
+          document.querySelector("#controlLog").textContent.includes("annexed"),
+        undefined,
+        { timeout: 90000 },
+      );
+      await p.click("#pause");
+      await p.click("#population");
+      await p.click("#controlTitle");
+      assert.match(await p.innerText("#government"), /Annexed by Pine Reach/);
+      console.log("R11", await p.innerText("#controlLog"));
+      if (process.env.CAPTURE)
+        await p.screenshot({ path: "/tmp/annex390.png" });
     }
     assert.deepEqual(errors, []);
-    console.log("PASS R10 autonomous residents and camera", width);
+    console.log("PASS R11 autonomous residents and camera", width);
     await p.close();
   }
 } finally {
