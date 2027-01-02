@@ -136,7 +136,7 @@ export function diplomacy(towns: readonly [Town, Town]) {
     if (state === "Rivalry") {
       if (low < 0) return;
       kind = "Truce";
-    } else if (low <= -20) kind = "Rivalry";
+    } else if (low <= -15) kind = "Rivalry";
     else if (state !== "Neutral" && low <= -10) kind = "Withdrawal";
     else if (state === "Mutual aid" && low >= 15) kind = "Alliance";
     else if (state === "Neutral" && low >= -5) kind = "Mutual aid";
